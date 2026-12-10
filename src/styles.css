@@ -1,0 +1,195 @@
+:root {
+  color-scheme: dark;
+  --ink: #fff5db;
+  --muted: #c9e0c9;
+  --floor: #223f37;
+  --surface: #2c5146;
+  --border: #83a592;
+  font-family: system-ui, "Malgun Gothic", sans-serif;
+  background: #182e28;
+  color: var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: linear-gradient(160deg, #385f50, #182e28 69%); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #eec887; outline-offset: 4px; }
+
+.start, .workshop {
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(25px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: transparent;
+}
+
+.start {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  inline-size: 100%;
+  border: 0;
+}
+
+.start:focus-visible { outline-offset: -8px; }
+.title { font-size: clamp(2.7rem, 10vw, 4.25rem); font-weight: 850; letter-spacing: -.06em; }
+.start-prompt { margin-block-end: clamp(12px, 8vh, 60px); font-weight: 700; }
+
+.workshop {
+  display: grid;
+  grid-template-rows: auto minmax(184px, 1fr) auto;
+  gap: 16px;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.game-bar { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+.game-bar h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.65rem); }
+.coin-balance {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #1d392f;
+}
+
+.coin-balance span, .mission span { color: var(--muted); font-size: .8rem; }
+.coin-balance strong { margin-inline-start: 4px; }
+.mission { display: grid; gap: 3px; margin-block-start: 12px; }
+.mission strong { font-size: clamp(1.1rem, 4.5vw, 1.5rem); }
+.display { position: relative; display: grid; place-items: center; min-inline-size: 0; perspective: 640px; }
+.robot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: grab;
+  image-rendering: auto;
+}
+
+.robot:active { cursor: grabbing; }
+#view-status { padding: 38px 12px 12px; text-align: center; }
+
+.inventory {
+  position: absolute;
+  inset: 3px 0 auto auto;
+  z-index: 1;
+  min-block-size: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: .85rem;
+}
+
+.knee-check { inset: 3px auto auto 0; }
+.part-thumbnail img[src*="/humanoid/"] { image-rendering: auto; }
+
+.controls {
+  display: grid;
+  gap: 12px;
+  inline-size: min(100%, 27rem);
+  justify-self: center;
+}
+
+.part-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dispatch {
+  min-block-size: 50px;
+  padding: 8px 12px;
+  border: 1px solid #d1936e;
+  border-radius: 12px;
+  background: #8f482c;
+  font-weight: 750;
+}
+
+.inventory:disabled, .slot:disabled, .dispatch:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.slot, .part-option, .close {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  text-align: start;
+}
+.slot { display: grid; gap: 4px; align-content: center; min-block-size: 62px; padding: 8px; }
+.slot span { font-size: .75rem; }
+.slot strong { font-size: .9rem; }
+.slot:not(:disabled):is(:hover, :focus-visible) { border-color: #cce9b8; background: #416953; }
+.slot span, .part-option small { color: var(--muted); }
+.slot:active, .part-option:active, .close:active { background: var(--floor); }
+
+dialog {
+  width: min(calc(100% - 28px), 27rem);
+  max-block-size: calc(100% - 24px);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #203d34;
+  color: var(--ink);
+}
+
+dialog::backdrop { background: #0e1d17bd; }
+dialog h2 { font-size: 1.25rem; margin: 0 0 16px; }
+.part-options { display: grid; gap: 10px; }
+.part-option { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; }
+.part-thumbnail { width: 42px; height: 42px; overflow: hidden; }
+.part-thumbnail img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.part-option small { font-size: .75rem; }
+.part-description { grid-column: 2 / -1; margin-block-start: -5px; }
+.detach { min-block-size: 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--floor); }
+.close { margin-block-start: 16px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .workshop { grid-template: auto minmax(184px, 1fr) / minmax(0, 1fr) minmax(254px, 32%); }
+  .game-header { grid-column: 1 / -1; }
+  .controls { align-self: center; }
+}
+
+@media (orientation: landscape) and (min-width: 880px) and (min-height: 540px) {
+  .workshop { column-gap: 40px; }
+}
+
+#change-mission {
+  justify-self: start;
+  min-block-size: 44px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.mission-result { color: var(--ink); white-space: pre-line; }
+
+.mission-options { display: grid; gap: 8px; }
+.mission-options button {
+  min-block-size: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: start;
+}
+.mission-options button[aria-pressed="true"] { border-color: #eec887; background: var(--floor); }
+
+.skin-picker { display: flex; align-items: center; gap: 8px; justify-self: start; font-size: .9rem; }
+.skin-picker select { min-block-size: 44px; padding-inline: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
+
+#pose-open { justify-self: start; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; background: var(--surface); color: inherit; }
+#joint-controls label { display: grid; grid-template-columns: 6em 1fr 3em; align-items: center; gap: .5em; min-height: 36px; }
+#joint-controls input { width: 100%; min-width: 0; }
+
+.assembly-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

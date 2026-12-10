@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="phynics에서 로봇의 부품을 조립해 보세요.">
+  <title>phynics</title>
+  <link rel="stylesheet" href="src/styles.css?v=workshop2">
+  <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/low-body/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/wide-track/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/rescue-cradle/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/heavy/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/drone/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/sealed/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/companion/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/claw/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/sensor/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/lidar/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/conversation/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/terrain/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/spider/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/propeller/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/underwater/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/quiet/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/thermal/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/airflow/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/magnet-drive/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/camera-light/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/fluid-pump/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/scout-head/mesh.js?v=workshop2" defer></script>
+  <script src="assets/models/guide-head/mesh.js?v=workshop2" defer></script>
+  <script src="src/catalog.js?v=workshop2" defer></script>
+  <script src="assets/models/rover.js?v=forward-drive" defer></script>
+  <script src="src/app.js?v=arm-pair" defer></script>
+</head>
+<body>
+  <main>
+    <button id="start" class="start" type="button">
+      <span class="title">phynics</span>
+      <span class="start-prompt">화면을 터치해서 시작</span>
+    </button>
+    <section id="workshop" class="workshop" aria-labelledby="workshop-title" hidden>
+      <header class="game-header">
+        <div class="game-bar">
+          <h1 id="workshop-title" tabindex="-1">phynics</h1>
+          <p class="coin-balance"><span>코인</span> <strong id="coins">0</strong></p>
+        </div>
+        <div class="mission">
+          <span>현재 미션</span>
+          <strong id="mission-title"></strong>
+          <span id="mission-condition"></span>
+          <button id="change-mission" type="button" aria-haspopup="dialog" aria-controls="mission-picker">미션 변경</button>
+        </div>
+      </header>
+      <div class="display">
+        <button id="inventory" class="inventory" type="button" aria-haspopup="dialog" aria-controls="part-picker">부품함</button>
+        <button id="knee-check" class="inventory knee-check" type="button" hidden>무릎 굽혀 보기</button>
+        <canvas id="robot" class="robot" tabindex="0" aria-label="3D 로봇. 드래그하거나 방향키로 회전"></canvas>
+        <p id="view-status" role="status" hidden></p>
+      </div>
+      <section class="controls" aria-label="로봇 조립과 파견">
+        <div class="assembly-tools">
+          <button id="pose-open" type="button" aria-haspopup="dialog">자세 · 구동</button>
+        <label class="skin-picker">스킨 <select id="skin"></select></label>
+        </div>
+        <div id="slots" class="part-slots" role="group" aria-label="장착 부품"></div>
+        <button id="dispatch" class="dispatch" type="button">파견하기</button>
+        <output id="mission-result" class="mission-result" role="status" hidden></output>
+        <p id="announcement" class="visually-hidden" role="status"></p>
+      </section>
+    </section>
+  </main>
+  <dialog id="pose-panel" aria-labelledby="pose-title">
+    <h2 id="pose-title">자세 · 구동</h2>
+    <div id="joint-controls"></div>
+    <div><label><input type="checkbox" id="auto-rotate" checked> 로봇 자동회전</label></div>
+    <label><input type="checkbox" id="drive-on"> 구동부 회전</label>
+    <form method="dialog"><button class="close">닫기</button></form>
+  </dialog>
+  <dialog id="mission-picker" aria-labelledby="mission-picker-title">
+    <h2 id="mission-picker-title">미션 선택</h2>
+    <div id="mission-options" class="mission-options"></div>
+    <form method="dialog">
+      <button class="close" type="submit">닫기</button>
+    </form>
+  </dialog>
+  <dialog id="part-picker" aria-labelledby="part-picker-title">
+    <h2 id="part-picker-title">부품 선택</h2>
+    <div id="part-options" class="part-options"></div>
+    <form method="dialog">
+      <button class="close" type="submit">닫기</button>
+    </form>
+  </dialog>
+</body>
+</html>

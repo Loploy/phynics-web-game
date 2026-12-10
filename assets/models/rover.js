@@ -1,0 +1,416 @@
+(() => {
+  "use strict";
+
+  /** 기존 도트 테스트의 WebGL 미리보기를 PhyNIcS의 조립 상태에 연결함. */
+  function createRoverView(canvas, status, equipped) {
+    const byId = new Map(parts.map(part => [part.id, part]));
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: true });
+    let yaw = 0;
+    let pitch = roverMotion.frontPitch;
+    let drag;
+    let renderer;
+    let poseStart;
+    let palette = skinPalettes[0].colors;
+    const ranges = [];
+    const joints = new Map();
+    let driving = false;
+    let driveTime = 0;
+    let lastDriveFrame;
+    let pattern = 0;
+    let frame = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let idleTimer;
+    let idleEnabled = false;
+    let motion;
+    const fullTurn = 2 * Math.PI;
+
+    /** 수동 회전을 마친 뒤 정면 복귀 타이머를 다시 시작함. */
+    function resetIdleRotation() {
+      clearTimeout(idleTimer);
+      motion = undefined;
+      if (!idleEnabled || !renderer || drag?.moved || document.hidden || reducedMotion.matches) return;
+      idleTimer = setTimeout(() => {
+        // 현재 각도를 정면에 가장 가까운 회전 방향으로 변환함.
+        const startYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+        motion = { startYaw, startPitch: pitch };
+        scheduleDraw();
+      }, roverMotion.idleDelayMs);
+    }
+
+    /** 한 프레임 안에서 정면 복귀, 정지, 자동 회전을 순서대로 계산함. */
+    function updateMotion(time) {
+      if (!motion) return;
+      motion.startTime ??= time;
+      const elapsed = time - motion.startTime;
+      const rotateAfter = roverMotion.returnDurationMs + roverMotion.frontHoldMs;
+      if (elapsed < roverMotion.returnDurationMs) {
+        const remaining = 1 - elapsed / roverMotion.returnDurationMs;
+        const eased = remaining ** 3;
+        yaw = motion.startYaw * eased;
+        pitch = roverMotion.frontPitch + (motion.startPitch - roverMotion.frontPitch) * eased;
+      } else {
+        pitch = roverMotion.frontPitch;
+        yaw = Math.max(0, elapsed - rotateAfter) * roverMotion.speedRadPerSecond / 1000 % fullTurn;
+      }
+    }
+
+    /** 로봇 자동 회전을 켜거나 현재 시점에서 멈춤. */
+    function setIdleRotation(enabled) {
+      idleEnabled = enabled;
+      scheduleDraw();
+      resetIdleRotation();
+    }
+
+
+    // 삼각형 메시의 깊이와 표면 무늬를 셰이더에서 처리함.
+    function initGL() {
+      if (!gl) throw new Error("WebGL을 사용할 수 없습니다.");
+      const program = gl.createProgram();
+      const sources = [
+        [gl.VERTEX_SHADER, `
+          attribute vec3 point;
+          attribute vec3 color;
+          attribute float limb;
+          uniform vec2 angles;
+          uniform vec3 mountAt;
+          uniform vec3 pivot;
+          uniform vec3 spinAxis;
+          uniform vec3 shift;
+          uniform vec2 rotation;
+          uniform vec2 yawAngles;
+          varying mediump vec3 surface;
+          // Rodrigues rotation around the local axis.
+          vec3 rotateAxis(vec3 v, vec3 axis, float a) {
+            return v*cos(a) + cross(axis,v)*sin(a) + axis*dot(axis,v)*(1.0-cos(a));
+          }
+          uniform vec3 hip;
+          uniform vec3 knee;
+          vec3 hinge(vec3 p, vec3 pivot, float a) {
+            vec3 d = p - pivot;
+            return pivot + vec3(d.x, d.y*cos(a)-d.z*sin(a), d.y*sin(a)+d.z*cos(a));
+          }
+          uniform vec3 right;
+          uniform vec3 up;
+          uniform vec3 toward;
+          uniform vec3 focus;
+          uniform vec2 scale;
+          varying vec3 paint;
+          void main() {
+            vec3 p = point;
+            if (limb > 1.5) p = hinge(p, hip + knee, angles.y);
+            if (limb > 0.5) p = hinge(p, hip, angles.x);
+            surface = point - mountAt;
+            p = rotateAxis(p-mountAt-pivot,spinAxis,rotation.x) + pivot + shift;
+            p = hinge(p,vec3(0.0),rotation.y);
+            p = rotateAxis(p,vec3(0.0,0.0,1.0),yawAngles.x) + mountAt;
+            p = rotateAxis(p,vec3(0.0,0.0,1.0),yawAngles.y) - focus;
+            gl_Position = vec4(dot(p,right)*scale.x, dot(p,up)*scale.y, -dot(p,toward)/240.0, 1.0);
+            paint = color;
+          }`],
+        [gl.FRAGMENT_SHADER, `
+          precision mediump float;
+          varying vec3 paint;
+          varying mediump vec3 surface;
+          uniform float motif;
+          uniform float finishType;
+          void main() {
+            vec3 ink = paint;
+            vec3 p = surface;
+            vec2 uv = vec2(p.x + .57*p.y, p.z);
+            if (finishType > .5) {
+              if (motif == 1.0) {
+                float scratch = abs(fract(uv.y*.43 + uv.x*.21)-.5);
+                float gap = sin(uv.x*.79+floor(uv.y*.43+uv.x*.21)*2.4);
+                if (scratch < .055 && gap > .27) ink = mix(ink,vec3(.80,.79,.71),.8);
+              } else if (motif == 2.0 && mod(uv.y+2.0,13.0)<4.5) {
+                ink = mix(vec3(.15,.16,.15),vec3(.98,.73,.18),step(.5,fract((uv.x+uv.y)*.16)));
+              } else if (motif == 3.0) {
+                float lane = abs(uv.x-2.5);
+                if (lane<1.6 || (lane>2.4 && lane<3.1)) ink=vec3(.94,.95,.88);
+                // Stencilled 07 badge on the front chest.
+                vec2 badge=p.xz-vec2(-5.0,19.0);
+                if (finishType==2.0 && p.y>7.0 && abs(badge.x)<3.2 && abs(badge.y)<2.0) {
+                  ink=vec3(.94,.95,.88);
+                  vec2 zero=abs(badge-vec2(-1.3,0.0));
+                  bool rim=zero.x<.85 && zero.y<1.4 && (zero.x>.4 || zero.y>.9);
+                  bool seven=(abs(badge.y-1.1)<.25 && abs(badge.x-1.2)<.95)
+                    || (abs(badge.x-1.2-badge.y*.38)<.24 && abs(badge.y)<1.4);
+                  if (rim || seven) ink=vec3(.12,.21,.39);
+                }
+              } else if (motif == 4.0) {
+                float dust = sin(uv.x*1.7+uv.y*.8)*.5 + sin(uv.y*2.6)*.3;
+                ink=mix(ink,vec3(.65,.48,.30),.55*(1.0-smoothstep(1.0,5.0,mod(uv.y+dust,14.0))));
+              } else if (motif == 5.0 && uv.x>1.0 && mod(uv.y,14.0)<8.0) {
+                ink=mix(ink,vec3(.29,.56,.53),.72);
+                if(mod(uv.x+uv.y,9.0)<1.0) ink=vec3(.97,.75,.47);
+              } else if (motif == 6.0 && finishType == 2.0) {
+                float row=floor(uv.y/3.0);
+                vec2 tile=vec2(fract(uv.x/4.0+row*.5)-.5,fract(uv.y/3.0));
+                if (abs(tile.y-.3-abs(tile.x)*.9)<.10) ink*=.60;
+              }
+            }
+            if (motif==6.0 && finishType==3.0 && p.y>9.0 && abs(p.x)<8.0 &&
+                p.z<6.0 && p.z>3.1+abs(fract((p.x+1.6)/3.2)-.5)*5.8)
+              ink=vec3(.98,.90,.68);
+            gl_FragColor=vec4(ink,1.0);
+          }`],
+      ];
+      for (const [type, source] of sources) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(0, 0, 0, 0);
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      for (const [name, count, offset] of [["point",3,0],["color",3,12],["limb",1,24]]) {
+        const input = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(input);
+        gl.vertexAttribPointer(input, count, gl.FLOAT, false, 28, offset);
+      }
+      return Object.fromEntries(["right","up","toward","focus","scale","angles","hip","knee","mountAt","pivot","spinAxis","shift","rotation","yawAngles","motif","finishType"].map(name => [name,gl.getUniformLocation(program,name)]));
+    }
+
+    /** 팔레트 선택을 전체 조립 메시로 반영함. */
+    function setSkin(index) {
+      palette = skinPalettes[index].colors;
+      pattern = skinPalettes[index].pattern ?? 0;
+      assemble();
+    }
+
+    /** Blender 메시를 슬롯 기준으로 배치하고 면 방향에 따라 명암을 적용함. */
+    function mountMesh(vertices, model, slotId, at, part) {
+      const mirror = slotId.startsWith("left-") ? -1 : 1;
+      for (const piece of model.mesh) {
+        const {points, faces, color: originalColor, group} = piece;
+        const first = vertices.length/7;
+        const material = humanoidPaint.indexOf(originalColor);
+        let finish = [0,1,8].includes(material) ? 1 : 0;
+        if (finish && part === "torso") finish = 2;
+        if (material === 4 && part === "head") finish = 3;
+        const centerZ = piece.center?.[2] ?? points.reduce((sum,p) => sum+p[2],0)/points.length;
+        ranges.push({first,count:faces.length*3,slotId,at,part,group,finish,centerZ,
+          joint:piece.joint ?? [], name:piece.name ?? "", center:piece.center ?? [0,0,0]});
+        const color = palette[humanoidPaint.indexOf(originalColor)] ?? originalColor;
+        const limb = slotId === "right-hip" ? group : 0;
+        for (const face of faces) {
+          const [a,b,c] = face.map(index => points[index]);
+          const u = b.map((value,i) => value-a[i]);
+          const v = c.map((value,i) => value-a[i]);
+          const nx = (u[1]*v[2]-u[2]*v[1]) * mirror;
+          const ny = u[2]*v[0]-u[0]*v[2];
+          const nz = u[0]*v[1]-u[1]*v[0];
+          const length = Math.hypot(nx,ny,nz) || 1;
+          const diffuse = Math.max(0, (-.37*nx+.48*ny+.79*nz)/length);
+          const shade = (.77 + .26*diffuse)/255;
+          const rgb = [(color>>16)*shade, ((color>>8)&255)*shade, (color&255)*shade];
+          for (const [x,y,z] of [a,b,c]) vertices.push(at[0]+mirror*x, at[1]+y, at[2]+z, ...rgb, limb);
+        }
+      }
+    }
+
+    /** 버튼으로 한 번 재생한 뒤 기본 자세로 복귀함. */
+    function playKneeCheck() {
+      if (!renderer || equipped.get("right-hip") !== "leg") return;
+      poseStart = performance.now();
+      scheduleDraw();
+    }
+
+    // 장착 슬롯의 방향과 기존 부품 모델 좌표를 적용함.
+    function assemble() {
+      poseStart = undefined;
+      ranges.length = 0;
+      const vertices = [];
+      for (const slot of assembly.slots) {
+        const part = byId.get(equipped.get(slot.id));
+        if (!part) continue;
+        const placement = { yaw: 0, at: slot.at, ...slot.mounts?.[part.id] };
+        const heightOffset = assembly.bodySlotHeightOffset[equipped.get("body")]?.[slot.id] ?? 0;
+        const [x, y, z] = placement.at;
+        const at = [x, y, z + heightOffset];
+        const model = globalThis.partModels[part.id];
+        mountMesh(vertices, model, slot.id, at, part.id);
+      }
+
+
+      if (renderer) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+      scheduleDraw();
+      return Boolean(renderer && equipped.get("right-hip") === "leg");
+    }
+
+    /** 궤도 둘레의 이동 거리를 접지판 중심과 접선 각도로 바꿈. */
+    function trackPoint(distance) {
+      const radius=6.2, arc=Math.PI*radius;
+      const length=32+2*arc;
+      const t=((distance%length)+length)%length;
+      if (t<16) return [-8+t,-7-radius,0];
+      if (t<16+arc) {
+        const a=(t-16)/radius;
+        return [8+radius*Math.sin(a),-7-radius*Math.cos(a),a];
+      }
+      if (t<32+arc) return [8-(t-16-arc),-7+radius,Math.PI];
+      const a=Math.PI+(t-32-arc)/radius;
+      return [-8+radius*Math.sin(a),-7-radius*Math.cos(a),a];
+    }
+
+    /** 부품의 고정 외장과 가동 조각에 각각 회전축과 변위를 지정함. */
+    function drawPiece(range) {
+      const {part, slotId, group, centerZ, at, center, name} = range;
+      let pivot=[0,0,0], shift=[0,0,0], axis=[1,0,0], spin=0, base=0;
+      // +Y forward: the lower tread travels toward -Y.
+      const distance=-driveTime*12;
+      if (["wheel","quiet","terrain"].includes(part)) {
+        pivot=[0,0,part==="wheel" ? 0 : -5];
+        spin=distance/(part==="quiet" ? 8 : 10);
+      } else if (name.startsWith("Rotor") || name.startsWith("Impeller")) {
+        const horizontal=part==="propeller";
+        pivot=range.joint;
+        axis=horizontal ? [0,0,1] : [0,1,0];
+        spin=driveTime*10*(slotId.startsWith("left") ? -1 : 1);
+      } else if (part==="wide-track" && name.startsWith("Roller")) {
+        pivot=[0,center[1],center[2]];
+        spin=distance/4.65;
+      } else if (part==="wide-track" && name.startsWith("Track shoe")) {
+        const index=Number(name.split(".")[1] ?? 0);
+        const start=index*(32+2*Math.PI*6.2)/24;
+        const [y,z,a]=trackPoint(start+distance);
+        pivot=[0,center[1],center[2]];
+        shift=[0,y-center[1],z-center[2]];
+        spin=a-trackPoint(start)[2];
+      } else if (["arm","robot-arm","claw","spider","leg"].includes(part)) {
+        const angle=joints.get(slotId) ?? {};
+        base=(angle.base ?? 0)*Math.PI/180;
+        const hingeZ=part==="leg" ? -13 : part==="arm" ? -11.6 : -11;
+        const distal=part==="leg" ? group===2 : part==="arm" ? centerZ<=hingeZ+.2 : range.joint.length>0;
+        if (distal) {
+          pivot=range.joint.length ? range.joint : [0,0,hingeZ];
+          spin=(angle.tip ?? 0)*Math.PI/180;
+        }
+      }
+      gl.uniform3fv(renderer.mountAt,at);
+      gl.uniform3fv(renderer.pivot,pivot);
+      gl.uniform3fv(renderer.shift,shift);
+      gl.uniform3fv(renderer.spinAxis,axis);
+      gl.uniform2f(renderer.rotation,spin,base);
+      const neckYaw = slotId === "neck" ? joints.get("neck")?.yaw ?? 0 : 0;
+      const waistYaw = slotId.endsWith("-hip") ? 0 : joints.get("body")?.yaw ?? 0;
+      gl.uniform2f(renderer.yawAngles,neckYaw*Math.PI/180,waistYaw*Math.PI/180);
+      gl.uniform1f(renderer.finishType,range.finish);
+      gl.drawArrays(gl.TRIANGLES,range.first,range.count);
+    }
+
+    /** 선택한 쪽의 관절 자세를 다음 프레임에 반영함. */
+    function setJoint(slot,axis,value) {
+      joints.set(slot,{...joints.get(slot),[axis]:value});
+      scheduleDraw();
+    }
+
+    /** 구동부의 재생 시간을 정지 위치에서 이어 감. */
+    function setDrive(value) {
+      driving=value;
+      lastDriveFrame=undefined;
+      scheduleDraw();
+    }
+
+    // 화면 크기와 카메라 각도에 맞춰 직교 투영을 갱신함.
+    function draw(time) {
+      frame = 0;
+      if (!renderer) return;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      // 고밀도 화면에서 외장 윤곽을 표현하며 픽셀 처리량을 제한함.
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const bufferWidth = Math.round(width * ratio);
+      const bufferHeight = Math.round(height * ratio);
+      if (canvas.width !== bufferWidth) canvas.width = bufferWidth;
+      if (canvas.height !== bufferHeight) canvas.height = bufferHeight;
+      updateMotion(time);
+      const size = Math.min(width,height) * 2 / assembly.span;
+      const [c,s,cp,sp] = [Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch)];
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform3f(renderer.right,c,-s,0);
+      gl.uniform3f(renderer.up,-s*sp,-c*sp,cp);
+      gl.uniform3f(renderer.toward,s*cp,c*cp,sp);
+      gl.uniform3fv(renderer.focus,assembly.focus);
+      gl.uniform2f(renderer.scale,size/width,size/height);
+      const pose = globalThis.humanoidPose;
+      const elapsed = poseStart === undefined ? 0 : time - poseStart;
+      const progress = Math.min(1, Math.max(0, elapsed / pose.durationMs));
+      const radians = (1 - Math.cos(progress * fullTurn)) * .5 * Math.PI / 180;
+      gl.uniform2f(renderer.angles, pose.hipDegrees*radians, pose.kneeDegrees*radians);
+      gl.uniform3fv(renderer.hip, pose.hip);
+      gl.uniform3fv(renderer.knee, pose.knee);
+      if (driving && lastDriveFrame !== undefined) driveTime+=Math.min(100,time-lastDriveFrame)/1000;
+      lastDriveFrame=time;
+      gl.uniform1f(renderer.motif,pattern);
+      ranges.forEach(drawPiece);
+      if (progress === 1) poseStart = undefined;
+      if (driving || motion || poseStart !== undefined) scheduleDraw();
+    }
+
+    // 드래그와 크기 변경은 화면 갱신 한 번으로 묶음.
+    function scheduleDraw() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    // 정면 위아래까지 확인할 수 있도록 피치를 제한함.
+    function rotate(dx, dy) {
+      // 시점의 좌우 각도를 반대로 움직여 화면 위 로봇이 손을 따라 돌게 함.
+      yaw -= dx;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + dy));
+      scheduleDraw();
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+      if (drag || event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!dx && !dy) return;
+      drag.moved = true;
+      resetIdleRotation();
+      rotate(dx * roverMotion.dragSensitivity, dy * roverMotion.dragSensitivity);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+    });
+    canvas.addEventListener("lostpointercapture", () => {
+      const moved = drag?.moved;
+      drag = undefined;
+      if (moved) resetIdleRotation();
+    });
+    canvas.addEventListener("keydown", event => {
+      const delta = {ArrowLeft:[-0.12,0],ArrowRight:[0.12,0],ArrowUp:[0,0.12],ArrowDown:[0,-0.12]}[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      resetIdleRotation();
+      rotate(...delta);
+    });
+    new ResizeObserver(scheduleDraw).observe(canvas);
+    try {
+      renderer = initGL();
+    } catch (error) {
+      console.error(error);
+      canvas.hidden = true;
+      status.hidden = false;
+      status.textContent = "이 브라우저에서는 3D 로봇 미리보기를 열 수 없어요.";
+    }
+    document.addEventListener("visibilitychange", resetIdleRotation);
+    reducedMotion.addEventListener("change", resetIdleRotation);
+    return { assemble, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint,
+      getJoint: (slot,axis) => joints.get(slot)?.[axis] ?? 0 };
+  }
+
+  window.YesRainRover = { createRoverView };
+})();
