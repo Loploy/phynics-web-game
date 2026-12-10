@@ -1,0 +1,12 @@
+/* 화면 공통 색상과 기본 글꼴 */
+:root {
+  --ink: #fff5db;
+  --muted: #c9e0c9;
+  --floor: #223f37;
+  --surface: #2c5146;
+  --border: #83a592;
+  --page-background: #182e28;
+  --focus-color: #eec887;
+  --base-font: system-ui, "Malgun Gothic", sans-serif;
+  --base-font-size: 100%;
+}

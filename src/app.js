@@ -27,7 +27,7 @@
   let view;
   start.addEventListener("click", enterWorkshop);
 
-  const equipped = new Map(assembly.slots.map(slot => [slot.id, slot.initial]));
+  const equipped = new Map(assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]));
   const slotButtons = new Map();
   const byId = new Map(parts.map(part => [part.id, part]));
   // 조작 슬롯 하나를 모델의 좌우 장착점에 연결함.
@@ -36,6 +36,8 @@
     { id: "neck", label: "머리", fits: "neck", mounts: ["neck"] },
     { id: "arms", label: "팔", fits: "shoulder", mounts: ["right-shoulder", "left-shoulder"] },
     { id: "drive", label: "이동 장치", fits: "hip", mounts: ["left-hip", "right-hip"] },
+    { id: "back", label: "보조장비", fits: "back", mounts: ["back"] },
+    { id: "ornament", label: "장식", fits: "ornament", mounts: ["ornament"] },
   ];
   view = window.YesRainRover.createRoverView(
     document.querySelector("#robot"),
@@ -56,21 +58,27 @@
   document.querySelector("#pose-open").addEventListener("click", () => {
     jointPanel.replaceChildren();
     for (const [slot, part] of equipped) {
-      const arm = ["arm","robot-arm","claw"].includes(part);
-      const leg = ["leg","spider"].includes(part);
+      const model = byId.get(part);
+      const arm = ["arm","robot-arm","claw"].includes(part) || model?.articulated && model.fits === "shoulder";
+      const leg = ["leg","spider"].includes(part) || model?.articulated && model.fits === "hip";
       const side = slot.startsWith("left") ? "왼쪽" : "오른쪽";
       const controls = slot === "body" ? [["yaw", "허리"]]
+        : part === "rex-head" ? [["yaw","목"],["tip","턱"]]
+        : part === "brachio-head" ? [["yaw","목"],["tip","목 굽힘"]]
         : slot === "neck" ? [["yaw", "목"]]
+        : part.endsWith("-tail") ? [["tip","꼬리"]]
+        : part === "solar-pack" ? [["fold","태양광판 접기",0,90]]
+        : part === "loader-arm" ? [["base",side+" 어깨"],["tip",side+" 팔꿈치"],["grip","집게 오므리기",0,35]]
         : arm ? [["base", side + " 어깨"], ["tip", side + " 팔꿈치"]]
         : leg ? [["base", side + " 골반"], ["tip", side + " 무릎"]]
         : [];
-      for (const [axis, label] of controls) {
+      for (const [axis, label, min = -180, max = 180] of controls) {
         const row = document.createElement("label");
         const slider = document.createElement("input");
         const value = document.createElement("output");
         slider.type = "range";
-        slider.min = -180;
-        slider.max = 180;
+        slider.min = min;
+        slider.max = max;
         slider.value = view.getJoint(slot, axis);
         value.textContent = slider.value + "°";
         slider.addEventListener("input", () => {
@@ -150,7 +158,7 @@
 
   /** 센서와 도구는 오른쪽 장비와 왼쪽 기본 팔을 한 조합으로 장착함. */
   function usesSupportArm(part) {
-    return part.fits === "shoulder" && !["arm", "robot-arm"].includes(part.id);
+    return part.fits === "shoulder" && !part.paired && !["arm", "robot-arm"].includes(part.id);
   }
 
   /** 지정 슬롯에 해당 부품을 장착하고 선택창을 닫음. */
@@ -298,7 +306,7 @@
     if (dispatched) return;
     const mission = missions[missionIndex];
     const { score, detail } = evaluateMission(mission);
-    const reward = Math.floor(mission.coins * score / missionScoring.maxScore);
+    const reward = Math.floor(missionCoinRewards[mission.title] * score / missionScoring.maxScore);
     coins += reward;
     dispatched = true;
     dispatch.disabled = true;

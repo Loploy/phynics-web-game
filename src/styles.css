@@ -1,20 +1,16 @@
 :root {
   color-scheme: dark;
-  --ink: #fff5db;
-  --muted: #c9e0c9;
-  --floor: #223f37;
-  --surface: #2c5146;
-  --border: #83a592;
-  font-family: system-ui, "Malgun Gothic", sans-serif;
-  background: #182e28;
+  font-family: var(--base-font);
+  font-size: var(--base-font-size);
+  background: var(--page-background);
   color: var(--ink);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: linear-gradient(160deg, #385f50, #182e28 69%); }
+body { margin: 0; background: linear-gradient(160deg, #385f50, var(--page-background) 69%); }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible { outline: 3px solid #eec887; outline-offset: 4px; }
+button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4px; }
 
 .start, .workshop {
   min-block-size: 100vh;
@@ -183,7 +179,7 @@ dialog h2 { font-size: 1.25rem; margin: 0 0 16px; }
   background: var(--surface);
   text-align: start;
 }
-.mission-options button[aria-pressed="true"] { border-color: #eec887; background: var(--floor); }
+.mission-options button[aria-pressed="true"] { border-color: var(--focus-color); background: var(--floor); }
 
 .skin-picker { display: flex; align-items: center; gap: 8px; justify-self: start; font-size: .9rem; }
 .skin-picker select { min-block-size: 44px; padding-inline: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }

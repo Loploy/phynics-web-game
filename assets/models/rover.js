@@ -12,6 +12,7 @@
     let poseStart;
     let palette = skinPalettes[0].colors;
     const ranges = [];
+    const transparentRanges = [];
     const joints = new Map();
     let driving = false;
     let driveTime = 0;
@@ -72,6 +73,8 @@
           attribute vec3 color;
           attribute float limb;
           uniform vec2 angles;
+          uniform vec2 partMotion;
+          uniform vec4 jaw;
           uniform vec3 mountAt;
           uniform vec3 pivot;
           uniform vec3 spinAxis;
@@ -100,8 +103,11 @@
             if (limb > 1.5) p = hinge(p, hip + knee, angles.y);
             if (limb > 0.5) p = hinge(p, hip, angles.x);
             surface = point - mountAt;
+            p = hinge(p, mountAt + jaw.xyz, jaw.w);
             p = rotateAxis(p-mountAt-pivot,spinAxis,rotation.x) + pivot + shift;
             p = hinge(p,vec3(0.0),rotation.y);
+            p.z *= partMotion.y;
+            p = rotateAxis(p,vec3(0.0,1.0,0.0),partMotion.x);
             p = rotateAxis(p,vec3(0.0,0.0,1.0),yawAngles.x) + mountAt;
             p = rotateAxis(p,vec3(0.0,0.0,1.0),yawAngles.y) - focus;
             gl_Position = vec4(dot(p,right)*scale.x, dot(p,up)*scale.y, -dot(p,toward)/240.0, 1.0);
@@ -113,6 +119,7 @@
           varying mediump vec3 surface;
           uniform float motif;
           uniform float finishType;
+          uniform float opacity;
           void main() {
             vec3 ink = paint;
             vec3 p = surface;
@@ -152,7 +159,7 @@
             if (motif==6.0 && finishType==3.0 && p.y>9.0 && abs(p.x)<8.0 &&
                 p.z<6.0 && p.z>3.1+abs(fract((p.x+1.6)/3.2)-.5)*5.8)
               ink=vec3(.98,.90,.68);
-            gl_FragColor=vec4(ink,1.0);
+            gl_FragColor=vec4(ink,opacity);
           }`],
       ];
       for (const [type, source] of sources) {
@@ -174,7 +181,7 @@
         gl.enableVertexAttribArray(input);
         gl.vertexAttribPointer(input, count, gl.FLOAT, false, 28, offset);
       }
-      return Object.fromEntries(["right","up","toward","focus","scale","angles","hip","knee","mountAt","pivot","spinAxis","shift","rotation","yawAngles","motif","finishType"].map(name => [name,gl.getUniformLocation(program,name)]));
+      return Object.fromEntries(["right","up","toward","focus","scale","angles","hip","knee","mountAt","pivot","spinAxis","shift","rotation","yawAngles","motif","finishType","partMotion","opacity","jaw"].map(name => [name,gl.getUniformLocation(program,name)]));
     }
 
     /** 팔레트 선택을 전체 조립 메시로 반영함. */
@@ -195,7 +202,8 @@
         if (finish && part === "torso") finish = 2;
         if (material === 4 && part === "head") finish = 3;
         const centerZ = piece.center?.[2] ?? points.reduce((sum,p) => sum+p[2],0)/points.length;
-        ranges.push({first,count:faces.length*3,slotId,at,part,group,finish,centerZ,
+        const passes = piece.opacity < 1 ? transparentRanges : ranges;
+        passes.push({first,count:faces.length*3,slotId,at,part,group,finish,centerZ,opacity:piece.opacity ?? 1,jaw:piece.jaw,
           joint:piece.joint ?? [], name:piece.name ?? "", center:piece.center ?? [0,0,0]});
         const color = palette[humanoidPaint.indexOf(originalColor)] ?? originalColor;
         const limb = slotId === "right-hip" ? group : 0;
@@ -226,14 +234,21 @@
     function assemble() {
       poseStart = undefined;
       ranges.length = 0;
+      transparentRanges.length = 0;
       const vertices = [];
       for (const slot of assembly.slots) {
         const part = byId.get(equipped.get(slot.id));
         if (!part) continue;
+        // 외발 포크가 골반 중앙 하나를 공유함.
+        if (part.id === "mono-wheel" && slot.id === "left-hip") continue;
         const placement = { yaw: 0, at: slot.at, ...slot.mounts?.[part.id] };
         const heightOffset = assembly.bodySlotHeightOffset[equipped.get("body")]?.[slot.id] ?? 0;
         const [x, y, z] = placement.at;
-        const at = [x, y, z + heightOffset];
+        let at = [x, y, z + heightOffset];
+        if (part.id === "mono-wheel") at = [0,0,3];
+        if (slot.id === "back" || slot.id === "ornament") {
+          at = accessoryMount(slot.id, part.id);
+        }
         const model = globalThis.partModels[part.id];
         mountMesh(vertices, model, slot.id, at, part.id);
       }
@@ -242,6 +257,39 @@
       if (renderer) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
       scheduleDraw();
       return Boolean(renderer && equipped.get("right-hip") === "leg");
+    }
+
+    /** 현재 몸통 단면에서 장착 방향의 바깥 면을 찾음. 얇은 차체는 높이를 비례 조정함. */
+    function accessoryMount(slotId, part) {
+      const mesh = globalThis.partModels[equipped.get("body")]?.mesh;
+      if (!mesh?.length) return [0,-9,12];
+      const top = ["beacon","crown","flag","bent-antenna"].includes(part);
+      const front = ["fish-charm","name-tag"].includes(part);
+      const axis = top ? 2 : 1;
+      const vertical = top ? 1 : 2;
+      const direction = top || front ? 1 : -1;
+      const points = mesh.flatMap(piece => piece.points);
+      const zs = points.map(p => p[2]);
+      const low = Math.min(...zs), high = Math.max(...zs);
+      const x = top ? 9 : front ? 5 : 0;
+      const row = top ? -4 : low+(high-low)*(slotId==="back" ? .56 : .28);
+      let edge = -Infinity;
+      for (const piece of mesh) {
+        for (const face of piece.faces) {
+          const [a,b,c] = face.map(i => piece.points[i]);
+          const dx=b[0]-a[0], dy=b[vertical]-a[vertical];
+          const ex=c[0]-a[0], ey=c[vertical]-a[vertical];
+          const det=dx*ey-dy*ex;
+          if (Math.abs(det)<1e-6) continue;
+          const px=x-a[0], py=row-a[vertical];
+          const u=(px*ey-py*ex)/det, v=(dx*py-dy*px)/det;
+          if (u<0 || v<0 || u+v>1) continue;
+          edge=Math.max(edge,direction*(a[axis]+u*(b[axis]-a[axis])+v*(c[axis]-a[axis])));
+        }
+      }
+      if (!Number.isFinite(edge)) edge=Math.max(...points.map(p=>direction*p[axis]));
+      const surface=direction*(edge-.5);
+      return top ? [x,row,surface] : [x,surface,row];
     }
 
     /** 궤도 둘레의 이동 거리를 접지판 중심과 접선 각도로 바꿈. */
@@ -265,7 +313,18 @@
       let pivot=[0,0,0], shift=[0,0,0], axis=[1,0,0], spin=0, base=0;
       // +Y forward: the lower tread travels toward -Y.
       const distance=-driveTime*12;
-      if (["wheel","quiet","terrain"].includes(part)) {
+      if (part === "solar-pack" && range.joint.length) {
+        pivot=range.joint;
+        axis=[0,0,1];
+        spin=-Math.sign(pivot[0])*(joints.get(slotId)?.fold ?? 0)*Math.PI/180;
+      } else if (part === "drone-pack" && name.startsWith("Scout blade")) {
+        pivot=range.joint;
+        axis=[0,0,1];
+        spin=driveTime*10*(pivot[0]>0 ? 1 : -1);
+      } else if (part === "mono-wheel" && range.joint.length) {
+        pivot=range.joint;
+        spin=distance/10;
+      } else if (["wheel","quiet","terrain"].includes(part)) {
         pivot=[0,0,part==="wheel" ? 0 : -5];
         spin=distance/(part==="quiet" ? 8 : 10);
       } else if (name.startsWith("Rotor") || name.startsWith("Impeller")) {
@@ -283,7 +342,7 @@
         pivot=[0,center[1],center[2]];
         shift=[0,y-center[1],z-center[2]];
         spin=a-trackPoint(start)[2];
-      } else if (["arm","robot-arm","claw","spider","leg"].includes(part)) {
+      } else if (byId.get(part)?.articulated || ["arm","robot-arm","claw","spider","leg"].includes(part)) {
         const angle=joints.get(slotId) ?? {};
         base=(angle.base ?? 0)*Math.PI/180;
         const hingeZ=part==="leg" ? -13 : part==="arm" ? -11.6 : -11;
@@ -292,12 +351,23 @@
           pivot=range.joint.length ? range.joint : [0,0,hingeZ];
           spin=(angle.tip ?? 0)*Math.PI/180;
         }
+      } else if (range.joint.length && (part.endsWith("-tail") || part==="rex-head" || part==="brachio-head")) {
+        pivot=range.joint;
+        spin=(joints.get(slotId)?.tip ?? 0)*Math.PI/180;
       }
       gl.uniform3fv(renderer.mountAt,at);
       gl.uniform3fv(renderer.pivot,pivot);
       gl.uniform3fv(renderer.shift,shift);
       gl.uniform3fv(renderer.spinAxis,axis);
       gl.uniform2f(renderer.rotation,spin,base);
+      const jaw = range.jaw;
+      if (jaw) gl.uniform4f(renderer.jaw,...jaw,-(joints.get(slotId)?.grip ?? 0)*Math.PI/180);
+      else gl.uniform4f(renderer.jaw,0,0,0,0);
+      gl.uniform1f(renderer.opacity,range.opacity);
+      // 박수 팔은 양쪽 어깨를 반대로 기울이고, 스프링은 골반 축 아래에서 압축함.
+      const cycle=(1-Math.cos(driveTime*5))*.5;
+      const clap=part==="clap-arm" ? cycle*.78*(slotId.startsWith("left") ? -1 : 1) : 0;
+      gl.uniform2f(renderer.partMotion,clap,part==="spring-leg" ? 1-cycle*.18 : 1);
       const neckYaw = slotId === "neck" ? joints.get("neck")?.yaw ?? 0 : 0;
       const waistYaw = slotId.endsWith("-hip") ? 0 : joints.get("body")?.yaw ?? 0;
       gl.uniform2f(renderer.yawAngles,neckYaw*Math.PI/180,waistYaw*Math.PI/180);
@@ -352,6 +422,15 @@
       lastDriveFrame=time;
       gl.uniform1f(renderer.motif,pattern);
       ranges.forEach(drawPiece);
+      if (transparentRanges.length) {
+        // 코어와 외장 깊이를 먼저 기록하고 투명 덮개 색을 마지막에 합성함.
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        transparentRanges.forEach(drawPiece);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
       if (progress === 1) poseStart = undefined;
       if (driving || motion || poseStart !== undefined) scheduleDraw();
     }
