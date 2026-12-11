@@ -7,6 +7,7 @@
   const menu = document.querySelector("#start");
   const open = document.querySelector("#excavation-open");
   const status = document.querySelector("#excavation-status");
+  const riskLabel = document.querySelector("#excavation-risk");
   const findings = document.querySelector("#excavation-findings");
   const inventory = document.querySelector("#excavation-inventory");
   const dig = document.querySelector("#excavation-dig");
@@ -54,8 +55,10 @@
     const depth = state.pending.length;
     const risk = excavationBalance.failurePercent[depth];
     status.textContent = [message, depth ? "현재 깊이 " + depth + "층" : "",
-      risk === undefined ? "마지막 층입니다. 귀환만 가능합니다." : "다음 층 실패 확률 " + risk + "%",
-      depth ? "실패하면 임시 상자 " + depth + "개를 잃습니다." : "첫 층은 실패하지 않습니다."].filter(Boolean).join(" · ");
+      risk === undefined ? "마지막 층입니다. 귀환만 가능합니다." : "",
+      depth ? "실패하면 임시 상자 " + depth + "개를 잃습니다." : ""].filter(Boolean).join(" · ");
+    riskLabel.hidden = risk === undefined;
+    riskLabel.textContent = riskLabel.hidden ? "" : "실패 확률: " + risk + "%";
     showList(findings, state.pending.map(box => box.label));
     showList(inventory, Object.entries(state.counts).map(([id, count]) => byId.get(id).label + " ×" + count));
     dig.disabled = risk === undefined;
