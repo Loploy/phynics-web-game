@@ -78,7 +78,7 @@
   <script src="src/catalog.js?v=collection2" defer></script>
   <script src="assets/models/rover.js?v=collection2" defer></script>
   <script src="src/app.js?v=test-hub1" defer></script>
-  <script src="src/excavation.js?v=inventory-reset1" defer></script>
+  <script src="src/excavation.js?v=crate-picker1" defer></script>
 </head>
 <body>
   <main>
@@ -131,8 +131,8 @@
     </div>
     <ul id="excavation-findings"></ul>
     <p id="excavation-crates"></p>
-    <button id="excavation-open-crate" class="close" type="button">상자 열기</button>
-    <p id="excavation-reward" role="status"></p>
+    <button id="excavation-open-crate" class="close" type="button" aria-haspopup="dialog" aria-controls="excavation-crate-picker">미개봉 상자 보기</button>
+    <p id="excavation-inventory-status" role="status"></p>
     <details>
       <summary>발굴 보관함</summary>
       <ul id="excavation-inventory" class="part-options"></ul>
@@ -140,6 +140,12 @@
     </details>
   </section>
   </main>
+  <dialog id="excavation-crate-picker" aria-labelledby="excavation-crate-title">
+    <h2 id="excavation-crate-title">미개봉 상자</h2>
+    <div id="excavation-crate-options" class="mission-options"></div>
+    <p id="excavation-reward" role="status"></p>
+    <form method="dialog"><button id="excavation-crate-close" class="close">닫기</button></form>
+  </dialog>
   <dialog id="pose-panel" aria-labelledby="pose-title">
     <h2 id="pose-title">자세 · 구동</h2>
     <div id="joint-controls"></div>

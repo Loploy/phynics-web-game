@@ -15,7 +15,11 @@
   const reset = document.querySelector("#excavation-reset");
   const openCrate = document.querySelector("#excavation-open-crate");
   const cratesLabel = document.querySelector("#excavation-crates");
+  const cratePicker = document.querySelector("#excavation-crate-picker");
+  const crateOptions = document.querySelector("#excavation-crate-options");
+  const crateClose = document.querySelector("#excavation-crate-close");
   const reward = document.querySelector("#excavation-reward");
+  const inventoryStatus = document.querySelector("#excavation-inventory-status");
   const labels = {body:"몸통", neck:"머리", shoulder:"팔", hip:"이동장치", back:"보조장비", ornament:"장식"};
   let state = { pending: [], crates: [], counts: {} };
   let message = "";
@@ -72,8 +76,7 @@
     dig.textContent = depth ? "계속 내려가기" : "발굴 시작";
     retreat.disabled = depth === 0;
     reset.disabled = Object.keys(state.counts).length === 0;
-    cratesLabel.textContent = "미개봉 상자: " + state.crates.length + "개"
-      + (state.crates.length ? " · 다음 상자: " + state.crates[0].label : "");
+    cratesLabel.textContent = "미개봉 상자: " + state.crates.length + "개";
     openCrate.disabled = state.crates.length === 0;
   }
 
@@ -111,20 +114,43 @@
     if (!state.pending.length) return;
     message = "귀환 완료! 상자 " + state.pending.length + "개를 가져왔습니다.";
     commit({ ...state, pending: [], crates: [...state.crates, ...state.pending] });
+    showCratePicker();
   });
 
   reset.addEventListener("click", () => {
     if (!Object.keys(state.counts).length || !window.confirm("발굴 보관함의 부품을 모두 비울까요?")) return;
-    reward.textContent = "발굴 보관함을 초기화했습니다.";
+    inventoryStatus.textContent = "발굴 보관함을 초기화했습니다.";
     commit({ ...state, counts: {} });
   });
 
-  openCrate.addEventListener("click", () => {
+  /** 각 상자를 열 수 있는 버튼으로 표시함. */
+  function renderCrates() {
+    crateOptions.replaceChildren(...state.crates.map((crate, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mission-option";
+      button.textContent = crate.label;
+      button.addEventListener("click", () => {
+        if (state.crates[index] !== crate) return;
+        const { id } = crate;
+        const crates = state.crates.filter((_, position) => position !== index);
+        const counts = { ...state.counts, [id]: (state.counts[id] ?? 0) + 1 };
+        commit({ ...state, crates, counts });
+        reward.textContent = byId.get(id).label + " 획득!";
+        renderCrates();
+        (crateOptions.children[Math.min(index, crates.length - 1)] ?? crateClose).focus();
+      });
+      return button;
+    }));
+  }
+
+  /** 귀환 직후와 상자 보기 버튼에서 같은 개봉 팝업을 엶. */
+  function showCratePicker() {
     if (!state.crates.length) return;
-    const [{ id }, ...crates] = state.crates;
-    const counts = { ...state.counts };
-    counts[id] = (counts[id] ?? 0) + 1;
-    commit({ ...state, crates, counts });
-    reward.textContent = byId.get(id).label + " 획득!";
-  });
+    reward.textContent = "";
+    renderCrates();
+    cratePicker.showModal();
+  }
+
+  openCrate.addEventListener("click", showCratePicker);
 })();
