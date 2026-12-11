@@ -1,0 +1,159 @@
+/**
+ * 통합 게임 모드
+ * 작업실(조립 화면)을 중심으로 부품 얻기·보관함·제작·내 로봇 목록을 연결함
+ * 흐름: 부품 얻기 → 상자 개봉 → 수량형 보관함 → 조립 미리보기 → 제작 확정 → 완성 로봇 목록
+ *
+ * 부품은 제작 확정 시에만 소비함. 조립 미리보기와 로봇 불러오기는 수량을 쓰지 않음
+ * 화면 구성·저장 규칙은 docs/features/integrated-game.md 참고
+ */
+(() => {
+  "use strict";
+
+  const store = window.PhynicsStore;
+  const workshop = window.PhynicsWorkshop;
+  const rules = window.PhynicsCraftRules;
+  const byId = new Map(parts.map(part => [part.id, part]));
+  const start = document.querySelector("#start");
+  const gameOpen = document.querySelector("#game-open");
+  const acquireButton = document.querySelector("#game-acquire");
+  const robotsButton = document.querySelector("#game-robots");
+  const robotCount = document.querySelector("#game-robot-count");
+  const craftButton = document.querySelector("#game-craft");
+  const menuButton = document.querySelector("#game-menu");
+  const message = document.querySelector("#game-message");
+  const robotList = document.querySelector("#robot-list");
+  const robotOptions = document.querySelector("#robot-list-options");
+  const robotEmpty = document.querySelector("#robot-list-empty");
+  let robotSerial = 0;
+
+  /** 슬롯 묶음(몸통·머리·팔·이동 장치 등)마다 장착된 부품 ID를 반환함 */
+  function groupIds() {
+    return workshop.slots.map(slot => workshop.equipped.get(slot.mounts[0]));
+  }
+
+  /**
+   * 부품 선택 목록에 적용할 보유 수량 규칙
+   * 같은 부품을 다른 슬롯 묶음에 쓰고 있으면 그만큼 남은 수량에서 뺌
+   *
+   * @param {object} part 부품
+   * @param {object} [slot] 선택 중인 슬롯. 없으면 부품함 보기이므로 현재 사용분을 빼지 않음
+   * @returns {null|{left: number, text: string}} null이면 목록에서 숨김
+   */
+  function partRule(part, slot) {
+    if (gameBalance.freePartIds.includes(part.id)) return { left: Infinity, text: "기본 부품" };
+    const owned = store.get().counts[part.id] ?? 0;
+    if (!owned) return null;
+    const usedElsewhere = workshop.slots
+      .filter(other => other !== slot && workshop.equipped.get(other.mounts[0]) === part.id).length;
+    const left = owned - (slot ? usedElsewhere : 0);
+    return { left, text: "보유 " + owned + "개" };
+  }
+
+  /** 작업실 하단 버튼 상태와 로봇 개수를 현재 저장 상태에 맞춤 */
+  function refreshActions() {
+    robotCount.textContent = String(store.get().robots.length);
+    craftButton.disabled = !workshop.equipped.has("body");
+  }
+
+  /** 시작 화면에서 작업실로 들어감 */
+  function enterGame() {
+    workshop.setPartRule(partRule);
+    workshop.show("game");
+    message.textContent = "";
+    refreshActions();
+  }
+
+  /** 부품 얻기 화면에서 작업실로 돌아옴. 보유 수량이 바뀌어도 미리보기 장착은 두고 제작 때 다시 검증함 */
+  function backToWorkshop() {
+    workshop.show("game");
+    refreshActions();
+    acquireButton.focus();
+  }
+
+  /** 부품 얻기 화면을 열고 작업실은 숨김 */
+  function goAcquire() {
+    workshop.hide();
+    window.PhynicsAcquireScreen.enter(backToWorkshop, "작업실로");
+  }
+
+  /** 필요한 부품의 이름과 수량을 줄 목록으로 만듦 */
+  function describe(required) {
+    return Object.entries(required).map(([id, need]) => byId.get(id).label + " ×" + need).join(", ");
+  }
+
+  /** 제작 확정. 수량 검증·차감·로봇 저장을 한 번의 저장으로 처리함 */
+  function craft() {
+    const state = store.get();
+    const snapshot = workshop.snapshot();
+    const required = rules.requiredParts(groupIds(), gameBalance.freePartIds);
+    const missing = rules.missingParts(required, state.counts);
+    if (Object.keys(missing).length) {
+      message.textContent = "부품이 부족합니다. " + describe(missing) + " 필요";
+      return;
+    }
+    const used = describe(required) || "소비하는 부품 없음";
+    if (!window.confirm("이 로봇을 제작할까요?\n소비 부품: " + used)) return;
+    robotSerial += 1;
+    const result = rules.craftRobot(state, {
+      id: "robot-" + Date.now().toString(36) + "-" + robotSerial,
+      name: "로봇 " + (state.robots.length + 1),
+      parts: snapshot.parts,
+      skin: snapshot.skin,
+      groupIds: groupIds(),
+      freeIds: gameBalance.freePartIds,
+    });
+    if (!result.ok) {
+      message.textContent = result.reason;
+      return;
+    }
+    const saved = store.set(result.state);
+    message.textContent = "제작 완료! " + result.state.robots.at(-1).name + (saved ? "" : "\n이 탭에서만 진행이 유지됩니다.");
+    workshop.clear();
+    refreshActions();
+  }
+
+  /** 내 로봇 목록을 열고 각 로봇을 작업대에 불러올 수 있게 함 */
+  function openRobotList() {
+    const robots = store.get().robots;
+    robotEmpty.hidden = robots.length > 0;
+    robotOptions.replaceChildren(...robots.map(robot => {
+      const entry = document.createElement("div");
+      const name = document.createElement("strong");
+      const summary = document.createElement("small");
+      const load = document.createElement("button");
+      entry.className = "robot-entry";
+      name.textContent = robot.name;
+      summary.textContent = robot.parts.map(([, id]) => byId.get(id).label)
+        .filter((label, index, labels) => labels.indexOf(label) === index).join(", ");
+      load.type = "button";
+      load.textContent = "작업대에 불러오기";
+      load.addEventListener("click", () => {
+        workshop.applyRobot(robot.parts, robot.skin);
+        message.textContent = robot.name + "을 불러왔습니다. 부품은 소비하지 않습니다.";
+        refreshActions();
+        robotList.close();
+      });
+      entry.append(name, summary, load);
+      return entry;
+    }));
+    robotList.showModal();
+  }
+
+  gameOpen.addEventListener("click", () => {
+    start.hidden = true;
+    enterGame();
+  });
+  menuButton.addEventListener("click", () => {
+    workshop.hide();
+    workshop.setPartRule(null);
+    document.body.dataset.mode = "test";
+    start.hidden = false;
+    gameOpen.focus();
+  });
+  acquireButton.addEventListener("click", goAcquire);
+  craftButton.addEventListener("click", craft);
+  robotsButton.addEventListener("click", openRobotList);
+  robotList.addEventListener("close", () => robotsButton.focus());
+  // 장착이 바뀌면 부품 선택 팝업이 닫히므로 그때 제작 버튼 상태를 갱신함.
+  document.querySelector("#part-picker").addEventListener("close", refreshActions);
+})();

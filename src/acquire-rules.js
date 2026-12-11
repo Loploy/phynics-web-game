@@ -1,0 +1,152 @@
+/**
+ * 부품 얻기 규칙. DOM과 저장소에 의존하지 않는 순수 함수 모음
+ * 소재 3종(용수철·배터리·풍선)은 단계가 오를수록 위험이 커지고, 실패하면 모은 것을 전부 잃고,
+ * 멈추면 모은 것을 상자로 얻는 같은 로직을 공유함
+ *
+ * 여기서 무작위는 결과를 뽑는 순간(단계 결과, 상자 개봉)만 뜻함
+ * 브라우저에서는 PhynicsAcquire, Node.js에서는 module.exports로 사용
+ * 사용처: acquire.js(화면), store.js(저장 검증), test/acquire-rules.test.cjs
+ *
+ * 진행 상태(run) 형식
+ *   spring:  { theme, pulls, balls: [등급 ID...] }   당긴 횟수와 쌓인 탱탱볼 등급
+ *   battery: { theme, charges, grade }               충전 횟수와 현재 등급
+ *   balloon: { theme, slot, size }                   정해진 부위와 풍선 크기
+ * 상자(crate) 형식: { id? , grade?, slot?, src? }
+ *   id가 있으면 그 부품, 없으면 열 때 grade·slot 중 비어 있는 쪽을 무작위로 뽑음
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.PhynicsAcquire = api;
+})(globalThis, function () {
+  "use strict";
+
+  const themes = ["spring", "battery", "balloon"];
+
+  /** 0 이상 1 미만 난수로 목록에서 하나를 고름 */
+  function pick(list, rng) {
+    return list[Math.floor(rng() * list.length)];
+  }
+
+  /** 가중치 객체나 배열에서 키(또는 인덱스)를 가중치 비율로 하나 고름. 합이 0이면 undefined */
+  function pickWeighted(entries, rng) {
+    const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+    if (total <= 0) return undefined;
+    let cursor = rng() * total;
+    for (const [key, weight] of entries) {
+      cursor -= weight;
+      if (cursor < 0) return key;
+    }
+    return entries.at(-1)[0];
+  }
+
+  /**
+   * 새 진행 상태를 만듦
+   * @param {string} theme spring | battery | balloon
+   * @param {function} rng 0 이상 1 미만 난수 함수
+   * @param {string[]} slotIds 풍선이 고를 수 있는 부위 목록
+   */
+  function startRun(theme, rng, slotIds) {
+    if (theme === "spring") return { theme, pulls: 0, balls: [] };
+    if (theme === "battery") return { theme, charges: 0, grade: "common" };
+    if (theme === "balloon") return { theme, slot: pick(slotIds, rng), size: 0 };
+    throw new Error("알 수 없는 소재: " + theme);
+  }
+
+  /** 지금까지 진행한 단계 수 */
+  function stepsDone(run) {
+    return run.theme === "spring" ? run.pulls : run.theme === "battery" ? run.charges : run.size;
+  }
+
+  /** 소재별 확률 설정에서 실패 확률 배열을 가져옴. 배열 길이가 최대 단계 수임 */
+  function breakTable(run, balance) {
+    return balance[run.theme].breakPercent;
+  }
+
+  /** 더 진행할 수 있는지 확인함 */
+  function canStep(run, balance) {
+    return stepsDone(run) < breakTable(run, balance).length;
+  }
+
+  /** 다음 단계의 실패 확률(백분율). 더 진행할 수 없으면 undefined */
+  function nextBreakPercent(run, balance) {
+    return canStep(run, balance) ? breakTable(run, balance)[stepsDone(run)] : undefined;
+  }
+
+  /** 멈추고 얻을 수 있는 상태인지 확인함. 한 단계도 진행하지 않았으면 얻을 수 없음 */
+  function canCollect(run) {
+    return stepsDone(run) > 0;
+  }
+
+  /**
+   * 한 단계를 진행함. 원본 run은 바꾸지 않음
+   *
+   * @returns {{run: object|null, event: string, grade?: string}}
+   *   event: broken(실패, run은 null) | max(더 진행 불가) |
+   *          ball(탱탱볼 쌓임, grade) | empty(쌓이지 않음) |
+   *          upgrade(등급 상승, grade) | same(등급 유지) | grow(풍선이 커짐)
+   */
+  function step(run, rng, balance, gradeIds) {
+    if (!canStep(run, balance)) return { run, event: "max" };
+    const index = stepsDone(run);
+    if (rng() * 100 < breakTable(run, balance)[index]) return { run: null, event: "broken" };
+    if (run.theme === "spring") {
+      const table = balance.spring;
+      const next = { ...run, pulls: run.pulls + 1 };
+      if (rng() * 100 < table.noBallPercent[index]) return { run: next, event: "empty" };
+      const grade = pickWeighted(gradeIds.map((id, i) => [id, table.ballGradeWeights[index][i]]), rng);
+      next.balls = [...run.balls, grade];
+      return { run: next, event: "ball", grade };
+    }
+    if (run.theme === "battery") {
+      const next = { ...run, charges: run.charges + 1 };
+      const top = gradeIds.length - 1;
+      const level = gradeIds.indexOf(run.grade);
+      if (level < top && rng() * 100 < balance.battery.upgradePercent[index]) {
+        next.grade = gradeIds[level + 1];
+        return { run: next, event: "upgrade", grade: next.grade };
+      }
+      return { run: next, event: "same", grade: run.grade };
+    }
+    return { run: { ...run, size: run.size + 1 }, event: "grow" };
+  }
+
+  /**
+   * 멈추고 진행 상태를 상자 목록으로 바꿈
+   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자 하나, 풍선은 크기만큼 부위 상자
+   */
+  function collect(run) {
+    if (run.theme === "spring") return run.balls.map(grade => ({ grade, src: "spring" }));
+    if (run.theme === "battery") return [{ grade: run.grade, src: "battery" }];
+    return Array.from({ length: run.size }, () => ({ slot: run.slot, src: "balloon" }));
+  }
+
+  /**
+   * 상자를 열어 부품 ID를 뽑음
+   * 등급만 정해졌으면 그 등급 부품이 있는 부위 중 하나를 고른 뒤 모델을 뽑음
+   * 부위만 정해졌으면 그 부위에 부품이 있는 등급을 가중치로 고른 뒤 모델을 뽑음
+   * 수량 제한 없는 기본 부품은 뽑지 않음
+   *
+   * @param {object} crate 상자
+   * @param {object} ctx { parts, partGrades, gradeDrawWeights, excludeIds }
+   * @returns {string|undefined} 부품 ID. 조건에 맞는 부품이 없으면 undefined
+   */
+  function drawPart(crate, ctx, rng) {
+    if (crate.id) return crate.id;
+    const pool = ctx.parts.filter(part => !ctx.excludeIds.includes(part.id) && ctx.partGrades[part.id]);
+    const byGrade = crate.grade ? pool.filter(part => ctx.partGrades[part.id] === crate.grade) : pool;
+    let candidates = crate.slot ? byGrade.filter(part => part.fits === crate.slot) : byGrade;
+    if (crate.grade && !crate.slot) {
+      const slots = [...new Set(byGrade.map(part => part.fits))];
+      const slot = pick(slots, rng);
+      candidates = byGrade.filter(part => part.fits === slot);
+    } else if (crate.slot && !crate.grade) {
+      const grades = [...new Set(candidates.map(part => ctx.partGrades[part.id]))];
+      const grade = pickWeighted(grades.map(id => [id, ctx.gradeDrawWeights[id]]), rng);
+      candidates = candidates.filter(part => ctx.partGrades[part.id] === grade);
+    }
+    return candidates.length ? pick(candidates, rng).id : undefined;
+  }
+
+  return { themes, startRun, stepsDone, canStep, nextBreakPercent, canCollect, step, collect, drawPart };
+});

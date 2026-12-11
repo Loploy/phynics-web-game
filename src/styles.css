@@ -12,7 +12,7 @@ body { margin: 0; background: linear-gradient(160deg, #385f50, var(--page-backgr
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4px; }
 
-.start, .workshop, .excavation-screen {
+.start, .workshop, .acquire-screen {
   min-block-size: 100vh;
   min-block-size: 100svh;
   padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
@@ -32,32 +32,54 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
 .test-choices { display: grid; gap: 12px; inline-size: min(100%, 25rem); margin-block-end: clamp(12px, 8vh, 60px); }
 .test-choices button { margin: 0; min-block-size: 48px; }
 .test-back { margin: 0; }
-.excavation-screen { max-inline-size: 34rem; margin-inline: auto; }
-.excavation-screen details { margin-block-start: 24px; }
-.excavation-screen h2 { margin-block: 24px 10px; }
-.excavation-stage {
+.acquire-screen { max-inline-size: 34rem; margin-inline: auto; }
+.acquire-screen details { margin-block-start: 24px; }
+.acquire-screen h2 { margin-block: 24px 10px; }
+
+/* 부품 등급 색. 등급은 색만으로 구분하지 않고 이름도 함께 표시함 */
+:root {
+  --grade-common: #cfd8d3;
+  --grade-fine: #7fd18b;
+  --grade-rare: #6fb7ff;
+  --grade-legend: #ffc857;
+}
+
+.acquire-choice { display: grid; gap: 10px; }
+.acquire-choice p { margin: 0 0 4px; line-height: 1.4; }
+.acquire-card {
   display: grid;
-  place-content: center;
-  text-align: center;
-  min-block-size: clamp(125px, 25svh, 210px);
-  margin-block-end: 12px;
+  gap: 4px;
+  min-block-size: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: start;
+}
+.acquire-card strong { font-size: 1.1rem; }
+.acquire-card span { color: var(--muted); font-size: .85rem; line-height: 1.35; }
+.acquire-card:is(:hover, :focus-visible) { border-color: #cce9b8; background: #416953; }
+
+/* 진행 화면의 높이는 고정함. 상자·메시지가 늘어나도 아래 버튼 위치가 움직이지 않음 */
+.acquire-stage {
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(220px, 40svh, 340px);
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: repeating-linear-gradient(167deg, #294b40 0 24px, #213d34 24px 49px);
+  background: linear-gradient(#294b40, #213d34);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-#excavation-depth { font-size: clamp(1.8rem, 8vw, 3rem); font-weight: 800; }
-#excavation-risk {
-  min-block-size: 1.6rem;
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-#excavation-risk[hidden] { display: block !important; visibility: hidden; }
-.excavation-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.excavation-actions button { margin: 0; min-block-size: 48px; }
-#excavation-status { min-block-size: 2.8em; line-height: 1.4; }
-#excavation-findings { max-block-size: 8rem; overflow: auto; padding-inline-start: 1.5rem; }
-.excavation-crate-grid {
+.acquire-fallback { margin: 0; padding: 24px; text-align: center; white-space: pre-line; }
+.acquire-info { display: block; min-block-size: 2.9em; margin-block: 10px; line-height: 1.45; white-space: pre-line; font-variant-numeric: tabular-nums; }
+.acquire-actions { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
+.acquire-actions button { margin: 0; min-block-size: 56px; font-size: 1.05rem; text-align: center; }
+.acquire-actions button:disabled { color: var(--muted); cursor: default; }
+.acquire-status { min-block-size: 2.8em; line-height: 1.4; }
+.acquire-crate-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: 10px;
@@ -65,7 +87,7 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
   overflow: auto;
   padding: 5px;
 }
-#excavation-crate-options > .mission-option {
+#acquire-crate-options > .mission-option {
   display: grid;
   justify-items: center;
   align-content: center;
@@ -74,9 +96,10 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
   text-align: center;
   overflow-wrap: anywhere;
 }
-.excavation-part-card img { inline-size: 48px; block-size: 48px; object-fit: contain; }
-.excavation-part-card span { line-height: 1.2; }
-#excavation-crate-options button::before {
+.acquire-part-card img { inline-size: 48px; block-size: 48px; object-fit: contain; }
+.acquire-part-card span { line-height: 1.2; }
+.acquire-part-card small { font-weight: 700; }
+#acquire-crate-options button::before {
   content: "";
   inline-size: 42px;
   block-size: 30px;
@@ -86,7 +109,15 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
     linear-gradient(#f9e0a5, #f9e0a5) center / 8px 11px no-repeat,
     linear-gradient(#b58a4c 45%, #76502e 45% 55%, #9b713d 55%);
 }
-#excavation-reward { min-block-size: 1.5em; margin-block-end: 0; }
+#acquire-crate-options .grade-common, .acquire-part-card.grade-common { border-color: var(--grade-common); }
+#acquire-crate-options .grade-fine, .acquire-part-card.grade-fine { border-color: var(--grade-fine); }
+#acquire-crate-options .grade-rare, .acquire-part-card.grade-rare { border-color: var(--grade-rare); }
+#acquire-crate-options .grade-legend, .acquire-part-card.grade-legend { border-color: var(--grade-legend); box-shadow: 0 0 10px #ffc85766; }
+.acquire-part-card.grade-common small { color: var(--grade-common); }
+.acquire-part-card.grade-fine small { color: var(--grade-fine); }
+.acquire-part-card.grade-rare small { color: var(--grade-rare); }
+.acquire-part-card.grade-legend small { color: var(--grade-legend); }
+#acquire-reward { min-block-size: 1.5em; margin-block-end: 0; }
 
 .workshop {
   display: grid;
@@ -245,3 +276,24 @@ dialog h2 { font-size: 1.25rem; margin: 0 0 16px; }
 #joint-controls input { width: 100%; min-width: 0; }
 
 .assembly-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+/* 화면 모드: 테스트 전용 요소는 게임에서, 게임 전용 요소는 테스트에서 숨김 */
+body[data-mode="game"] .test-only, body:not([data-mode="game"]) .game-only { display: none !important; }
+
+.game-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.game-actions button {
+  min-block-size: 50px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+.game-actions .dispatch { border-color: #d1936e; background: #8f482c; font-weight: 750; }
+.game-actions button:disabled { color: var(--muted); cursor: default; }
+/* 메시지 줄 높이를 고정해 문구가 바뀌어도 버튼이 밀리지 않게 함 */
+.game-message { display: block; min-block-size: 2.8em; margin: 0; line-height: 1.4; white-space: pre-line; }
+.robot-entry { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.robot-entry small { color: var(--muted); line-height: 1.4; }
+.robot-entry button { justify-self: start; min-block-size: 44px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--floor); }

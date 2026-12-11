@@ -1,0 +1,126 @@
+.spring-root {
+  --spring-warning: #ff926f;
+  --spring-metal: #bce0df;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spring-bracket { fill: #56756b; stroke: #a4c4bb; stroke-width: 2; }
+.spring-bolts { fill: none; stroke: #d7ebe5; stroke-width: 2; stroke-linecap: round; }
+.spring-rail { fill: none; stroke: #547166; stroke-width: 2; }
+.spring-tick { fill: #657d72; }
+.spring-tick-filled { fill: color-mix(in srgb, #c6e8cf, var(--spring-warning) var(--spring-tension)); }
+.spring-needle { fill: var(--spring-warning); }
+
+/* 위쪽 고정점을 중심으로 코일을 늘리고 같은 거리만큼 바구니와 눈금을 내림. */
+.spring-stretch,
+.spring-tray,
+.spring-needle { transition: transform 270ms cubic-bezier(.2, .75, .25, 1); }
+.spring-stretch { transform: scaleY(calc(1 + var(--spring-stretch))); }
+.spring-tray, .spring-needle { transform: translateY(var(--spring-travel)); }
+.spring-coil {
+  fill: none;
+  stroke: color-mix(in srgb, var(--spring-metal), var(--spring-warning) var(--spring-tension));
+  /* 당기기 전에도 압축된 코일 사이가 보이는 두께임. */
+  stroke-width: 3.3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 270ms;
+}
+
+.spring-hanger { fill: none; stroke: #93b5a4; stroke-width: 2; stroke-linecap: round; }
+.spring-tray-back { fill: #345448; stroke: #a4c4bb; stroke-width: 2; stroke-linejoin: round; }
+.spring-tray-rim { fill: #628577; stroke: #a4c4bb; stroke-width: 2; stroke-linejoin: round; }
+.spring-ball-shell { fill: var(--spring-ball-color); stroke: #253e37; stroke-width: 1.5; }
+.spring-ball-glint { fill: none; stroke: #fff9; stroke-width: 1.6; stroke-linecap: round; }
+.spring-ball-label { fill: #182e27; font-size: 10px; font-weight: 800; text-anchor: middle; }
+
+.spring-ball-new { animation: spring-drop 440ms both; }
+.spring-root[data-event="empty"] .spring-basket { animation: spring-rattle 300ms ease-out; }
+
+@keyframes spring-drop {
+  0% { transform: translateY(-88px); opacity: 0; animation-timing-function: ease-in; }
+  13% { opacity: 1; }
+  68% { transform: translateY(0); animation-timing-function: ease-out; }
+  82% { transform: translateY(-9px); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes spring-rattle {
+  30% { transform: translateX(-4px); }
+  58% { transform: translateX(3px); }
+  78% { transform: translateX(-1px); }
+}
+
+/* 되튐 폭을 차례로 줄여 고정점과 바구니 사이에 감쇠 진동을 표현함. */
+.spring-root[data-ending="collected"] .spring-stretch { animation: spring-recoil 750ms both; }
+.spring-root[data-ending="collected"] :is(.spring-tray, .spring-needle) { animation: spring-rebound 750ms both; }
+.spring-root[data-ending="collected"] .spring-coil { stroke: var(--spring-metal); transition: none; }
+.spring-root[data-ending="collected"] .spring-ball-flight { animation: spring-launch 940ms linear both; }
+
+@keyframes spring-recoil {
+  0% { transform: scaleY(calc(1 + var(--spring-stretch))); }
+  25% { transform: scaleY(calc(1 - .22 * var(--spring-stretch))); }
+  48% { transform: scaleY(calc(1 + .14 * var(--spring-stretch))); }
+  69% { transform: scaleY(calc(1 - .07 * var(--spring-stretch))); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes spring-rebound {
+  0% { transform: translateY(var(--spring-travel)); }
+  25% { transform: translateY(calc(-.22 * var(--spring-travel))); }
+  48% { transform: translateY(calc(.14 * var(--spring-travel))); }
+  69% { transform: translateY(calc(-.07 * var(--spring-travel))); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes spring-launch {
+  0%, 12% { transform: translate(0, 0); opacity: 1; }
+  31% { transform: translate(calc(.23 * var(--spring-drift)), calc(-.75 * var(--spring-flight))); }
+  52% { transform: translate(calc(.5 * var(--spring-drift)), calc(-1 * var(--spring-flight))); opacity: 1; }
+  72% { transform: translate(calc(.75 * var(--spring-drift)), calc(-.75 * var(--spring-flight))); opacity: .78; }
+  100% { transform: translate(var(--spring-drift), 0); opacity: 0; }
+}
+
+/* 상단 코일은 고정점으로 되튕기고 하단 코일과 바구니는 따로 낙하함. */
+.spring-root[data-ending="broken"] .spring-upper { animation: spring-snap 390ms both; }
+.spring-root[data-ending="broken"] .spring-lower { animation: spring-coil-fall 740ms ease-in both; }
+.spring-root[data-ending="broken"] .spring-tray { animation: spring-tray-fall 800ms ease-in both; }
+.spring-root[data-ending="broken"] .spring-ball-flight { animation: spring-scatter 740ms ease-in both; }
+
+@keyframes spring-snap {
+  0% { transform: scaleY(1); }
+  34% { transform: scaleY(.4); }
+  62% { transform: scaleY(.61); }
+  100% { transform: scaleY(.52); }
+}
+
+@keyframes spring-coil-fall {
+  16% { transform: translate(3px, 8px) rotate(9deg); }
+  100% { transform: translate(19px, 156px) rotate(55deg); opacity: 0; }
+}
+
+@keyframes spring-tray-fall {
+  0% { transform: translateY(var(--spring-travel)); }
+  20% { transform: translateY(calc(var(--spring-travel) + 7px)) rotate(-5deg); }
+  100% { transform: translate(-23px, calc(var(--spring-travel) + 158px)) rotate(-26deg); opacity: 0; }
+}
+
+@keyframes spring-scatter {
+  30% { transform: translate(calc(.4 * var(--spring-drift)), -12px); }
+  100% { transform: translate(var(--spring-drift), 68px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spring-root * { animation: none !important; transition: none !important; }
+  .spring-root[data-ending="collected"] .spring-stretch { transform: scaleY(1); }
+  .spring-root[data-ending="collected"] :is(.spring-tray, .spring-needle) { transform: translateY(0); }
+  .spring-root[data-ending="collected"] .spring-ball-flight {
+    transform: translate(calc(.58 * var(--spring-drift)), -48px);
+  }
+  .spring-root[data-ending="broken"] .spring-upper { transform: scaleY(.52); }
+  .spring-root[data-ending="broken"] .spring-lower,
+  .spring-root[data-ending="broken"] .spring-tray { opacity: 0; }
+}

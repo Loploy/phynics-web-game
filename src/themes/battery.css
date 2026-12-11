@@ -1,0 +1,184 @@
+.battery-root {
+  --battery-hot-color: #ff8e54;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.battery-shadow { fill: #132c25; opacity: .55; transition: opacity 450ms; }
+.battery-badge rect {
+  fill: #203c33;
+  stroke: var(--battery-grade);
+  stroke-width: 2;
+  transition: stroke 240ms;
+}
+.battery-badge text {
+  fill: var(--battery-grade);
+  font-size: 24px;
+  font-weight: 800;
+  text-anchor: middle;
+  transition: fill 240ms;
+}
+
+.battery-casing,
+.battery-badge { transform-box: fill-box; transform-origin: center; }
+.battery-terminal { fill: var(--battery-grade); transition: fill 240ms; }
+.battery-body {
+  fill: #263f37;
+  stroke: color-mix(in srgb, var(--battery-grade), var(--battery-hot-color) var(--battery-heat));
+  stroke-width: 3;
+  transition: stroke 240ms, filter 240ms;
+}
+.battery-seam { fill: none; stroke: #79978b; stroke-width: 2; stroke-linecap: round; }
+.battery-cell { fill: #1b332c; stroke: #5c7b6e; stroke-width: 1.5; transition: fill 250ms, stroke 250ms; }
+.battery-cell-filled {
+  fill: color-mix(in srgb, #94d79c, var(--battery-hot-color) var(--battery-heat));
+  stroke: color-mix(in srgb, #bde4b3, #ffcf81 var(--battery-heat));
+}
+
+.battery-crate-shell { fill: #345448; stroke: var(--battery-grade); stroke-width: 2; }
+.battery-crate-seam { fill: none; stroke: var(--battery-grade); stroke-width: 1.5; }
+.battery-crate-latch { fill: var(--battery-grade); }
+.battery-heat {
+  fill: none;
+  stroke: var(--battery-hot-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 240ms;
+}
+.battery-root[data-hot="true"] .battery-heat { opacity: .7; }
+.battery-root[data-hot="true"] .battery-body { filter: drop-shadow(0 0 7px #ff7f4b85); }
+
+.battery-ray {
+  fill: none;
+  stroke: #fff1b6;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.battery-sparks, .battery-blast, .battery-flash, .battery-crack,
+.battery-beam, .battery-burst, .battery-prize, .battery-smoke { opacity: 0; }
+.battery-flash, .battery-beam, .battery-burst { fill: var(--battery-grade); }
+.battery-crack { fill: none; stroke: #142c25; stroke-width: 4; stroke-linejoin: bevel; }
+.battery-puff { fill: #c0b6a7; }
+
+.battery-root[data-event="same"] .battery-casing { animation: battery-pulse 330ms ease-out; }
+.battery-root[data-event="upgrade"] .battery-badge { animation: battery-pulse 430ms ease-out; }
+.battery-root[data-event="upgrade"] .battery-flash { animation: battery-flash 490ms ease-out; }
+.battery-root[data-event="upgrade"] .battery-sparks { opacity: 1; }
+.battery-root[data-event="upgrade"] .battery-sparks .battery-ray {
+  animation: battery-spark 420ms var(--battery-ray-delay) both;
+}
+.battery-root[data-hot="true"]:is([data-event="same"], [data-event="upgrade"]) .battery-casing {
+  animation: battery-shiver 350ms ease-out;
+}
+
+@keyframes battery-pulse {
+  44% { transform: scale(1.035); }
+}
+
+@keyframes battery-shiver {
+  20% { transform: translateX(-2px) scale(1.025); }
+  42% { transform: translateX(2px) scale(1.015); }
+  65% { transform: translateX(-1px); }
+}
+
+@keyframes battery-flash {
+  0% { opacity: .65; }
+  30% { opacity: .38; }
+  100% { opacity: 0; }
+}
+
+@keyframes battery-spark {
+  0% { transform: translateY(12px) scale(.55); opacity: 0; }
+  23% { opacity: 1; }
+  57% { opacity: .85; }
+  100% { transform: translateY(-16px) scale(1.35); opacity: 0; }
+}
+
+/* 단자에서 등급색 빛과 상자가 나오고 배터리는 빛 속으로 사라짐. */
+.battery-root[data-ending="collected"] .battery-casing { animation: battery-discharge 690ms both; }
+.battery-root[data-ending="collected"] .battery-burst { animation: battery-burst 530ms both; }
+.battery-root[data-ending="collected"] .battery-beam { animation: battery-beam 720ms both; }
+.battery-root[data-ending="collected"] .battery-prize { animation: battery-prize 920ms both; }
+.battery-root:is([data-ending="collected"], [data-ending="broken"]) :is(.battery-shadow, .battery-heat) { opacity: 0; }
+
+@keyframes battery-discharge {
+  18% { transform: scale(1.04); opacity: 1; }
+  100% { transform: translateY(-21px) scale(.64); opacity: 0; }
+}
+
+@keyframes battery-burst {
+  0% { transform: scale(.18); opacity: 0; }
+  30% { transform: scale(1); opacity: .92; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes battery-beam {
+  0% { opacity: 0; }
+  27% { opacity: .65; }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes battery-prize {
+  0%, 15% { transform: translate(0, 0) scale(.26); opacity: 0; }
+  48% { transform: translate(-64px, -53px) scale(1.22); opacity: 1; }
+  71% { transform: translate(-112px, -80px) scale(1.08); opacity: 1; }
+  100% { transform: translate(-141px, -131px) scale(.8); opacity: 0; }
+}
+
+/* 과열 표시가 먼저 번쩍이고 균열 뒤로 스파크와 연기가 남음. */
+.battery-root[data-ending="broken"] .battery-casing { animation: battery-failure 1020ms both; }
+.battery-root[data-ending="broken"] .battery-crack { animation: battery-crack 1020ms both; }
+.battery-root[data-ending="broken"] .battery-body { animation: battery-overheat 1020ms both; }
+.battery-root[data-ending="broken"] .battery-blast,
+.battery-root[data-ending="broken"] .battery-smoke { opacity: 1; }
+.battery-root[data-ending="broken"] .battery-blast .battery-ray {
+  animation: battery-blast-ray 540ms calc(230ms + var(--battery-ray-delay)) both;
+}
+.battery-root[data-ending="broken"] .battery-puff { animation: battery-smoke 770ms 270ms both; }
+
+@keyframes battery-blast-ray {
+  0% { transform: translateY(-6px) scale(.55); opacity: 0; }
+  21% { transform: translateY(-32px) scale(1.25); opacity: 1; }
+  56% { opacity: .8; }
+  100% { transform: translateY(-65px) scale(1.45); opacity: 0; }
+}
+
+@keyframes battery-overheat {
+  0% { stroke: var(--battery-hot-color); }
+  21% { stroke: #fff2bb; fill: #a94b34; filter: drop-shadow(0 0 22px #ff6840); }
+  32%, 100% { stroke: #e97859; fill: #563a33; filter: none; }
+}
+
+@keyframes battery-failure {
+  12% { transform: translateX(-3px); }
+  23% { transform: translateX(3px) scale(1.07); opacity: 1; }
+  35% { transform: rotate(-7deg) scale(.91); opacity: .95; }
+  64% { transform: rotate(-9deg) translateY(9px) scale(.88); opacity: .68; }
+  100% { transform: rotate(-11deg) translateY(23px) scale(.83); opacity: .18; }
+}
+
+@keyframes battery-crack {
+  0%, 20% { opacity: 0; }
+  22%, 100% { opacity: 1; }
+}
+
+@keyframes battery-smoke {
+  0% { transform: translateY(11px); opacity: 0; }
+  25% { opacity: .57; }
+  65% { opacity: .35; }
+  100% { transform: translate(var(--battery-smoke-drift), -82px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battery-root * { animation: none !important; transition: none !important; }
+  .battery-root[data-ending="collected"] .battery-casing { opacity: .22; }
+  .battery-root[data-ending="collected"] .battery-beam { opacity: .4; }
+  .battery-root[data-ending="collected"] .battery-prize { transform: translate(-83px, -57px); opacity: 1; }
+  .battery-root[data-ending="broken"] .battery-casing { opacity: .62; }
+  .battery-root[data-ending="broken"] .battery-crack { opacity: 1; }
+  .battery-root[data-ending="broken"] .battery-puff { transform: translateY(-30px); opacity: .43; }
+}

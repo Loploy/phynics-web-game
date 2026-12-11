@@ -1,0 +1,88 @@
+/**
+ * 부품 얻기 진행·상자·보관함·완성 로봇이 함께 쓰는 저장소
+ * 부품 수량 차감과 완성 로봇 저장이 한 번에 처리되도록 한 키에 모두 저장함
+ * 저장 키는 발굴 MVP와 같아 이전 진행의 crates·counts를 그대로 읽음
+ *
+ * 상태: { run, crates, counts, robots }
+ *   run: 진행 중인 부품 얻기. 없으면 null (형식은 acquire-rules.js 참고)
+ *   crates: 미개봉 상자. 이전 저장의 { id, label }도 { id }로 읽음
+ *   counts: 부품 ID별 보유 수량
+ *   robots: 완성 로봇
+ * 이전 저장의 발굴 진행(pending, depth)은 임시 보관분이라 복원하지 않음
+ *
+ * 사용처: acquire.js(부품 얻기·상자·수량), game.js(제작·로봇 목록)
+ */
+(() => {
+  "use strict";
+
+  const key = "phynics-excavation-v1";
+  const grades = window.PhynicsGrades;
+  const byId = new Map(parts.map(part => [part.id, part]));
+  let state = { run: null, crates: [], counts: {}, robots: [] };
+  let saveFailed = false;
+
+  /** 등급·부위·부품 ID 중 하나라도 올바르게 정해진 상자만 남기고 알려진 값만 복사함 */
+  function restoreCrate(box) {
+    const crate = {};
+    if (byId.has(box?.id)) crate.id = box.id;
+    if (grades.gradeIds.includes(box?.grade)) crate.grade = box.grade;
+    if (grades.slotIds.includes(box?.slot)) crate.slot = box.slot;
+    if (Object.hasOwn(acquireBalance, box?.src)) crate.src = box.src;
+    return crate.id || crate.grade || crate.slot ? crate : undefined;
+  }
+
+  /** 진행 중인 부품 얻기를 소재별 형식과 최대 단계 수로 검증함. 틀리면 null */
+  function restoreRun(run) {
+    if (!Object.hasOwn(acquireBalance, run?.theme)) return null;
+    const table = acquireBalance[run.theme].breakPercent;
+    const stepOk = value => Number.isInteger(value) && value >= 0 && value <= table.length;
+    if (run.theme === "spring") {
+      const balls = Array.isArray(run.balls) ? run.balls : [];
+      if (!stepOk(run.pulls) || balls.length > run.pulls || !balls.every(id => grades.gradeIds.includes(id))) return null;
+      return { theme: "spring", pulls: run.pulls, balls: [...balls] };
+    }
+    if (run.theme === "battery") {
+      if (!stepOk(run.charges) || !grades.gradeIds.includes(run.grade)) return null;
+      return { theme: "battery", charges: run.charges, grade: run.grade };
+    }
+    if (!stepOk(run.size) || !grades.slotIds.includes(run.slot)) return null;
+    return { theme: "balloon", slot: run.slot, size: run.size };
+  }
+
+  /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */
+  function restore(saved) {
+    const next = { run: restoreRun(saved?.run), crates: [], counts: {}, robots: [] };
+    if (Array.isArray(saved?.crates)) next.crates = saved.crates.map(restoreCrate).filter(Boolean);
+    for (const [id, count] of Object.entries(saved?.counts ?? {})) {
+      if (byId.has(id) && Number.isSafeInteger(count) && count > 0) next.counts[id] = count;
+    }
+    if (Array.isArray(saved?.robots)) {
+      next.robots = saved.robots.filter(robot => typeof robot?.id === "string"
+        && typeof robot.name === "string"
+        && Number.isInteger(robot.skin) && robot.skin >= 0 && robot.skin < skinPalettes.length
+        && Array.isArray(robot.parts)
+        && robot.parts.every(pair => Array.isArray(pair) && typeof pair[0] === "string" && byId.has(pair[1])));
+    }
+    return next;
+  }
+
+  try {
+    state = restore(JSON.parse(localStorage.getItem(key)));
+  } catch {
+    // 저장이 불가능하면 현재 탭에서만 플레이함.
+  }
+
+  /** 새 상태를 저장하고 현재 상태로 삼음. 저장에 실패해도 이 탭에서는 유지됨 */
+  function set(next) {
+    state = next;
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      saveFailed = false;
+    } catch {
+      saveFailed = true;
+    }
+    return !saveFailed;
+  }
+
+  window.PhynicsStore = { get: () => state, set, failed: () => saveFailed, restore };
+})();

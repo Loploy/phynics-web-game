@@ -1,12 +1,38 @@
 // 프로토타입 파견 점수 기준과 미션별 최대 코인 보상
 const missionScoring = { maxScore: 100, noHeadPenalty: 15 };
-// 발굴 테스트 확률. 인덱스 0은 첫 층이며 값은 백분율임.
-const excavationBalance = {
-  failurePercent: [0, 15, 25, 40, 55],
-  slotCratePercent: [10, 20, 35, 50, 65],
-  rarePercent: [0, 10, 25, 40, 60],
-  // MVP 등급 배분 예시. 목록에 없는 부품은 기본 등급으로 추첨함.
-  rarePartIds: ["loader-arm", "capsule-body", "solar-pack", "rex-head", "brachio-head"],
+// 부품 얻기 소재별 확률. 모든 값은 테스트용 임시값이며 최종 밸런스는 추후 결정함.
+// 배열의 인덱스는 "이미 진행한 단계 수"이고 배열 길이가 최대 단계 수임. 값은 백분율임.
+const acquireBalance = {
+  // 용수철: 한 칸 당길 때마다 탱탱볼이 하나 쌓임. 끊어지면 쌓인 탱탱볼을 전부 잃음.
+  spring: {
+    breakPercent: [0, 8, 15, 25, 38, 55],
+    // 당겼지만 탱탱볼이 쌓이지 않을 확률
+    noBallPercent: [15, 15, 15, 15, 15, 15],
+    // 쌓이는 탱탱볼의 등급 가중치. 순서는 일반·고급·희귀·전설이며 더 당길수록 높은 등급이 늘어남.
+    ballGradeWeights: [
+      [80, 18, 2, 0],
+      [65, 28, 6, 1],
+      [50, 34, 13, 3],
+      [38, 36, 20, 6],
+      [26, 36, 28, 10],
+      [15, 33, 35, 17],
+    ],
+  },
+  // 배터리: 충전할 때마다 확률로 등급이 오름. 터지면 사라짐. 사용하면 그 등급 상자 하나를 얻음.
+  battery: {
+    breakPercent: [0, 10, 20, 32, 48],
+    upgradePercent: [60, 50, 40, 30, 25],
+  },
+  // 풍선: 시작할 때 부위가 정해지고 불수록 얻는 개수가 늘어남. 터지면 전부 잃음.
+  balloon: {
+    breakPercent: [0, 8, 16, 26, 38, 52],
+  },
+};
+
+// 통합 게임 모드 설정. 부품 목록과 수량 기준은 추후 결정하며 현재 값은 테스트용 임시값임.
+const gameBalance = {
+  // 수량 제한 없이 쓰는 기본 부품. 상자에서는 나오지 않음.
+  freePartIds: ["torso", "head", "arm", "leg"],
 };
 
 const missionCoinRewards = Object.freeze({

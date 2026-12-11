@@ -1,0 +1,120 @@
+.balloon-root {
+  --balloon-color: color-mix(in srgb, #168b74, #b7e3c5 var(--balloon-pale));
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.balloon-size { transform: scale(var(--balloon-scale)); transition: transform 350ms cubic-bezier(.2, .7, .25, 1); }
+.balloon-shell, .balloon-nozzle {
+  fill: var(--balloon-color);
+  stroke: #d1f0dc;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 350ms;
+}
+.balloon-glint, .balloon-knot {
+  fill: none;
+  stroke: #f2ffe9;
+  stroke-linecap: round;
+}
+.balloon-glint { stroke-width: 4; opacity: .52; }
+.balloon-knot { stroke-width: 2.5; opacity: 0; }
+.balloon-slot, .balloon-count {
+  font-weight: 800;
+  text-anchor: middle;
+}
+.balloon-slot {
+  fill: #163b31;
+  stroke: #d1f0dc;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 19px;
+}
+.balloon-count { fill: #e1f0df; font-size: 14px; }
+.balloon-crate-shell { fill: #ba945a; stroke: #f0d4a2; stroke-width: 1.7; stroke-linejoin: round; }
+.balloon-crate-seam { fill: none; stroke: #624725; stroke-width: 1.6; stroke-linecap: round; }
+.balloon-pop { opacity: 0; }
+.balloon-ring { fill: none; stroke: #def7da; stroke-width: 2; }
+.balloon-fragment { fill: var(--balloon-color); stroke: #e5ffec; stroke-width: 1; stroke-linejoin: round; }
+
+.balloon-root[data-event="grow"] .balloon-skin { animation: balloon-inflate 430ms ease-out; }
+.balloon-root[data-event="grow"][data-tight="true"] .balloon-skin { animation-name: balloon-tight; }
+
+@keyframes balloon-inflate {
+  28% { transform: scale(.96, 1.055); }
+  62% { transform: scale(1.035, .975); }
+}
+
+@keyframes balloon-tight {
+  20% { transform: translateX(-1.5px) scale(.97, 1.045); }
+  43% { transform: translateX(2.5px) scale(1.03, .975); }
+  62% { transform: translateX(-2px) scale(.994, 1.009); }
+  82% { transform: translateX(1px); }
+}
+
+/* 입구에 매듭이 보이고 풍선 아래에서 나온 상자가 바닥으로 떨어짐. */
+.balloon-root[data-ending="collected"] .balloon-skin { animation: balloon-deflate 680ms both; }
+.balloon-root[data-ending="collected"] .balloon-knot { opacity: 1; }
+.balloon-root[data-ending="collected"] .balloon-slot { animation: balloon-hide-label 380ms both; }
+.balloon-root[data-ending="collected"] .balloon-count { opacity: 0; }
+.balloon-root[data-ending="collected"] .balloon-crate {
+  animation: balloon-crate-drop 730ms calc(90ms + var(--balloon-crate-delay)) both;
+}
+
+@keyframes balloon-deflate {
+  18% { transform: scale(.98, 1.01); }
+  67% { transform: translateY(19px) scale(.46, .58); }
+  100% { transform: translateY(16px) scale(.48, .5); opacity: .82; }
+}
+
+@keyframes balloon-hide-label {
+  38% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes balloon-crate-drop {
+  0% { transform: translate(var(--balloon-crate-pull), var(--balloon-drop-start)) scale(.46); opacity: 0; }
+  18% { opacity: 1; animation-timing-function: ease-in; }
+  67% { transform: translateY(17px) scale(1); animation-timing-function: ease-out; }
+  82% { transform: translateY(6px) scale(1); animation-timing-function: ease-in; }
+  100% { transform: translateY(17px) scale(1); opacity: 1; }
+}
+
+/* 터지는 순간 껍질과 상자 수를 지우고 고무 조각을 바깥으로 날림. */
+.balloon-root[data-ending="broken"] .balloon-skin { animation: balloon-pop 170ms both; }
+.balloon-root[data-ending="broken"] :is(.balloon-slot, .balloon-count, .balloon-crates) { opacity: 0; }
+.balloon-root[data-ending="broken"] .balloon-pop { opacity: 1; }
+.balloon-root[data-ending="broken"] .balloon-ring { animation: balloon-ring 500ms 75ms both; }
+.balloon-root[data-ending="broken"] .balloon-fragment { animation: balloon-fragment 850ms 90ms both; }
+
+@keyframes balloon-pop {
+  0% { transform: scale(1); opacity: 1; }
+  56% { transform: scale(1.08); opacity: 1; }
+  57%, 100% { transform: scale(1.08); opacity: 0; }
+}
+
+@keyframes balloon-ring {
+  0% { transform: scale(.86); opacity: .94; }
+  100% { transform: scale(2.55); opacity: 0; }
+}
+
+@keyframes balloon-fragment {
+  0% { transform: translateY(-12px) scale(.9); opacity: 1; }
+  54% { transform: translateY(calc(-.75 * var(--balloon-fragment-distance))) rotate(25deg); opacity: .84; }
+  100% { transform: translateY(calc(-1 * var(--balloon-fragment-distance))) rotate(50deg) scale(.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balloon-root * { animation: none !important; transition: none !important; }
+  .balloon-root[data-ending="collected"] .balloon-slot,
+  .balloon-root[data-ending="broken"] :is(.balloon-skin, .balloon-ring) { opacity: 0; }
+  .balloon-root[data-ending="collected"] .balloon-skin { transform: translateY(16px) scale(.48, .5); }
+  .balloon-root[data-ending="collected"] .balloon-crate { transform: translateY(17px); }
+  .balloon-root[data-ending="broken"] .balloon-fragment {
+    transform: translateY(calc(-.68 * var(--balloon-fragment-distance))) rotate(25deg);
+  }
+}

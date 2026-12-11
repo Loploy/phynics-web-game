@@ -25,8 +25,10 @@
   let dispatched = false;
 
   let view;
+  // 통합 게임에서 부품 목록을 보유 수량으로 제한할 때 사용하는 규칙. 테스트 화면은 null이라 전체 부품을 씀.
+  let partRule = null;
   const modelOpen = document.querySelector("#model-open");
-  modelOpen.addEventListener("click", enterWorkshop);
+  modelOpen.addEventListener("click", () => enterWorkshop("test"));
   document.querySelector("#model-back").addEventListener("click", () => {
     view?.setIdleRotation(false);
     workshop.hidden = true;
@@ -34,7 +36,11 @@
     modelOpen.focus();
   });
 
-  const equipped = new Map(assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]));
+  // 모델 테스트가 시작할 때 끼워 두는 기본 장착. 통합 게임은 빈 작업대로 시작함.
+  const initialEquipment = assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]);
+  const equipped = new Map(initialEquipment);
+  // 마지막으로 보여 준 모드. 모드가 바뀔 때만 장착을 초기화해 부품 얻기에서 돌아와도 조립 중인 상태가 유지됨.
+  let shownMode = null;
   const slotButtons = new Map();
   const byId = new Map(parts.map(part => [part.id, part]));
   // 조작 슬롯 하나를 모델의 좌우 장착점에 연결함.
@@ -103,12 +109,27 @@
   document.querySelector("#drive-on").addEventListener("change", event => view.setDrive(event.target.checked));
   let returnFocus;
 
-  /** 시작 화면에서 조립 화면으로 이동하고 3D 캔버스를 표시함. */
-  function enterWorkshop() {
+  /**
+   * 시작 화면에서 조립 화면으로 이동하고 3D 캔버스를 표시함
+   * @param {"test"|"game"} mode test는 미션 파견 테스트, game은 통합 게임 작업실
+   */
+  function enterWorkshop(mode) {
+    document.body.dataset.mode = mode;
+    if (mode !== shownMode) {
+      resetEquipment(mode);
+      shownMode = mode;
+    }
     start.hidden = true;
     workshop.hidden = false;
     view?.setIdleRotation(autoRotate.checked);
     title.focus();
+  }
+
+  /** 모드에 맞는 시작 장착으로 되돌림. 게임은 아무것도 끼우지 않고 테스트는 기본 장착을 끼움 */
+  function resetEquipment(mode) {
+    equipped.clear();
+    if (mode === "test") for (const [mount, id] of initialEquipment) equipped.set(mount, id);
+    refreshAssembly();
   }
 
   /** 장착 상태와 슬롯 잠금 상태를 화면과 로봇 모델에 반영함. */
@@ -197,7 +218,13 @@
     const current = equipped.get(slot.mounts[0]);
     let active;
     for (const part of parts.filter(part => part.fits === slot.fits)) {
-      const row = addPartRow(part, [part.id === current ? "장착 중" : "장착", usesSupportArm(part) ? "왼쪽 기본 팔" : ""].filter(Boolean).join(" · "), () => equipPart(slot, part));
+      const rule = partRule?.(part, slot);
+      if (rule === null) continue;
+      // 보유 수량이 남지 않은 부품은 현재 장착 중인 것을 제외하고 선택할 수 없음.
+      const selectable = !rule || rule.left > 0 || part.id === current;
+      const detail = [part.id === current ? "장착 중" : selectable ? "장착" : "수량 부족",
+        rule?.text, usesSupportArm(part) ? "왼쪽 기본 팔" : ""].filter(Boolean).join(" · ");
+      const row = addPartRow(part, detail, selectable ? () => equipPart(slot, part) : undefined);
       if (part.id === current) active = row;
     }
     if (current) {
@@ -218,8 +245,10 @@
     pickerTitle.textContent = "부품함";
     options.replaceChildren();
     for (const part of parts) {
+      const rule = partRule?.(part);
+      if (rule === null) continue;
       const count = [...equipped.values()].filter(id => id === part.id).length;
-      addPartRow(part, count ? count + "개 장착" : "보유");
+      addPartRow(part, [rule?.text ?? "보유", count ? count + "개 장착" : ""].filter(Boolean).join(" · "));
     }
     picker.showModal();
   }
@@ -344,4 +373,38 @@
     });
   }
   picker.addEventListener("close", restoreFocus);
+
+  /**
+   * 통합 게임이 작업실을 제어하는 연결부
+   * equipped와 slots는 읽기 전용으로 쓰고, 장착 변경은 applyRobot으로만 함
+   */
+  window.PhynicsWorkshop = {
+    equipped,
+    slots,
+    show: enterWorkshop,
+    /** 작업실을 숨기고 회전 연출을 멈춤 */
+    hide() {
+      view.setIdleRotation(false);
+      workshop.hidden = true;
+    },
+    /** 부품 목록 제한 규칙을 지정함. 함수는 (part, slot)을 받아 null 또는 {left, text}를 반환함 */
+    setPartRule(rule) { partRule = rule; },
+    /** 저장된 로봇의 장착점·부품·스킨을 작업대에 불러옴. 부품 수량은 소비하지 않음 */
+    applyRobot(pairs, skin) {
+      equipped.clear();
+      for (const [mount, id] of pairs) equipped.set(mount, id);
+      skinPicker.value = String(skin);
+      view.setSkin(skin);
+      refreshAssembly();
+    },
+    /** 현재 작업대 상태를 저장 가능한 형태로 반환함 */
+    snapshot: () => ({ parts: [...equipped], skin: Number(skinPicker.value) }),
+    /** 작업대를 비움. 제작을 마친 뒤 다음 조립을 빈 상태에서 시작하게 함 */
+    clear() {
+      equipped.clear();
+      refreshAssembly();
+    },
+    /** 부품 목록 제한이 바뀐 뒤 슬롯 표시를 갱신함 */
+    refresh: refreshAssembly,
+  };
 })();

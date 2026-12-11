@@ -6,7 +6,10 @@
   <meta name="description" content="phynics에서 로봇의 부품을 조립해 보세요.">
   <title>phynics</title>
   <link rel="stylesheet" href="src/ui-config.css">
-  <link rel="stylesheet" href="src/styles.css?v=crate-preview1">
+  <link rel="stylesheet" href="src/styles.css?v=acquire1">
+  <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
+  <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
+  <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -33,7 +36,7 @@
   <script src="assets/models/fluid-pump/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/scout-head/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/guide-head/mesh.js?v=workshop2" defer></script>
-  <script src="src/balance-config.js?v=excavation1" defer></script>
+  <script src="src/balance-config.js?v=acquire1" defer></script>
   <script src="assets/models/survey-body/mesh.js" defer></script>
   <script src="assets/models/loader-body/mesh.js" defer></script>
   <script src="assets/models/loader-arm/mesh.js" defer></script>
@@ -77,25 +80,34 @@
   <script src="assets/models/brachio-tail/mesh.js" defer></script>
   <script src="src/catalog.js?v=collection2" defer></script>
   <script src="assets/models/rover.js?v=collection2" defer></script>
-  <script src="src/app.js?v=test-hub1" defer></script>
-  <script src="src/excavation.js?v=crate-preview1" defer></script>
+  <script src="src/part-grades.js?v=acquire1" defer></script>
+  <script src="src/acquire-rules.js?v=acquire1" defer></script>
+  <script src="src/craft-rules.js?v=integrated1" defer></script>
+  <script src="src/store.js?v=acquire1" defer></script>
+  <script src="src/themes/spring.js?v=acquire1" defer></script>
+  <script src="src/themes/battery.js?v=acquire1" defer></script>
+  <script src="src/themes/balloon.js?v=acquire1" defer></script>
+  <script src="src/app.js?v=integrated1" defer></script>
+  <script src="src/acquire.js?v=acquire1" defer></script>
+  <script src="src/game.js?v=acquire1" defer></script>
 </head>
-<body>
+<body data-mode="test">
   <main>
     <section id="start" class="start" aria-labelledby="test-title">
       <h1 id="test-title" class="title">phynics</h1>
       <div class="test-choices">
+        <button id="game-open" class="dispatch" type="button">게임</button>
         <button id="model-open" class="close" type="button">모델 테스트</button>
-        <button id="excavation-open" class="close" type="button">발굴 테스트</button>
+        <button id="acquire-open" class="close" type="button">부품 얻기 테스트</button>
       </div>
     </section>
     <section id="workshop" class="workshop" aria-labelledby="workshop-title" hidden>
       <header class="game-header">
         <div class="game-bar">
           <h1 id="workshop-title" tabindex="-1">phynics</h1>
-          <p class="coin-balance"><span>코인</span> <strong id="coins">0</strong></p>
+          <p class="coin-balance test-only"><span>코인</span> <strong id="coins">0</strong></p>
         </div>
-        <div class="mission">
+        <div class="mission test-only">
           <span>현재 미션</span>
           <strong id="mission-title"></strong>
           <span id="mission-condition"></span>
@@ -110,44 +122,71 @@
       </div>
       <section class="controls" aria-label="로봇 조립과 파견">
         <div class="assembly-tools">
-          <button id="model-back" class="close test-back" type="button">테스트 목록으로</button>
+          <button id="model-back" class="close test-back test-only" type="button">테스트 목록으로</button>
           <button id="pose-open" type="button" aria-haspopup="dialog">자세 · 구동</button>
         <label class="skin-picker">스킨 <select id="skin"></select></label>
         </div>
         <div id="slots" class="part-slots" role="group" aria-label="장착 부품"></div>
-        <button id="dispatch" class="dispatch" type="button">파견하기</button>
-        <output id="mission-result" class="mission-result" role="status" hidden></output>
+        <button id="dispatch" class="dispatch test-only" type="button">파견하기</button>
+        <output id="mission-result" class="mission-result test-only" role="status" hidden></output>
+        <div class="game-actions game-only">
+          <button id="game-acquire" type="button">부품 얻기</button>
+          <button id="game-robots" type="button" aria-haspopup="dialog" aria-controls="robot-list">내 로봇 <span id="game-robot-count">0</span></button>
+          <button id="game-craft" class="dispatch" type="button">제작 확정</button>
+          <button id="game-menu" class="close" type="button">메뉴로</button>
+        </div>
+        <output id="game-message" class="game-message game-only" role="status"></output>
         <p id="announcement" class="visually-hidden" role="status"></p>
       </section>
     </section>
-  <section id="excavation" class="excavation-screen" aria-labelledby="excavation-title" hidden>
-    <button id="excavation-back" class="close test-back" type="button">테스트 목록으로</button>
-    <h2 id="excavation-title" tabindex="-1">부품 발굴</h2>
-    <div class="excavation-stage">
-      <output id="excavation-depth" aria-live="polite">지상</output>
-      <p id="excavation-risk" aria-live="polite"></p>
+  <section id="acquire" class="acquire-screen" aria-labelledby="acquire-title" hidden>
+    <button id="acquire-back" class="close test-back" type="button">테스트 목록으로</button>
+    <h2 id="acquire-title" tabindex="-1">부품 얻기</h2>
+    <div id="acquire-choice" class="acquire-choice">
+      <p>하고 싶은 방식을 골라 보세요. 위험을 감수할수록 좋은 부품을 얻을 수 있어요.</p>
+      <button type="button" class="acquire-card" data-theme="spring">
+        <strong>용수철 당기기</strong>
+        <span>당길수록 탱탱볼이 쌓여요. 놓으면 한꺼번에 얻어요.</span>
+      </button>
+      <button type="button" class="acquire-card" data-theme="battery">
+        <strong>배터리 충전</strong>
+        <span>충전할수록 등급이 올라가요. 사용하면 그 등급 상자를 얻어요.</span>
+      </button>
+      <button type="button" class="acquire-card" data-theme="balloon">
+        <strong>풍선 불기</strong>
+        <span>클수록 상자를 많이 얻어요. 터지기 전에 묶으세요.</span>
+      </button>
     </div>
-    <div class="excavation-actions">
-      <button id="excavation-dig" class="dispatch" type="button">내려가기</button>
-      <button id="excavation-return" class="close" type="button">귀환하기</button>
+    <div id="acquire-play" class="acquire-play" hidden>
+      <div id="acquire-stage" class="acquire-stage" aria-hidden="true"></div>
+      <output id="acquire-info" class="acquire-info" aria-live="polite"></output>
+      <div class="acquire-actions">
+        <button id="acquire-step" class="dispatch" type="button">당기기</button>
+        <button id="acquire-collect" class="close" type="button">놓기</button>
+      </div>
     </div>
-    <p id="excavation-status" role="status"></p>
-    <ul id="excavation-findings"></ul>
-    <p id="excavation-crates"></p>
-    <button id="excavation-open-crate" class="close" type="button" aria-haspopup="dialog" aria-controls="excavation-crate-picker">미개봉 상자 보기</button>
-    <p id="excavation-inventory-status" role="status"></p>
+    <p id="acquire-status" class="acquire-status" role="status"></p>
+    <p id="acquire-crates"></p>
+    <button id="acquire-open-crate" class="close" type="button" aria-haspopup="dialog" aria-controls="acquire-crate-picker">미개봉 상자 보기</button>
+    <p id="acquire-inventory-status" role="status"></p>
     <details>
-      <summary>발굴 보관함</summary>
-      <ul id="excavation-inventory" class="part-options"></ul>
-      <button id="excavation-reset" class="close" type="button">발굴 보관함 초기화</button>
+      <summary>보관함</summary>
+      <ul id="acquire-inventory" class="part-options"></ul>
+      <button id="acquire-reset" class="close" type="button">보관함 초기화</button>
     </details>
   </section>
   </main>
-  <dialog id="excavation-crate-picker" aria-labelledby="excavation-crate-title">
-    <h2 id="excavation-crate-title">미개봉 상자</h2>
-    <div id="excavation-crate-options" class="excavation-crate-grid"></div>
-    <p id="excavation-reward" role="status"></p>
-    <form method="dialog"><button id="excavation-crate-close" class="close">닫기</button></form>
+  <dialog id="acquire-crate-picker" aria-labelledby="acquire-crate-title">
+    <h2 id="acquire-crate-title">미개봉 상자</h2>
+    <div id="acquire-crate-options" class="acquire-crate-grid"></div>
+    <p id="acquire-reward" role="status"></p>
+    <form method="dialog"><button id="acquire-crate-close" class="close">닫기</button></form>
+  </dialog>
+  <dialog id="robot-list" aria-labelledby="robot-list-title">
+    <h2 id="robot-list-title">내 로봇</h2>
+    <div id="robot-list-options" class="part-options"></div>
+    <p id="robot-list-empty">아직 제작한 로봇이 없습니다.</p>
+    <form method="dialog"><button class="close" type="submit">닫기</button></form>
   </dialog>
   <dialog id="pose-panel" aria-labelledby="pose-title">
     <h2 id="pose-title">자세 · 구동</h2>
