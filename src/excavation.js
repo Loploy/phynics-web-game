@@ -12,13 +12,20 @@
   const inventory = document.querySelector("#excavation-inventory");
   const dig = document.querySelector("#excavation-dig");
   const retreat = document.querySelector("#excavation-return");
+  const reset = document.querySelector("#excavation-reset");
+  const openCrate = document.querySelector("#excavation-open-crate");
+  const cratesLabel = document.querySelector("#excavation-crates");
+  const reward = document.querySelector("#excavation-reward");
   const labels = {body:"몸통", neck:"머리", shoulder:"팔", hip:"이동장치", back:"보조장비", ornament:"장식"};
-  let state = { pending: [], counts: {} };
+  let state = { pending: [], crates: [], counts: {} };
   let message = "";
 
   // 저장된 발굴과 보관함은 알려진 부품 ID 및 양의 정수 수량만 복원함.
   try {
     const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved?.crates)) {
+      state.crates = saved.crates.filter(box => byId.has(box?.id) && typeof box.label === "string");
+    }
     if (Array.isArray(saved?.pending) && saved.pending.length <= excavationBalance.failurePercent.length) {
       const pending = saved.pending.filter(box => byId.has(box?.id) && typeof box.label === "string");
       if (pending.length === saved.pending.length) state.pending = pending;
@@ -64,6 +71,10 @@
     dig.disabled = risk === undefined;
     dig.textContent = depth ? "계속 내려가기" : "발굴 시작";
     retreat.disabled = depth === 0;
+    reset.disabled = depth === 0;
+    cratesLabel.textContent = "미개봉 상자: " + state.crates.length + "개"
+      + (state.crates.length ? " · 다음 상자: " + state.crates[0].label : "");
+    openCrate.disabled = state.crates.length === 0;
   }
 
   open.addEventListener("click", () => {
@@ -98,9 +109,22 @@
 
   retreat.addEventListener("click", () => {
     if (!state.pending.length) return;
+    message = "귀환 완료! 상자 " + state.pending.length + "개를 가져왔습니다.";
+    commit({ ...state, pending: [], crates: [...state.crates, ...state.pending] });
+  });
+
+  reset.addEventListener("click", () => {
+    if (!state.pending.length || !window.confirm("이번 발굴에서 찾은 상자를 모두 버릴까요?")) return;
+    message = "발굴 목록을 초기화했습니다.";
+    commit({ ...state, pending: [] });
+  });
+
+  openCrate.addEventListener("click", () => {
+    if (!state.crates.length) return;
+    const [{ id }, ...crates] = state.crates;
     const counts = { ...state.counts };
-    for (const { id } of state.pending) counts[id] = (counts[id] ?? 0) + 1;
-    message = "귀환 완료! " + state.pending.map(({ id }) => byId.get(id).label).join(", ") + " 획득";
-    commit({ pending: [], counts });
+    counts[id] = (counts[id] ?? 0) + 1;
+    commit({ ...state, crates, counts });
+    reward.textContent = byId.get(id).label + " 획득!";
   });
 })();

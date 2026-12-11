@@ -78,7 +78,7 @@
   <script src="src/catalog.js?v=collection2" defer></script>
   <script src="assets/models/rover.js?v=collection2" defer></script>
   <script src="src/app.js?v=test-hub1" defer></script>
-  <script src="src/excavation.js?v=risk1" defer></script>
+  <script src="src/excavation.js?v=crates1" defer></script>
 </head>
 <body>
   <main>
@@ -125,11 +125,15 @@
     <h2 id="excavation-title" tabindex="-1">부품 발굴</h2>
     <p id="excavation-status" role="status"></p>
     <p id="excavation-risk" aria-live="polite"></p>
-    <ul id="excavation-findings"></ul>
     <div class="assembly-tools">
       <button id="excavation-dig" type="button">내려가기</button>
       <button id="excavation-return" type="button">귀환하기</button>
+      <button id="excavation-reset" type="button">발굴 목록 초기화</button>
     </div>
+    <ul id="excavation-findings"></ul>
+    <p id="excavation-crates"></p>
+    <button id="excavation-open-crate" class="close" type="button">상자 열기</button>
+    <p id="excavation-reward" role="status"></p>
     <details>
       <summary>발굴 보관함</summary>
       <ul id="excavation-inventory" class="part-options"></ul>
