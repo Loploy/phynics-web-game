@@ -6,7 +6,7 @@
   <meta name="description" content="phynics에서 로봇의 부품을 조립해 보세요.">
   <title>phynics</title>
   <link rel="stylesheet" href="src/ui-config.css">
-  <link rel="stylesheet" href="src/styles.css?v=excavation-layout1">
+  <link rel="stylesheet" href="src/styles.css?v=excavation-stage1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -78,7 +78,7 @@
   <script src="src/catalog.js?v=collection2" defer></script>
   <script src="assets/models/rover.js?v=collection2" defer></script>
   <script src="src/app.js?v=test-hub1" defer></script>
-  <script src="src/excavation.js?v=crate-picker1" defer></script>
+  <script src="src/excavation.js?v=excavation-stage1" defer></script>
 </head>
 <body>
   <main>
@@ -123,7 +123,10 @@
   <section id="excavation" class="excavation-screen" aria-labelledby="excavation-title" hidden>
     <button id="excavation-back" class="close test-back" type="button">테스트 목록으로</button>
     <h2 id="excavation-title" tabindex="-1">부품 발굴</h2>
-    <p id="excavation-risk" aria-live="polite"></p>
+    <div class="excavation-stage">
+      <output id="excavation-depth" aria-live="polite">지상</output>
+      <p id="excavation-risk" aria-live="polite"></p>
+    </div>
     <div class="excavation-actions">
       <button id="excavation-dig" class="dispatch" type="button">내려가기</button>
       <button id="excavation-return" class="close" type="button">귀환하기</button>

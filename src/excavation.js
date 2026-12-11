@@ -8,6 +8,7 @@
   const open = document.querySelector("#excavation-open");
   const status = document.querySelector("#excavation-status");
   const riskLabel = document.querySelector("#excavation-risk");
+  const depthLabel = document.querySelector("#excavation-depth");
   const findings = document.querySelector("#excavation-findings");
   const inventory = document.querySelector("#excavation-inventory");
   const dig = document.querySelector("#excavation-dig");
@@ -65,7 +66,8 @@
   function render() {
     const depth = state.pending.length;
     const risk = excavationBalance.failurePercent[depth];
-    status.textContent = [message, depth ? "현재 깊이 " + depth + "층" : "",
+    depthLabel.textContent = depth ? "지하 " + depth + "층" : "지상";
+    status.textContent = [message,
       risk === undefined ? "마지막 층입니다. 귀환만 가능합니다." : "",
       depth ? "실패하면 임시 상자 " + depth + "개를 잃습니다." : ""].filter(Boolean).join(" · ");
     riskLabel.hidden = risk === undefined;
