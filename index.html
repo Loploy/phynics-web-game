@@ -6,7 +6,7 @@
   <meta name="description" content="phynics에서 로봇의 부품을 조립해 보세요.">
   <title>phynics</title>
   <link rel="stylesheet" href="src/ui-config.css">
-  <link rel="stylesheet" href="src/styles.css?v=test-hub1">
+  <link rel="stylesheet" href="src/styles.css?v=excavation-layout1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -123,12 +123,12 @@
   <section id="excavation" class="excavation-screen" aria-labelledby="excavation-title" hidden>
     <button id="excavation-back" class="close test-back" type="button">테스트 목록으로</button>
     <h2 id="excavation-title" tabindex="-1">부품 발굴</h2>
-    <p id="excavation-status" role="status"></p>
     <p id="excavation-risk" aria-live="polite"></p>
-    <div class="assembly-tools">
-      <button id="excavation-dig" type="button">내려가기</button>
-      <button id="excavation-return" type="button">귀환하기</button>
+    <div class="excavation-actions">
+      <button id="excavation-dig" class="dispatch" type="button">내려가기</button>
+      <button id="excavation-return" class="close" type="button">귀환하기</button>
     </div>
+    <p id="excavation-status" role="status"></p>
     <ul id="excavation-findings"></ul>
     <p id="excavation-crates"></p>
     <button id="excavation-open-crate" class="close" type="button" aria-haspopup="dialog" aria-controls="excavation-crate-picker">미개봉 상자 보기</button>
@@ -142,7 +142,7 @@
   </main>
   <dialog id="excavation-crate-picker" aria-labelledby="excavation-crate-title">
     <h2 id="excavation-crate-title">미개봉 상자</h2>
-    <div id="excavation-crate-options" class="mission-options"></div>
+    <div id="excavation-crate-options" class="excavation-crate-grid"></div>
     <p id="excavation-reward" role="status"></p>
     <form method="dialog"><button id="excavation-crate-close" class="close">닫기</button></form>
   </dialog>

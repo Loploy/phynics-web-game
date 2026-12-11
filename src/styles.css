@@ -34,6 +34,32 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
 .test-back { margin: 0; }
 .excavation-screen { max-inline-size: 34rem; margin-inline: auto; }
 .excavation-screen details { margin-block-start: 24px; }
+.excavation-screen h2 { margin-block: 24px 10px; }
+#excavation-risk {
+  min-block-size: 1.6rem;
+  margin-block: 0 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#excavation-risk[hidden] { display: block !important; visibility: hidden; }
+.excavation-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.excavation-actions button { margin: 0; min-block-size: 48px; }
+#excavation-status { min-block-size: 2.8em; line-height: 1.4; }
+#excavation-findings { max-block-size: 8rem; overflow: auto; padding-inline-start: 1.5rem; }
+.excavation-crate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 10px;
+  max-block-size: 45svh;
+  overflow: auto;
+  padding: 5px;
+}
+#excavation-crate-options button {
+  min-block-size: 86px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#excavation-reward { min-block-size: 1.5em; margin-block-end: 0; }
 
 .workshop {
   display: grid;
