@@ -25,7 +25,14 @@
   let dispatched = false;
 
   let view;
-  start.addEventListener("click", enterWorkshop);
+  const modelOpen = document.querySelector("#model-open");
+  modelOpen.addEventListener("click", enterWorkshop);
+  document.querySelector("#model-back").addEventListener("click", () => {
+    view?.setIdleRotation(false);
+    workshop.hidden = true;
+    start.hidden = false;
+    modelOpen.focus();
+  });
 
   const equipped = new Map(assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]));
   const slotButtons = new Map();

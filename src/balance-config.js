@@ -1,5 +1,13 @@
 // 프로토타입 파견 점수 기준과 미션별 최대 코인 보상
 const missionScoring = { maxScore: 100, noHeadPenalty: 15 };
+// 발굴 테스트 확률. 인덱스 0은 첫 층이며 값은 백분율임.
+const excavationBalance = {
+  failurePercent: [0, 15, 25, 40, 55],
+  slotCratePercent: [10, 20, 35, 50, 65],
+  rarePercent: [0, 10, 25, 40, 60],
+  // MVP 등급 배분 예시. 목록에 없는 부품은 기본 등급으로 추첨함.
+  rarePartIds: ["loader-arm", "capsule-body", "solar-pack", "rex-head", "brachio-head"],
+};
 
 const missionCoinRewards = Object.freeze({
   "동굴에 고립된 강아지 구조": 25,
