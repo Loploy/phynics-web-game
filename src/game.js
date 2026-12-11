@@ -181,6 +181,12 @@
     gameOpen.focus();
   });
   acquireButton.addEventListener("click", goAcquire);
+  // 테스트용 전체 초기화: 상자·부품·완성 로봇·진행 중인 부품 얻기를 모두 지우고 새로고침함
+  document.querySelector("#game-data-reset").addEventListener("click", () => {
+    if (!window.confirm("상자·부품·완성 로봇·진행 중인 부품 얻기를 모두 지우고 처음 상태로 돌아갑니다. 계속할까요?")) return;
+    store.clear();
+    window.location.reload();
+  });
   craftButton.addEventListener("click", craft);
   craftForm.addEventListener("submit", confirmCraft);
   document.querySelector("#craft-cancel").addEventListener("click", () => craftDialog.close());

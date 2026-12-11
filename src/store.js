@@ -84,5 +84,14 @@
     return !saveFailed;
   }
 
-  window.PhynicsStore = { get: () => state, set, failed: () => saveFailed, restore };
+  /** 저장된 게임 데이터를 모두 지움. 호출 뒤에는 화면을 새로고침해 처음 상태로 시작해야 함 */
+  function clear() {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // 저장소를 쓸 수 없으면 새로고침만으로 초기화됨.
+    }
+  }
+
+  window.PhynicsStore = { get: () => state, set, failed: () => saveFailed, restore, clear };
 })();
