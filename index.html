@@ -92,6 +92,18 @@
   <script src="src/game.js?v=acquire1" defer></script>
 </head>
 <body data-mode="test">
+  <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-crate" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="icon-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V4.5M9.5 4.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.3" cy="13" r="1.4" fill="currentColor"/><circle cx="14.7" cy="13" r="1.4" fill="currentColor"/></symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z" fill="currentColor"/><path d="M19 3v4M17 5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="icon-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-pose" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v6M6 10l6 1 6-1M12 14l-4 6M12 14l4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
   <main>
     <section id="start" class="start" aria-labelledby="test-title">
       <h1 id="test-title" class="title">phynics</h1>
@@ -106,6 +118,11 @@
         <div class="game-bar">
           <h1 id="workshop-title" tabindex="-1">phynics</h1>
           <p class="coin-balance test-only"><span>코인</span> <strong id="coins">0</strong></p>
+          <ul class="hud game-only" aria-label="보유 현황">
+            <li class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg><span class="visually-hidden">미개봉 상자</span><strong id="hud-crates">0</strong></li>
+            <li class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear"/></svg><span class="visually-hidden">보유 부품</span><strong id="hud-parts">0</strong></li>
+            <li class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span class="visually-hidden">완성 로봇</span><strong id="hud-robots">0</strong></li>
+          </ul>
         </div>
         <div class="mission test-only">
           <span>현재 미션</span>
@@ -115,27 +132,30 @@
         </div>
       </header>
       <div class="display">
-        <button id="inventory" class="inventory" type="button" aria-haspopup="dialog" aria-controls="part-picker">부품함</button>
+        <button id="inventory" class="inventory" type="button" aria-haspopup="dialog" aria-controls="part-picker"><svg class="float-icon game-only" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear"/></svg><span>부품함</span></button>
+        <button id="game-pose" class="inventory float-pose game-only" type="button" aria-haspopup="dialog"><svg class="float-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pose"/></svg><span>자세</span></button>
         <button id="knee-check" class="inventory knee-check" type="button" hidden>무릎 굽혀 보기</button>
         <canvas id="robot" class="robot" tabindex="0" aria-label="3D 로봇. 드래그하거나 방향키로 회전"></canvas>
         <p id="view-status" role="status" hidden></p>
+        <p id="game-empty-hint" class="game-empty-hint game-only" hidden>몸통을 골라 로봇을 만들어 보세요</p>
+        <output id="game-message" class="game-message game-only" role="status"></output>
       </div>
       <section class="controls" aria-label="로봇 조립과 파견">
         <div class="assembly-tools">
           <button id="model-back" class="close test-back test-only" type="button">테스트 목록으로</button>
-          <button id="pose-open" type="button" aria-haspopup="dialog">자세 · 구동</button>
+          <button id="pose-open" class="test-only" type="button" aria-haspopup="dialog">자세 · 구동</button>
         <label class="skin-picker">스킨 <select id="skin"></select></label>
         </div>
         <div id="slots" class="part-slots" role="group" aria-label="장착 부품"></div>
         <button id="dispatch" class="dispatch test-only" type="button">파견하기</button>
         <output id="mission-result" class="mission-result test-only" role="status" hidden></output>
-        <div class="game-actions game-only">
-          <button id="game-acquire" type="button">부품 얻기</button>
-          <button id="game-robots" type="button" aria-haspopup="dialog" aria-controls="robot-list">내 로봇 <span id="game-robot-count">0</span></button>
-          <button id="game-craft" class="dispatch" type="button">제작 확정</button>
-          <button id="game-menu" class="close" type="button">메뉴로</button>
-        </div>
-        <output id="game-message" class="game-message game-only" role="status"></output>
+        <nav class="game-nav game-only" aria-label="작업실 메뉴">
+          <button id="game-acquire" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg><span>부품 얻기</span></button>
+          <button id="game-reset" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"/></svg><span>초기화</span></button>
+          <button id="game-craft" class="nav-tab nav-main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg><span>제작 확정</span></button>
+          <button id="game-robots" class="nav-tab" type="button" aria-haspopup="dialog" aria-controls="robot-list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span>내 로봇</span><b id="game-robot-count" class="nav-badge">0</b></button>
+          <button id="game-menu" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg><span>메뉴</span></button>
+        </nav>
         <p id="announcement" class="visually-hidden" role="status"></p>
       </section>
     </section>

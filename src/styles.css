@@ -280,20 +280,87 @@ dialog h2 { font-size: 1.25rem; margin: 0 0 16px; }
 /* 화면 모드: 테스트 전용 요소는 게임에서, 게임 전용 요소는 테스트에서 숨김 */
 body[data-mode="game"] .test-only, body:not([data-mode="game"]) .game-only { display: none !important; }
 
-.game-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.game-actions button {
-  min-block-size: 50px;
-  margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  text-align: center;
+.icon-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+
+/* 상단 현황바 */
+.hud { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hud-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px 5px 7px;
+  border: 1px solid var(--border); border-radius: 20px; background: #12251d;
 }
-.game-actions .dispatch { border-color: #d1936e; background: #8f482c; font-weight: 750; }
-.game-actions button:disabled { color: var(--muted); cursor: default; }
-/* 메시지 줄 높이를 고정해 문구가 바뀌어도 버튼이 밀리지 않게 함 */
-.game-message { display: block; min-block-size: 2.8em; margin: 0; line-height: 1.4; white-space: pre-line; }
+.hud-pill svg { inline-size: 18px; block-size: 18px; color: #ffc857; }
+.hud-pill strong { min-inline-size: 1.2em; text-align: end; font-variant-numeric: tabular-nums; }
+
+/* 무대 위 떠 있는 버튼과 안내 */
+body[data-mode="game"] .inventory { min-inline-size: 56px; padding: 6px 8px; display: grid; justify-items: center; gap: 1px; font-size: .72rem; border-radius: 14px; }
+.float-icon { inline-size: 22px; block-size: 22px; }
+.float-pose { inset: 76px 0 auto auto; }
+body[data-mode="game"] .knee-check { inset: 3px auto auto 0; }
+.game-empty-hint {
+  position: absolute; inset: 50% 12% auto; z-index: 1; margin: 0; padding: 12px;
+  transform: translateY(-50%); text-align: center; color: var(--muted);
+  border: 2px dashed var(--border); border-radius: 16px; pointer-events: none;
+}
+/* 무대 아래쪽에 겹쳐 뜨는 알림. 글자 줄 수가 바뀌어도 레이아웃이 밀리지 않음 */
+.display .game-message {
+  position: absolute; inset: auto 8px 6px; z-index: 1; min-block-size: 0; padding: 0;
+  text-align: center; text-shadow: 0 1px 3px #000; pointer-events: none;
+}
+
+/* 하단 탭바. 제작 확정을 가운데에 크게 둠 */
+.game-nav {
+  display: grid; grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr; align-items: end; gap: 6px;
+  padding: 8px 6px 6px; border: 1px solid var(--border); border-radius: 18px;
+  background: linear-gradient(#17332a, #0f1f19);
+}
+.nav-tab {
+  position: relative; display: grid; justify-items: center; gap: 3px;
+  min-block-size: 58px; margin: 0; padding: 6px 2px;
+  border: 1px solid transparent; border-radius: 14px; background: transparent;
+  font-size: .72rem; line-height: 1.15; text-align: center;
+}
+.nav-tab svg { inline-size: 26px; block-size: 26px; }
+.nav-tab:active { background: #ffffff14; }
+.nav-tab:disabled { color: var(--muted); opacity: .55; cursor: default; }
+.nav-main {
+  min-block-size: 72px; margin-block-start: -18px;
+  border-color: #e7a67f; background: linear-gradient(#b4562f, #8f3f22);
+  box-shadow: 0 4px 12px #0008; font-weight: 800; font-size: .8rem;
+}
+.nav-main svg { inline-size: 32px; block-size: 32px; color: #ffe2a0; }
+.nav-main:disabled { border-color: var(--border); background: #2d3f38; box-shadow: none; }
+.nav-badge {
+  position: absolute; inset: 0 8px auto auto; min-inline-size: 18px; padding: 0 5px;
+  border-radius: 9px; background: #e0524a; font-size: .68rem; line-height: 18px;
+}
 .robot-entry { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .robot-entry small { color: var(--muted); line-height: 1.4; }
 .robot-entry button { justify-self: start; min-block-size: 44px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--floor); }
+
+/* 부품 얻기 화면: 게임 화면 느낌의 큰 무대와 하단 고정 행동 버튼 */
+.acquire-screen { display: flex; flex-direction: column; }
+.acquire-screen h2 { text-align: center; font-size: 1.5rem; letter-spacing: -.02em; }
+.acquire-choice { flex: 1; align-content: center; gap: 14px; }
+.acquire-choice p { text-align: center; color: var(--muted); }
+.acquire-card {
+  position: relative; min-block-size: 96px; padding-inline-start: 84px;
+  border-width: 2px; border-radius: 18px;
+  background: linear-gradient(135deg, #2f5546, #234237);
+  box-shadow: 0 4px 0 #14281f;
+}
+.acquire-card::before {
+  content: ""; position: absolute; inset-block: 14px; inset-inline-start: 14px;
+  inline-size: 56px; border-radius: 14px; background: var(--accent, #6fb7ff);
+  box-shadow: inset 0 -6px 0 #0003;
+}
+.acquire-card[data-theme="spring"] { --accent: #e0a83f; }
+.acquire-card[data-theme="battery"] { --accent: #6fd18b; }
+.acquire-card[data-theme="balloon"] { --accent: #e06a8a; }
+.acquire-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #14281f; }
+.acquire-stage { block-size: clamp(260px, 50svh, 460px); border-width: 2px; box-shadow: inset 0 0 40px #0006; }
+.acquire-actions { position: sticky; inset-block-end: max(8px, env(safe-area-inset-bottom)); }
+.acquire-actions button {
+  min-block-size: 64px; border-radius: 16px; font-weight: 800; box-shadow: 0 4px 0 #0006;
+}
+.acquire-actions button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }

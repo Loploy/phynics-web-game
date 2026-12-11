@@ -21,6 +21,14 @@
   const craftButton = document.querySelector("#game-craft");
   const menuButton = document.querySelector("#game-menu");
   const message = document.querySelector("#game-message");
+  const resetButton = document.querySelector("#game-reset");
+  const poseButton = document.querySelector("#game-pose");
+  const emptyHint = document.querySelector("#game-empty-hint");
+  const hud = {
+    crates: document.querySelector("#hud-crates"),
+    parts: document.querySelector("#hud-parts"),
+    robots: document.querySelector("#hud-robots"),
+  };
   const robotList = document.querySelector("#robot-list");
   const robotOptions = document.querySelector("#robot-list-options");
   const robotEmpty = document.querySelector("#robot-list-empty");
@@ -51,8 +59,14 @@
 
   /** 작업실 하단 버튼 상태와 로봇 개수를 현재 저장 상태에 맞춤 */
   function refreshActions() {
-    robotCount.textContent = String(store.get().robots.length);
+    const state = store.get();
+    robotCount.textContent = String(state.robots.length);
     craftButton.disabled = !workshop.equipped.has("body");
+    resetButton.disabled = workshop.equipped.size === 0;
+    emptyHint.hidden = workshop.equipped.size > 0;
+    hud.crates.textContent = String(state.crates.length);
+    hud.parts.textContent = String(Object.values(state.counts).reduce((sum, n) => sum + n, 0));
+    hud.robots.textContent = String(state.robots.length);
   }
 
   /** 시작 화면에서 작업실로 들어감 */
@@ -152,6 +166,13 @@
   });
   acquireButton.addEventListener("click", goAcquire);
   craftButton.addEventListener("click", craft);
+  // 초기화: 작업대를 로봇이 보이지 않는 빈 상태로 되돌림. 부품·로봇 저장은 건드리지 않음
+  resetButton.addEventListener("click", () => {
+    workshop.clear();
+    message.textContent = "작업대를 비웠습니다.";
+    refreshActions();
+  });
+  poseButton.addEventListener("click", () => document.querySelector("#pose-open").click());
   robotsButton.addEventListener("click", openRobotList);
   robotList.addEventListener("close", () => robotsButton.focus());
   // 장착이 바뀌면 부품 선택 팝업이 닫히므로 그때 제작 버튼 상태를 갱신함.
