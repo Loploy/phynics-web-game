@@ -65,15 +65,17 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
   overflow: auto;
   padding: 5px;
 }
-#excavation-crate-options button {
+#excavation-crate-options > .mission-option {
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 8px;
-  min-block-size: 86px;
+  block-size: 112px;
   text-align: center;
   overflow-wrap: anywhere;
 }
+.excavation-part-card img { inline-size: 48px; block-size: 48px; object-fit: contain; }
+.excavation-part-card span { line-height: 1.2; }
 #excavation-crate-options button::before {
   content: "";
   inline-size: 42px;

@@ -127,20 +127,32 @@
 
   /** 각 상자를 열 수 있는 버튼으로 표시함. */
   function renderCrates() {
-    crateOptions.replaceChildren(...state.crates.map((crate, index) => {
+    crateOptions.replaceChildren(...state.crates.map(crate => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "mission-option";
       button.textContent = crate.label;
       button.addEventListener("click", () => {
-        if (state.crates[index] !== crate) return;
+        if (!state.crates.includes(crate)) return;
         const { id } = crate;
-        const crates = state.crates.filter((_, position) => position !== index);
+        const part = byId.get(id);
+        const crates = state.crates.filter(item => item !== crate);
         const counts = { ...state.counts, [id]: (state.counts[id] ?? 0) + 1 };
         commit({ ...state, crates, counts });
-        reward.textContent = byId.get(id).label + " 획득!";
-        renderCrates();
-        (crateOptions.children[Math.min(index, crates.length - 1)] ?? crateClose).focus();
+        // 열린 카드를 같은 격자 칸에서 실제 모델 썸네일로 교체함.
+        const card = document.createElement("div");
+        const image = document.createElement("img");
+        const label = document.createElement("span");
+        const directory = ["torso", "head", "arm", "leg"].includes(id) ? "humanoid/" + id : id;
+        card.className = "mission-option excavation-part-card";
+        card.tabIndex = -1;
+        image.src = "assets/models/" + directory + "/thumbnail.png";
+        image.alt = "";
+        label.textContent = part.label;
+        card.append(image, label);
+        button.replaceWith(card);
+        reward.textContent = part.label + " 획득!";
+        (crateOptions.querySelector("button") ?? crateClose).focus();
       });
       return button;
     }));
