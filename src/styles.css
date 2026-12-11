@@ -364,3 +364,10 @@ body[data-mode="game"] .knee-check { inset: 3px auto auto 0; }
   min-block-size: 64px; border-radius: 16px; font-weight: 800; box-shadow: 0 4px 0 #0006;
 }
 .acquire-actions button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+/* 제작 이름 입력 팝업 */
+.craft-name { display: grid; gap: 6px; margin-block: 12px; }
+.craft-name input { min-block-size: 48px; padding-inline: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; }
+.craft-used { margin: 0 0 12px; color: var(--muted); line-height: 1.4; }
+.craft-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.craft-buttons button { min-block-size: 50px; margin: 0; border-radius: 12px; }

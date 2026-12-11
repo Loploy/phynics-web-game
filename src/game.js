@@ -32,6 +32,11 @@
   const robotList = document.querySelector("#robot-list");
   const robotOptions = document.querySelector("#robot-list-options");
   const robotEmpty = document.querySelector("#robot-list-empty");
+  const craftDialog = document.querySelector("#craft-dialog");
+  const craftForm = document.querySelector("#craft-form");
+  const craftName = document.querySelector("#craft-name");
+  const craftUsed = document.querySelector("#craft-used");
+  let pendingCraft = null;
   let robotSerial = 0;
 
   /** 슬롯 묶음(몸통·머리·팔·이동 장치 등)마다 장착된 부품 ID를 반환함 */
@@ -106,11 +111,22 @@
       return;
     }
     const used = describe(required) || "소비하는 부품 없음";
-    if (!window.confirm("이 로봇을 제작할까요?\n소비 부품: " + used)) return;
+    craftUsed.textContent = "소비 부품: " + used;
+    craftName.value = "로봇 " + (state.robots.length + 1);
+    pendingCraft = { snapshot, required };
+    craftDialog.showModal();
+    craftName.select();
+  }
+
+  /** 이름 입력 팝업에서 제작을 누르면 실제 제작함. 검증은 한 번 더 수행함 */
+  function confirmCraft() {
+    const state = store.get();
+    const { snapshot } = pendingCraft;
+    const name = craftName.value.trim() || "로봇 " + (state.robots.length + 1);
     robotSerial += 1;
     const result = rules.craftRobot(state, {
       id: "robot-" + Date.now().toString(36) + "-" + robotSerial,
-      name: "로봇 " + (state.robots.length + 1),
+      name,
       parts: snapshot.parts,
       skin: snapshot.skin,
       groupIds: groupIds(),
@@ -166,6 +182,8 @@
   });
   acquireButton.addEventListener("click", goAcquire);
   craftButton.addEventListener("click", craft);
+  craftForm.addEventListener("submit", confirmCraft);
+  document.querySelector("#craft-cancel").addEventListener("click", () => craftDialog.close());
   // 초기화: 작업대를 로봇이 보이지 않는 빈 상태로 되돌림. 부품·로봇 저장은 건드리지 않음
   resetButton.addEventListener("click", () => {
     workshop.clear();

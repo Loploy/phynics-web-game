@@ -202,6 +202,17 @@
     <p id="acquire-reward" role="status"></p>
     <form method="dialog"><button id="acquire-crate-close" class="close">닫기</button></form>
   </dialog>
+  <dialog id="craft-dialog" aria-labelledby="craft-title">
+    <form id="craft-form" method="dialog">
+      <h2 id="craft-title">로봇 제작</h2>
+      <label class="craft-name">이름 <input id="craft-name" type="text" maxlength="12" autocomplete="off"></label>
+      <p id="craft-used" class="craft-used"></p>
+      <div class="craft-buttons">
+        <button id="craft-cancel" class="close" type="button">취소</button>
+        <button id="craft-ok" class="dispatch" type="submit" value="ok">제작</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="robot-list" aria-labelledby="robot-list-title">
     <h2 id="robot-list-title">내 로봇</h2>
     <div id="robot-list-options" class="part-options"></div>
