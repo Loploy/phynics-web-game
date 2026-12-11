@@ -71,7 +71,7 @@
     dig.disabled = risk === undefined;
     dig.textContent = depth ? "계속 내려가기" : "발굴 시작";
     retreat.disabled = depth === 0;
-    reset.disabled = depth === 0;
+    reset.disabled = Object.keys(state.counts).length === 0;
     cratesLabel.textContent = "미개봉 상자: " + state.crates.length + "개"
       + (state.crates.length ? " · 다음 상자: " + state.crates[0].label : "");
     openCrate.disabled = state.crates.length === 0;
@@ -114,9 +114,9 @@
   });
 
   reset.addEventListener("click", () => {
-    if (!state.pending.length || !window.confirm("이번 발굴에서 찾은 상자를 모두 버릴까요?")) return;
-    message = "발굴 목록을 초기화했습니다.";
-    commit({ ...state, pending: [] });
+    if (!Object.keys(state.counts).length || !window.confirm("발굴 보관함의 부품을 모두 비울까요?")) return;
+    reward.textContent = "발굴 보관함을 초기화했습니다.";
+    commit({ ...state, counts: {} });
   });
 
   openCrate.addEventListener("click", () => {
