@@ -11,6 +11,7 @@
     legend: "#f2c96a",
   };
   // 코일 8바퀴. 대기(0칸)에서는 짧게 모여 있고 11칸에서 trayTravel만큼 늘어남.
+  const gradeNames = { common: "일반", fine: "고급", rare: "희귀", legend: "전설" };
   const turnHeight = 5;
   const halfTurns = 4;
   const restLength = 2 * halfTurns * turnHeight;
@@ -42,7 +43,7 @@
 
   /** 유리 장치 틀, 눈금판, 코일, 받침판을 만듦. 용수철은 위 고정점과 받침판에 이어져 있음. */
   function createView() {
-    const root = add(null, "svg", { class: "spring-root", viewBox: "0 0 320 270" });
+    const root = add(null, "svg", { class: "spring-root", viewBox: "0 0 320 292" });
     root.dataset.view = "spring";
 
     add(root, "rect", { class: "spring-case", x: 30, y: 8, width: 260, height: 242, rx: 22 });
@@ -57,6 +58,15 @@
     add(root, "circle", { class: "spring-dot", cx: 116, cy: 20, r: 2.3 });
     add(root, "circle", { class: "spring-dot", cx: 264, cy: 20, r: 2.3 });
     add(root, "rect", { class: "spring-ground", x: 20, y: 250, width: 280, height: 12, rx: 6 });
+
+    // 시안 하단의 등급 범례. 공은 색으로만 구분하고 이름은 범례에서 보여 줌.
+    const legend = add(root, "g", { class: "spring-legend" });
+    ["common", "fine", "rare", "legend"].forEach((grade, index) => {
+      const x = 52 + index * 62;
+      add(legend, "circle", { class: "spring-legend-dot", cx: x, cy: 278, r: 6, fill: gradeColors[grade] });
+      const name = add(legend, "text", { class: "spring-legend-label", x: x + 11, y: 282 });
+      name.textContent = gradeNames[grade];
+    });
 
     const anchor = add(root, "g", { transform: `translate(${centerX} ${anchorY})` });
     const stretch = add(anchor, "g", { class: "spring-stretch" });
@@ -95,10 +105,8 @@
         const ball = add(flight, "g", { class: arrives ? "spring-ball-new" : "spring-ball" });
         add(ball, "circle", { class: "spring-ball-shell", r: 12 });
         add(ball, "path", { class: "spring-ball-glint", d: "M-7 -6 Q-4 -10 1 -9" });
-        add(ball, "text", { class: "spring-ball-label", y: 3 });
       }
       position.style.setProperty("--spring-ball-color", gradeColors[grade]);
-      position.querySelector("text").textContent = info.gradeLabels[grade];
     }
     if (info.ending || !info.event) {
       for (const ball of balls.querySelectorAll(".spring-ball-new")) ball.classList.remove("spring-ball-new");
