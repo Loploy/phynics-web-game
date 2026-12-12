@@ -102,6 +102,8 @@
       <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z" fill="currentColor"/><path d="M19 3v4M17 5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
       <symbol id="icon-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-pose" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v6M6 10l6 1 6-1M12 14l-4 6M12 14l4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="icon-pad" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11v4M6 13h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="14" r="1.2" fill="currentColor"/></symbol>
       <symbol id="icon-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </defs>
   </svg>
@@ -152,11 +154,9 @@
         <button id="dispatch" class="dispatch test-only" type="button">파견하기</button>
         <output id="mission-result" class="mission-result test-only" role="status" hidden></output>
         <nav class="game-nav game-only" aria-label="작업실 메뉴">
-          <button id="game-acquire" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg><span>부품 얻기</span></button>
           <button id="game-reset" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"/></svg><span>초기화</span></button>
           <button id="game-craft" class="nav-tab nav-main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg><span>제작 확정</span></button>
           <button id="game-robots" class="nav-tab" type="button" aria-haspopup="dialog" aria-controls="robot-list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span>내 로봇</span><b id="game-robot-count" class="nav-badge">0</b></button>
-          <button id="game-menu" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg><span>메뉴</span></button>
         </nav>
         <p id="announcement" class="visually-hidden" role="status"></p>
       </section>
@@ -227,6 +227,17 @@
       <button id="acquire-open-all" class="dispatch" type="button">모두 열기</button>
     </form>
   </dialog>
+  <section id="minigame" class="minigame" aria-labelledby="minigame-title" hidden>
+    <h2 id="minigame-title" tabindex="-1">미니게임</h2>
+    <p>만든 로봇과 장비로 즐기는 간단한 게임이 이곳에 들어옵니다.</p>
+    <p class="minigame-soon">준비 중</p>
+  </section>
+  <button id="game-menu" class="game-menu-float game-only" type="button">메뉴</button>
+  <nav id="game-tabs" class="game-tabs game-only" aria-label="게임 화면">
+    <button id="tab-build" type="button" data-tab="build"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span>조립</span></button>
+    <button id="tab-lab" type="button" data-tab="lab" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flask"/></svg><span>실험실</span></button>
+    <button id="tab-mini" type="button" data-tab="mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pad"/></svg><span>미니게임</span></button>
+  </nav>
   <dialog id="craft-dialog" aria-labelledby="craft-title">
     <form id="craft-form" method="dialog">
       <h2 id="craft-title">로봇 제작</h2>

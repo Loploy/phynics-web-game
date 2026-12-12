@@ -15,7 +15,6 @@
   const byId = new Map(parts.map(part => [part.id, part]));
   const start = document.querySelector("#start");
   const gameOpen = document.querySelector("#game-open");
-  const acquireButton = document.querySelector("#game-acquire");
   const robotsButton = document.querySelector("#game-robots");
   const robotCount = document.querySelector("#game-robot-count");
   const craftButton = document.querySelector("#game-craft");
@@ -37,6 +36,10 @@
   const craftName = document.querySelector("#craft-name");
   const craftUsed = document.querySelector("#craft-used");
   let pendingCraft = null;
+  const acquireScreen = document.querySelector("#acquire");
+  const minigame = document.querySelector("#minigame");
+  const minigameTitle = document.querySelector("#minigame-title");
+  const tabButtons = [...document.querySelectorAll("#game-tabs button")];
   let robotSerial = 0;
 
   /** 슬롯 묶음(몸통·머리·팔·이동 장치 등)마다 장착된 부품 ID를 반환함 */
@@ -74,25 +77,38 @@
     hud.robots.textContent = String(state.robots.length);
   }
 
-  /** 시작 화면에서 작업실로 들어감 */
+  /**
+   * 하단 탭 전환. 탭 이름은 사용자 시안(제작·홈·미니게임)을 두고 AI 회의에서 정한 임시 이름임
+   * build=조립(작업실), lab=실험실(부품 얻기, 기본 화면), mini=미니게임(준비 중)
+   * 부품 수량이 바뀌어도 조립 미리보기 장착은 그대로 두고 제작 때 다시 검증함
+   */
+  function showTab(tab) {
+    acquireScreen.hidden = true;
+    minigame.hidden = true;
+    workshop.hide();
+    if (tab === "build") {
+      workshop.show("game");
+      refreshActions();
+    } else if (tab === "lab") {
+      window.PhynicsAcquireScreen.enter(() => {}, "");
+    } else {
+      minigame.hidden = false;
+      minigameTitle.focus({ preventScroll: true });
+    }
+    for (const button of tabButtons) {
+      if (button.dataset.tab === tab) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    document.body.dataset.tab = tab;
+  }
+
+  /** 시작 화면에서 게임에 들어감. 기본 화면은 실험실임 */
   function enterGame() {
     workshop.setPartRule(partRule);
     workshop.show("game");
     message.textContent = "";
     refreshActions();
-  }
-
-  /** 부품 얻기 화면에서 작업실로 돌아옴. 보유 수량이 바뀌어도 미리보기 장착은 두고 제작 때 다시 검증함 */
-  function backToWorkshop() {
-    workshop.show("game");
-    refreshActions();
-    acquireButton.focus();
-  }
-
-  /** 부품 얻기 화면을 열고 작업실은 숨김 */
-  function goAcquire() {
-    workshop.hide();
-    window.PhynicsAcquireScreen.enter(backToWorkshop, "작업실로");
+    showTab("lab");
   }
 
   /** 필요한 부품의 이름과 수량을 줄 목록으로 만듦 */
@@ -245,14 +261,17 @@
     start.hidden = true;
     enterGame();
   });
+  for (const button of tabButtons) button.addEventListener("click", () => showTab(button.dataset.tab));
   menuButton.addEventListener("click", () => {
     workshop.hide();
+    acquireScreen.hidden = true;
+    minigame.hidden = true;
+    delete document.body.dataset.tab;
     workshop.setPartRule(null);
     document.body.dataset.mode = "test";
     start.hidden = false;
     gameOpen.focus();
   });
-  acquireButton.addEventListener("click", goAcquire);
   // 테스트용 전체 초기화: 상자·부품·완성 로봇·진행 중인 부품 얻기를 모두 지우고 새로고침함
   document.querySelector("#game-data-reset").addEventListener("click", () => {
     if (!window.confirm("상자·부품·완성 로봇·진행 중인 부품 얻기를 모두 지우고 처음 상태로 돌아갑니다. 계속할까요?")) return;
