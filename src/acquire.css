@@ -171,3 +171,127 @@
   48% { transform: rotate(3deg); box-shadow: 0 0 14px var(--reveal-color), inset 0 0 18px var(--reveal-color); }
   68% { transform: rotate(-2deg); }
 }
+
+/* 하단 탭의 높이 64px과 8px 간격을 확보함. 화면 높이에서 안전 영역만큼 더 비움. */
+body[data-mode="game"] #acquire {
+  gap: 8px;
+  padding-block: max(10px, env(safe-area-inset-top)) calc(72px + max(12px, env(safe-area-inset-bottom)));
+  padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+  background: transparent;
+}
+body[data-mode="game"] #acquire .acquire-header { min-block-size: 44px; }
+body[data-mode="game"] #acquire:has(#acquire-inventory-view:not([hidden])) .acquire-header {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+body[data-mode="game"] #acquire:has(#acquire-inventory-view:not([hidden])) #acquire-back {
+  display: block;
+  grid-area: 1 / 3;
+}
+body[data-mode="game"] #acquire:has(#acquire-inventory-view:not([hidden])) #acquire-title { grid-area: 1 / 2; }
+
+body[data-mode="game"] #acquire-content:has(#acquire-lab-controls:not([hidden])) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.acquire-lab-controls { min-inline-size: 0; }
+.acquire-materials, .acquire-balloon-slots {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.acquire-materials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 4px;
+  border-radius: 28px;
+  background: #f6f4e6;
+  color: #24382f;
+}
+.acquire-lab-controls label { position: relative; cursor: pointer; }
+.acquire-lab-controls label:has(input:disabled) { cursor: default; }
+.acquire-lab-controls label > span {
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  text-align: center;
+  font-weight: 750;
+}
+.acquire-materials label > span { min-block-size: 40px; font-size: clamp(.79rem, 3.5vw, .95rem); }
+.acquire-materials input:checked + span { background: #24382f; color: #f6f4e6; }
+.acquire-materials input:disabled:not(:checked) + span { color: #5a6860; }
+.acquire-lab-controls input:focus-visible + span { outline: 2px solid #bd8032; outline-offset: -2px; }
+
+/* 좁은 화면에서는 부위 일곱 개를 한 줄에서 가로로 스크롤함. */
+.acquire-balloon-slots { margin-block-start: 6px; }
+.acquire-balloon-chips {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  /* 가로 스크롤바가 칩을 가려 숨김. 손가락으로 밀어서 이동함 */
+  scrollbar-width: none;
+  padding-block-end: 4px;
+}
+.acquire-balloon-chips::-webkit-scrollbar { display: none; }
+.acquire-balloon-chips label > span {
+  min-block-size: 32px;
+  padding-inline: 8px;
+  background: #f6f4e6db;
+  color: #24382f;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.acquire-balloon-chips input:checked + span { background: #24382f; color: #f6f4e6; box-shadow: inset 0 0 0 1px #c9e0c9; }
+.acquire-balloon-chips input:disabled:not(:checked) + span { opacity: .65; }
+
+/* 소재 장치와 연출은 유지하고 무대 바탕만 걷어 배경 장면이 이어져 보이게 함. */
+body[data-mode="game"] #acquire .acquire-play {
+  min-block-size: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 6px 0 0;
+}
+body[data-mode="game"] #acquire .acquire-stage {
+  place-self: center;
+  inline-size: min(100%, 320px);
+  block-size: min(100%, 43vh, 340px);
+  block-size: min(100%, 43dvh, 340px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body[data-mode="game"] #acquire:has(#acquire-collect:disabled) .acquire-stage { cursor: default; }
+body[data-mode="game"] #acquire .spring-legend-label {
+  fill: #f6f4e6;
+  stroke: #24382f;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* 문구 영역은 줄 수를 고정하고 행동 버튼을 탭 바로 위에 둠. */
+body[data-mode="game"] #acquire :is(.acquire-info, .acquire-status) {
+  font-size: .8125rem;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 1px 3px #182e28;
+}
+body[data-mode="game"] #acquire .acquire-info { block-size: 5.4em; }
+body[data-mode="game"] #acquire .acquire-status { block-size: 2.7em; }
+body[data-mode="game"] #acquire .acquire-footer { gap: 6px; reading-flow: grid-rows; }
+body[data-mode="game"] #acquire .acquire-utilities {
+  grid-row: 2;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+}
+body[data-mode="game"] #acquire .acquire-utilities button {
+  min-block-size: 34px;
+  padding: 3px 12px;
+  border-color: #c9e0c966;
+  border-radius: 20px;
+  background: #182e2844;
+  font-size: .8125rem;
+}
+body[data-mode="game"] #acquire .acquire-actions button { min-block-size: 48px; box-shadow: none; }

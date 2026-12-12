@@ -6,7 +6,7 @@
  * 소재별 그래픽은 window.PhynicsThemeViews[theme].render(stage, run, info)로 그림
  * 뷰 파일이 없으면 기본 글자 화면을 사용함. 뷰 규칙은 docs/features/integrated-game.md 참고
  *
- * 사용처: 테스트 목록의 부품 얻기 테스트, 통합 게임의 부품 얻기 버튼
+ * 사용처: 테스트 목록의 부품 얻기 테스트, 통합 게임의 실험실 탭
  */
 /** 부품 얻기 화면의 요소와 이벤트를 연결함 */
 (() => {
@@ -28,6 +28,10 @@
   const back = document.querySelector("#acquire-back");
   const backText = document.querySelector("#acquire-back-label");
   const content = document.querySelector("#acquire-content");
+  const labControls = document.querySelector("#acquire-lab-controls");
+  const materials = document.querySelector("#acquire-materials");
+  const balloonSlots = document.querySelector("#acquire-balloon-slots");
+  const balloonChips = document.querySelector("#acquire-balloon-chips");
   const choice = document.querySelector("#acquire-choice");
   const balloonChoice = document.querySelector("#acquire-balloon-choice");
   const slotOptions = document.querySelector("#acquire-slot-options");
@@ -63,8 +67,10 @@
     balloon: { name: "풍선 불기", crate: "풍선", step: "불기", collect: "묶기",
       intro: "풍선이 클수록 상자를 많이 얻어요. 정해진 부위의 상자가 나와요. 너무 불면 터져요." },
   };
+  const slotLabels = { ...grades.slotLabels, "": "무작위" };
   // 끝 연출(터짐·놓기)을 보여 주는 시간. 이 동안 버튼을 잠금.
   const endingMs = 1100;
+  const reducedEndingMs = 200;
   // 호출할 때마다 Math.random을 읽어 테스트에서 난수를 바꿔 끼울 수 있게 함.
   const rng = () => Math.random();
   let state = store.get();
@@ -72,7 +78,8 @@
   let leave = () => {};
   let returnLabel = "";
   let message = "";
-  let busy = false;
+  let selectedTheme = "spring";
+  let selectedSlot = "";
   let choosingBalloonSlot = false;
   let viewingInventory = false;
   // 팝업을 열 때마다 버튼 목록을 교체해 이전 개봉 연출이 새 팝업에 닿지 않게 함.
@@ -80,6 +87,24 @@
   let opening = false;
   // 끝 연출 중에는 저장상 진행이 끝났어도 직전 상태를 화면에 계속 보여줌.
   let endingRun = null;
+  let endingTimer;
+
+  /** 실험실 탭에서 부품 얻기 화면을 사용하는지 확인함 */
+  function isGameMode() {
+    return document.body.dataset.mode === "game";
+  }
+
+  /** 실험실에서는 1단계 이상만 이어받음. 테스트에서 저장한 0단계도 테스트에서는 그대로 열림 */
+  function activeRun() {
+    const run = state.run;
+    return run && (!isGameMode() || rules.canCollect(run)) ? run : null;
+  }
+
+  /** 화면만 그리는 0단계 상태를 만듦. 풍선 부위의 무작위 추첨은 첫 불기까지 미룸 */
+  function previewRun() {
+    if (selectedTheme === "balloon") return { theme: selectedTheme, slot: selectedSlot, size: 0 };
+    return rules.startRun(selectedTheme, rng);
+  }
 
   /** 한 번에 저장하고 화면용 상태를 갱신함. 저장 실패는 안내 문구에 덧붙임 */
   function commit(next) {
@@ -99,7 +124,7 @@
   function draw(run, extra = {}) {
     const view = window.PhynicsThemeViews?.[run.theme];
     const context = { event: null, grade: undefined, ending: null, balance: acquireBalance[run.theme],
-      gradeIds: grades.gradeIds, gradeLabels: grades.gradeLabels, slotLabels: grades.slotLabels,
+      gradeIds: grades.gradeIds, gradeLabels: grades.gradeLabels, slotLabels,
       maxSteps: acquireBalance[run.theme].breakPercent.length, steps: rules.stepsDone(run), ...extra };
     if (view) {
       view.render(stage, run, context);
@@ -120,7 +145,7 @@
       return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개" + (balls ? " (" + balls + ")" : "");
     }
     if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade];
-    return "부위 " + grades.slotLabels[run.slot] + " · 크기 " + run.size + " · 얻을 상자 " + run.size + "개";
+    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 얻을 상자 " + run.size + "개";
   }
 
   /** 다음 단계의 위험 안내 글. 최대 단계면 멈추라고 알림 */
@@ -194,65 +219,84 @@
   function renderCrateBadge() {
     cratesLabel.textContent = state.crates.length;
     openCrate.setAttribute("aria-label", "상자 열기 · 미개봉 " + state.crates.length + "개");
-    openCrate.disabled = busy || state.crates.length === 0;
+    openCrate.disabled = Boolean(endingRun) || state.crates.length === 0;
   }
 
-  /** 소재 선택 화면과 진행 화면 중 현재 상태에 맞는 쪽을 보여줌 */
-  function render() {
-    const run = state.run ?? endingRun;
-    choice.hidden = Boolean(run) || choosingBalloonSlot || viewingInventory;
-    balloonChoice.hidden = !choosingBalloonSlot || viewingInventory;
+  /** 실험실의 라디오 선택과 진행 중 잠금 상태를 갱신함 */
+  function renderLabControls(run, locked) {
+    materials.disabled = locked;
+    balloonSlots.disabled = locked;
+    balloonSlots.hidden = run.theme !== "balloon";
+    for (const input of materials.querySelectorAll("input")) input.checked = input.value === run.theme;
+    for (const input of balloonChips.querySelectorAll("input")) input.checked = input.value === run.slot;
+  }
+
+  /** 모드에 맞는 소재 선택 화면, 무대, 조작부를 갱신함 */
+  function render(effect = {}) {
+    const game = isGameMode();
+    const busy = Boolean(endingRun);
+    const active = activeRun();
+    const run = active ?? endingRun ?? (game ? previewRun() : null);
+    labControls.hidden = !game || viewingInventory;
+    choice.hidden = game || Boolean(run) || choosingBalloonSlot || viewingInventory;
+    balloonChoice.hidden = game || !choosingBalloonSlot || viewingInventory;
     play.hidden = !run || viewingInventory;
     inventoryView.hidden = !viewingInventory;
     actions.hidden = !run;
     footer.hidden = viewingInventory;
     title.textContent = viewingInventory ? "보관함"
-      : run ? themeInfo[run.theme].name : choosingBalloonSlot ? themeInfo.balloon.name : "부품 얻기";
+      : game ? "실험실" : run ? themeInfo[run.theme].name : choosingBalloonSlot ? themeInfo.balloon.name : "부품 얻기";
     backText.textContent = viewingInventory ? "부품 얻기로 돌아가기"
       : choosingBalloonSlot ? "소재 선택으로 돌아가기" : returnLabel;
     renderCrateBadge();
+    showInventory.disabled = game && busy;
     if (viewingInventory) renderInventory();
     if (run && !viewingInventory) {
-      stepButton.textContent = themeInfo[run.theme].step;
-      collectButton.textContent = themeInfo[run.theme].collect;
+      const { step, collect } = themeInfo[run.theme];
+      if (game) renderLabControls(run, Boolean(active) || busy);
+      if (!busy || effect.ending) draw(run, effect);
+      stepButton.textContent = step;
+      collectButton.textContent = collect;
       stepButton.disabled = busy || !rules.canStep(run, acquireBalance);
       collectButton.disabled = busy || !rules.canCollect(run);
-      info.textContent = busy ? describeRun(run) : describeRun(run) + "\n" + describeNext(run);
+      const lines = [describeRun(run)];
+      if (!busy) lines.push(describeNext(run));
+      if (game && active && rules.canStep(run, acquireBalance)) {
+        lines.push("‘" + collect + "’로 마무리하면 소재를 바꿀 수 있어요.");
+      }
+      info.textContent = lines.join("\n");
       info.scrollTop = 0;
     }
     status.textContent = message;
     back.disabled = busy;
   }
 
-  /** 소재를 골라 새로 시작함. 풍선은 이때 부위가 정해지며 저장되어 새로고침해도 바뀌지 않음 */
+  /** 부품 얻기 테스트에서 선택 직후 0단계부터 시작함 */
   function begin(theme, slot) {
-    if (state.run || busy) return;
+    if (isGameMode() || state.run || endingRun) return;
     const run = rules.startRun(theme, rng, slot);
     choosingBalloonSlot = false;
     message = themeInfo[theme].intro;
     commit({ ...state, run });
-    draw(run);
     render();
     content.scrollTop = 0;
     stepButton.focus({ preventScroll: true });
   }
 
-  /** 끝 연출을 보여 준 뒤 소재 선택 화면으로 돌아감. onDone은 연출 뒤에 호출함 */
+  /** 끝 연출을 보여 준 뒤 실험실은 같은 소재의 대기 화면, 테스트는 소재 선택 화면을 표시함 */
   function finish(lastRun, ending, onDone) {
-    busy = true;
     endingRun = lastRun;
-    draw(lastRun, { ending });
-    render();
-    // 저장을 마친 뒤 연출 무대를 비우고 선택 화면으로 돌아감.
-    setTimeout(() => {
-      busy = false;
+    render({ ending });
+    endingTimer = setTimeout(() => {
       endingRun = null;
       stage.replaceChildren();
+      // 다른 탭이나 시작 메뉴로 이동했으면 그 화면에 상자 팝업을 띄우지 않음.
+      if (screen.hidden) return;
       render();
       content.scrollTop = 0;
       title.focus({ preventScroll: true });
       onDone?.();
-    }, motionPreference.matches ? 200 : endingMs);
+    }, motionPreference.matches ? reducedEndingMs : endingMs);
   }
 
   /** 소재별 단계 결과를 안내 글로 바꿈 */
@@ -275,10 +319,11 @@
     return "풍선이 터졌어요! 상자 " + run.size + "개를 잃었어요.";
   }
 
-  /** 한 단계 진행. 실패하면 모은 것을 전부 잃고 소재 선택으로 돌아감 */
+  /** 첫 행동에서 시작해 한 단계 진행함. 실험실에서는 1단계부터 저장함 */
   function doStep() {
-    const run = state.run;
-    if (!run || busy || !rules.canStep(run, acquireBalance)) return;
+    if (endingRun || viewingInventory) return;
+    const run = activeRun() ?? (isGameMode() ? rules.startRun(selectedTheme, rng, selectedSlot || undefined) : null);
+    if (!run || !rules.canStep(run, acquireBalance)) return;
     const result = rules.step(run, rng, acquireBalance, grades.gradeIds);
     if (result.event === "broken") {
       message = brokenMessage(run);
@@ -288,14 +333,13 @@
     }
     message = eventMessage(result);
     commit({ ...state, run: result.run });
-    draw(result.run, { event: result.event, grade: result.grade });
-    render();
+    render({ event: result.event, grade: result.grade });
   }
 
   /** 멈추고 모은 것을 미개봉 상자로 받음. 상자가 있으면 연출 뒤 개봉 팝업을 엶 */
   function doCollect() {
-    const run = state.run;
-    if (!run || busy || !rules.canCollect(run)) return;
+    const run = activeRun();
+    if (!run || endingRun || !rules.canCollect(run)) return;
     const crates = rules.collect(run);
     if (run.theme === "spring") {
       message = crates.length ? "놓았어요! 탱탱볼 " + crates.length + "개를 얻었어요." : "놓았지만 쌓인 탱탱볼이 없어요.";
@@ -402,19 +446,43 @@
   function enter(onBack, backLabel = "테스트 목록으로") {
     leave = onBack;
     state = store.get();
-    message = state.run ? "이어서 진행합니다. " + describeRun(state.run) : "";
+    // 이전 화면에서 시작한 연출과 팝업 예약을 새 진입에 이어 붙이지 않음.
+    clearTimeout(endingTimer);
+    endingRun = null;
+    const run = activeRun();
+    message = run ? "이어서 진행합니다." + (isGameMode() ? "" : " " + describeRun(run)) : "";
+    selectedTheme = run?.theme ?? "spring";
+    selectedSlot = "";
     returnLabel = backLabel;
     choosingBalloonSlot = false;
     viewingInventory = false;
     screen.hidden = false;
-    if (state.run) draw(state.run);
-    else stage.replaceChildren();
+    stage.replaceChildren();
     render();
     content.scrollTop = 0;
+    if (isGameMode() && run?.theme === "balloon") {
+      balloonChips.querySelector(":checked")?.parentElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
     title.focus({ preventScroll: true });
   }
 
-  /** 용수철·배터리는 시작하고 풍선은 부위 선택 화면을 먼저 엶 */
+  /** 실험실에서 선택한 소재의 대기 화면을 바로 표시함 */
+  function chooseGameTheme(event) {
+    if (!isGameMode() || activeRun() || endingRun) return;
+    selectedTheme = event.target.value;
+    selectedSlot = "";
+    message = "";
+    render();
+  }
+
+  /** 첫 불기 전에 고른 부위를 대기 화면에 반영함 */
+  function chooseGameSlot(event) {
+    if (!isGameMode() || activeRun() || endingRun) return;
+    selectedSlot = event.target.value;
+    render();
+  }
+
+  /** 테스트에서는 용수철·배터리는 시작하고 풍선은 부위 선택 화면을 먼저 엶 */
   function chooseTheme(event) {
     const button = event.currentTarget;
     if (button.dataset.theme !== "balloon") {
@@ -427,17 +495,28 @@
     slotOptions.firstElementChild.focus({ preventScroll: true });
   }
 
-  /** 풍선 시작 버튼과 보관함 필터를 같은 부위 목록으로 채움 */
+  /** 풍선 시작 버튼·실험실 칩·보관함 필터를 같은 부위 목록으로 채움 */
   function buildSlotOptions() {
     for (const slot of ["", ...grades.slotIds]) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = slot ? "close" : "dispatch";
-      button.textContent = grades.slotLabels[slot] ?? "무작위";
+      button.textContent = slotLabels[slot];
       // 무작위는 선택 인자를 생략해 규칙 함수에서 뽑음.
       button.addEventListener("click", () => begin("balloon", slot || undefined));
       slotOptions.append(button);
-      if (slot) inventoryFilter.add(new Option(grades.slotLabels[slot], slot));
+
+      const chip = document.createElement("label");
+      const input = document.createElement("input");
+      const label = document.createElement("span");
+      input.type = "radio";
+      input.name = "acquire-balloon-slot";
+      input.value = slot;
+      input.className = "visually-hidden";
+      label.textContent = slotLabels[slot];
+      chip.append(input, label);
+      balloonChips.append(chip);
+      if (slot) inventoryFilter.add(new Option(slotLabels[slot], slot));
     }
   }
 
@@ -486,12 +565,14 @@
   }
 
   buildSlotOptions();
+  materials.addEventListener("change", chooseGameTheme);
+  balloonChips.addEventListener("change", chooseGameSlot);
   for (const button of choice.querySelectorAll("[data-theme]")) button.addEventListener("click", chooseTheme);
   stepButton.addEventListener("click", doStep);
   collectButton.addEventListener("click", doCollect);
-  // 용수철은 무대를 눌러도 당길 수 있음.
+  // 시작한 용수철은 무대를 눌러도 당길 수 있음.
   stage.addEventListener("click", () => {
-    if (state.run?.theme === "spring") doStep();
+    if (activeRun()?.theme === "spring") doStep();
   });
   openCrate.addEventListener("click", showCratePicker);
   // 팝업에서 현재 남은 상자를 위에서부터 전부 엶.

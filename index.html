@@ -170,6 +170,16 @@
       <h2 id="acquire-title" tabindex="-1">부품 얻기</h2>
     </header>
     <div id="acquire-content" class="acquire-content">
+      <div id="acquire-lab-controls" class="acquire-lab-controls" hidden>
+        <fieldset id="acquire-materials" class="acquire-materials" aria-label="실험 소재">
+          <label><input class="visually-hidden" type="radio" name="acquire-material" value="spring" checked><span>용수철 당기기</span></label>
+          <label><input class="visually-hidden" type="radio" name="acquire-material" value="battery"><span>배터리 충전</span></label>
+          <label><input class="visually-hidden" type="radio" name="acquire-material" value="balloon"><span>풍선 불기</span></label>
+        </fieldset>
+        <fieldset id="acquire-balloon-slots" class="acquire-balloon-slots" aria-label="풍선의 시작 부위" hidden>
+          <div id="acquire-balloon-chips" class="acquire-balloon-chips"></div>
+        </fieldset>
+      </div>
       <div id="acquire-choice" class="acquire-choice">
         <p>하고 싶은 방식을 골라 보세요. 위험을 감수할수록 좋은 부품을 얻을 수 있어요.</p>
         <button type="button" class="acquire-card" data-theme="spring">
