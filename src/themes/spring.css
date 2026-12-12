@@ -1,18 +1,26 @@
 .spring-root {
-  --spring-warning: #ff926f;
-  --spring-metal: #bce0df;
+  --spring-warning: #e0714d;
+  --spring-metal: #3f5a4f;
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-.spring-bracket { fill: #56756b; stroke: #a4c4bb; stroke-width: 2; }
-.spring-bolts { fill: none; stroke: #d7ebe5; stroke-width: 2; stroke-linecap: round; }
-.spring-rail { fill: none; stroke: #547166; stroke-width: 2; }
-.spring-tick { fill: #657d72; }
-.spring-tick-filled { fill: color-mix(in srgb, #c6e8cf, var(--spring-warning) var(--spring-tension)); }
-.spring-needle { fill: var(--spring-warning); }
+/* 시안: 연한 베이지 무대 위의 유리 장치. 짙은 초록 코일과 받침판, 파스텔 공 */
+.acquire-stage:has(.spring-root) { background: #f0f1e1; border-color: #bdd0c0; }
+.spring-case { fill: #e1e8da; }
+.spring-ruler { fill: #fdf9e9; }
+.spring-ruler-title { fill: #3f5a4f; font-size: 11px; font-weight: 800; text-anchor: middle; }
+.spring-rail { fill: none; stroke: #bdd0c0; stroke-width: 5; stroke-linecap: round; }
+.spring-bar, .spring-ground, .spring-tray-plate, .spring-joint { fill: #3f5a4f; }
+.spring-dot { fill: #fff; }
+.spring-tray-top { fill: #8fa595; }
+.spring-tick path { fill: none; stroke: #8b9b8e; stroke-width: 1.4; stroke-linecap: round; }
+.spring-tick text { fill: #7b8a7f; font-size: 8.5px; text-anchor: middle; }
+.spring-tick-filled path { stroke: color-mix(in srgb, #3f5a4f, var(--spring-warning) var(--spring-tension)); stroke-width: 2.2; }
+.spring-tick-filled text { fill: #2f463c; font-weight: 800; }
+.spring-needle { fill: color-mix(in srgb, #3f5a4f, var(--spring-warning) var(--spring-tension)); }
 
 /* 위쪽 고정점을 중심으로 코일을 늘리고 같은 거리만큼 바구니와 눈금을 내림. */
 .spring-stretch,
@@ -24,18 +32,15 @@
   fill: none;
   stroke: color-mix(in srgb, var(--spring-metal), var(--spring-warning) var(--spring-tension));
   /* 당기기 전에도 압축된 코일 사이가 보이는 두께임. */
-  stroke-width: 3.3;
+  stroke-width: 3;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   transition: stroke 270ms;
 }
 
-.spring-hanger { fill: none; stroke: #93b5a4; stroke-width: 2; stroke-linecap: round; }
-.spring-tray-back { fill: #345448; stroke: #a4c4bb; stroke-width: 2; stroke-linejoin: round; }
-.spring-tray-rim { fill: #628577; stroke: #a4c4bb; stroke-width: 2; stroke-linejoin: round; }
-.spring-ball-shell { fill: var(--spring-ball-color); stroke: #253e37; stroke-width: 1.5; }
-.spring-ball-glint { fill: none; stroke: #fff9; stroke-width: 1.6; stroke-linecap: round; }
-.spring-ball-label { fill: #182e27; font-size: 10px; font-weight: 800; text-anchor: middle; }
+.spring-ball-shell { fill: var(--spring-ball-color); stroke: #3f5a4f; stroke-width: 1.4; }
+.spring-ball-glint { fill: none; stroke: #fffc; stroke-width: 1.6; stroke-linecap: round; }
+.spring-ball-label { fill: #243a31; font-size: 7.5px; font-weight: 800; text-anchor: middle; }
 
 .spring-ball-new { animation: spring-drop 440ms both; }
 .spring-root[data-event="empty"] .spring-basket { animation: spring-rattle 300ms ease-out; }

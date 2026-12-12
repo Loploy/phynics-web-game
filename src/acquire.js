@@ -90,7 +90,9 @@
   /** 진행 상태를 한 줄 글자로 설명함. 그래픽이 없을 때와 화면 읽기용으로 사용함 */
   function describeRun(run) {
     if (run.theme === "spring") {
-      const balls = run.balls.map(grade => grades.gradeLabels[grade]).join(" · ");
+      // 칸이 늘어도 한 줄에 들어가도록 등급별 개수로 요약함
+      const balls = grades.gradeIds.filter(id => run.balls.includes(id))
+        .map(id => grades.gradeLabels[id] + " " + run.balls.filter(grade => grade === id).length).join(" · ");
       return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개" + (balls ? " (" + balls + ")" : "");
     }
     if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade];

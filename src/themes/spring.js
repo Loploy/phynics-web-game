@@ -5,18 +5,22 @@
   const views = new WeakMap();
   const svgNamespace = "http://www.w3.org/2000/svg";
   const gradeColors = {
-    common: "var(--grade-common)",
-    fine: "var(--grade-fine)",
-    rare: "var(--grade-rare)",
-    legend: "var(--grade-legend)",
+    common: "#cfd6d0",
+    fine: "#99d08e",
+    rare: "#8cb8f5",
+    legend: "#f2c96a",
   };
-  // 코일 8바퀴를 72 SVG 단위에 배치하고 최대 단계에서 길이를 두 배로 늘림.
-  const turnHeight = 9;
+  // 코일 8바퀴. 대기(0칸)에서는 짧게 모여 있고 11칸에서 trayTravel만큼 늘어남.
+  const turnHeight = 5;
   const halfTurns = 4;
   const restLength = 2 * halfTurns * turnHeight;
-  const ballColumns = [0, -32, 32];
-  // 놀이판 중심에서부터 공마다 다른 방향으로 튀어 오르는 거리임.
-  const flightOffsets = [-58, -100, 98, 53, -72, 74];
+  const centerX = 190;
+  const anchorY = 30;
+  const trayRest = anchorY + restLength;
+  const trayTravel = 145;
+  const ballColumns = [-39, -13, 13, 39];
+  // 공마다 다른 방향으로 튀어 오르는 거리임.
+  const flightOffsets = [-58, -100, 98, 53, -72, 74, -90, 60, -40, 90, -110];
 
   /** SVG 요소에 정적인 도형 속성을 설정하고 부모에 붙임. */
   function add(parent, tag, attrs = {}) {
@@ -31,38 +35,46 @@
     let path = "M0 0";
     for (let turn = 0; turn < halfTurns; turn++) {
       const y = turn * turnHeight;
-      path += ` C-35 ${y - 1} -34 ${y + 5} -5 ${y + 5} S35 ${y + 9} 0 ${y + 9}`;
+      path += ` C-22 ${y - 1} -22 ${y + 3} -2 ${y + 3} S22 ${y + 4} 0 ${y + turnHeight}`;
     }
     return path;
   }
 
-  /** 고정대, 코일, 바구니와 늘어난 길이를 보여 주는 눈금을 만듦. */
+  /** 유리 장치 틀, 눈금판, 코일, 받침판을 만듦. 용수철은 위 고정점과 받침판에 이어져 있음. */
   function createView() {
-    const root = add(null, "svg", { class: "spring-root", viewBox: "0 0 320 260" });
+    const root = add(null, "svg", { class: "spring-root", viewBox: "0 0 320 270" });
     root.dataset.view = "spring";
 
-    add(root, "path", { class: "spring-rail", d: "M244 105 V177" });
+    add(root, "rect", { class: "spring-case", x: 30, y: 8, width: 260, height: 242, rx: 22 });
+    add(root, "rect", { class: "spring-ruler", x: 40, y: 20, width: 62, height: 218, rx: 12 });
+    const label = add(root, "text", { class: "spring-ruler-title", x: 71, y: 40 });
+    label.textContent = "칸";
     const ticks = add(root, "g");
-    add(root, "path", { class: "spring-needle", d: "M234 105 l-7 -4 v8 Z" });
+    add(root, "path", { class: "spring-rail", d: "M112 26 V236 M268 26 V236" });
+    add(root, "path", { class: "spring-needle", d: `M104 ${trayRest} l9 -5 v10 Z` });
 
-    add(root, "path", { class: "spring-bracket", d: "M112 17 H208 V25 H175 L169 33 H151 L145 25 H112 Z" });
-    add(root, "path", { class: "spring-bolts", d: "M121 21 h7 m64 0 h7" });
-    const anchor = add(root, "g", { transform: "translate(160 33)" });
+    add(root, "rect", { class: "spring-bar", x: 104, y: 14, width: 172, height: 12, rx: 5 });
+    add(root, "circle", { class: "spring-dot", cx: 116, cy: 20, r: 2.3 });
+    add(root, "circle", { class: "spring-dot", cx: 264, cy: 20, r: 2.3 });
+    add(root, "rect", { class: "spring-ground", x: 20, y: 250, width: 280, height: 12, rx: 6 });
+
+    const anchor = add(root, "g", { transform: `translate(${centerX} ${anchorY})` });
     const stretch = add(anchor, "g", { class: "spring-stretch" });
     const upper = add(stretch, "g", { class: "spring-upper" });
     add(upper, "path", { class: "spring-coil", d: coilPath() });
     const mid = add(stretch, "g", { transform: `translate(0 ${halfTurns * turnHeight})` });
     const lower = add(mid, "g", { class: "spring-lower" });
     add(lower, "path", { class: "spring-coil", d: coilPath() });
+    // 고정점과 받침판에 닿는 연결 마디
+    add(anchor, "rect", { class: "spring-joint", x: -4, y: -6, width: 8, height: 9, rx: 3 });
 
-    const dock = add(root, "g", { transform: `translate(160 ${33 + restLength})` });
+    const dock = add(root, "g", { transform: `translate(${centerX} ${trayRest})` });
     const tray = add(dock, "g", { class: "spring-tray" });
     const basket = add(tray, "g", { class: "spring-basket" });
-    add(basket, "path", { class: "spring-hanger", d: "M-54 23 L-6 6 Q0 4 0 0 Q0 4 6 6 L54 23" });
-    add(basket, "path", { class: "spring-tray-back", d: "M-58 21 H58 L49 40 H-49 Z" });
+    add(basket, "rect", { class: "spring-joint", x: -4, y: -4, width: 8, height: 9, rx: 3 });
     const balls = add(basket, "g");
-    add(basket, "path", { class: "spring-tray-rim", d: "M-58 32 H58 L49 43 H-49 Z" });
-    add(basket, "path", { class: "spring-bolts", d: "M-44 37 h7 m74 0 h7" });
+    add(basket, "rect", { class: "spring-tray-plate", x: -70, y: 0, width: 140, height: 14, rx: 7 });
+    add(basket, "rect", { class: "spring-tray-top", x: -62, y: 2, width: 124, height: 2.5, rx: 1.2 });
     return { root, ticks, basket, balls };
   }
 
@@ -73,7 +85,7 @@
     }
     for (const [index, grade] of run.balls.entries()) {
       const x = ballColumns[index % ballColumns.length];
-      const y = 18 - 29 * Math.floor(index / ballColumns.length);
+      const y = -13 - 25 * Math.floor(index / ballColumns.length);
       let position = balls.children[index];
       if (!position) {
         position = add(balls, "g", { transform: `translate(${x} ${y})` });
@@ -81,9 +93,9 @@
         flight.style.setProperty("--spring-drift", `${flightOffsets[index] ?? x}px`);
         const arrives = info.event === "ball" && !info.ending && index === run.balls.length - 1;
         const ball = add(flight, "g", { class: arrives ? "spring-ball-new" : "spring-ball" });
-        add(ball, "circle", { class: "spring-ball-shell", r: 14 });
-        add(ball, "path", { class: "spring-ball-glint", d: "M-9 -8 Q-5 -12 1 -11" });
-        add(ball, "text", { class: "spring-ball-label", y: 4 });
+        add(ball, "circle", { class: "spring-ball-shell", r: 12 });
+        add(ball, "path", { class: "spring-ball-glint", d: "M-7 -6 Q-4 -10 1 -9" });
+        add(ball, "text", { class: "spring-ball-label", y: 3 });
       }
       position.style.setProperty("--spring-ball-color", gradeColors[grade]);
       position.querySelector("text").textContent = info.gradeLabels[grade];
@@ -103,17 +115,23 @@
     }
     const { root, ticks, basket, balls } = view;
     const stretch = info.steps / info.maxSteps;
-    const travel = stretch * restLength;
-    root.style.setProperty("--spring-stretch", stretch);
+    const travel = stretch * trayTravel;
+    // 코일 길이 배율. 받침판이 travel만큼 내려가므로 코일도 같은 길이만큼 늘어남.
+    root.style.setProperty("--spring-stretch", travel / restLength);
     root.style.setProperty("--spring-travel", `${travel}px`);
-    root.style.setProperty("--spring-tension", `${stretch ** 2 * 100}%`);
+    root.style.setProperty("--spring-tension", `${stretch ** 2 * 40}%`);
     root.style.setProperty("--spring-flight", `${54 + travel * .25}px`);
     root.dataset.ending = info.ending ?? "";
 
     if (ticks.childElementCount !== info.maxSteps + 1) {
       ticks.replaceChildren();
       for (let step = 0; step <= info.maxSteps; step++) {
-        add(ticks, "circle", { class: "spring-tick", cx: 244, cy: 105 + step * restLength / info.maxSteps, r: 2.6 });
+        const y = trayRest + step * trayTravel / info.maxSteps;
+        const long = step % 5 === 0;
+        const tick = add(ticks, "g", { class: "spring-tick" });
+        add(tick, "path", { d: `M${long ? 72 : 78} ${y} H${long ? 92 : 88}` });
+        const number = add(tick, "text", { x: 58, y: y + 3 });
+        number.textContent = String(step);
       }
     }
     for (let step = 0; step < ticks.childElementCount; step++) {
