@@ -10,7 +10,7 @@
  * 진행 상태(run) 형식
  *   spring:  { theme, pulls, balls: [등급 ID...] }   당긴 횟수와 쌓인 탱탱볼 등급
  *   battery: { theme, charges, grade }               충전 횟수와 현재 등급
- *   balloon: { theme, slot, size }                   정해진 부위와 풍선 크기
+ *   balloon: { theme, slot, size, crates }           정해진 부위, 풍선 크기, 지금까지 얻은 상자 수
  * 상자(crate) 형식: { id? , grade?, slot?, src? }
  *   id가 있으면 그 부품, 없으면 열 때 grade·slot 중 비어 있는 쪽을 무작위로 뽑음
  */
@@ -51,9 +51,9 @@
     if (theme === "spring") return { theme, pulls: 0, balls: [] };
     if (theme === "battery") return { theme, charges: 0, grade: "common" };
     if (theme === "balloon") {
-      if (Array.isArray(slot)) return { theme, slot: pick(slot, rng), size: 0 };
+      if (Array.isArray(slot)) return { theme, slot: pick(slot, rng), size: 0, crates: 0 };
       if (slot !== undefined && !slotIds.includes(slot)) throw new RangeError("알 수 없는 부위: " + slot);
-      return { theme, slot: slot ?? pick(slotIds, rng), size: 0 };
+      return { theme, slot: slot ?? pick(slotIds, rng), size: 0, crates: 0 };
     }
     throw new Error("알 수 없는 소재: " + theme);
   }
@@ -108,7 +108,7 @@
    *   event: broken(파괴, run은 null) | max(더 진행 불가) |
    *          ball(탱탱볼 쌓임, grade) | empty(유지: 쌓이지 않음) |
    *          upgrade(배터리 등급 상승, grade) | charge(배터리 단계만 상승, grade) | same(배터리 유지, grade) |
-   *          grow(풍선이 커짐) | keep(풍선 유지)
+   *          grow(풍선이 커짐, gained: 상자를 얻었는지) | keep(풍선 유지)
    */
   function step(run, rng, balance, gradeIds) {
     if (!canStep(run, balance)) return { run, event: "max" };
@@ -131,21 +131,19 @@
       return { run: { ...run, charges, grade }, event: grade === run.grade ? "charge" : "upgrade", grade };
     }
     if (kept) return { run, event: "keep" };
-    return { run: { ...run, size: run.size + 1 }, event: "grow" };
+    // 풍선: 성공하면 커지고, 그 단계의 획득 확률로 상자를 하나 얻음
+    const gained = rng() * 100 < table.acquirePercent[index];
+    return { run: { ...run, size: run.size + 1, crates: run.crates + (gained ? 1 : 0) }, event: "grow", gained };
   }
 
   /**
-   * 멈추고 진행 상태를 상자 목록으로 바꿈. 풍선만 rng·balance를 사용함
-   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자 하나, 풍선은 확정 1개와 획득 확률로 늘어나는 부위 상자
+   * 멈추고 진행 상태를 상자 목록으로 바꿈
+   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자 하나, 풍선은 진행 중 얻은 만큼의 부위 상자(0개일 수 있음)
    */
-  function collect(run, rng, balance) {
+  function collect(run) {
     if (run.theme === "spring") return run.balls.map(grade => ({ grade, src: "spring" }));
     if (run.theme === "battery") return [{ grade: run.grade, src: "battery" }];
-    // 풍선: 확정 1개 + (크기-1)번 각각 획득 확률로 추가 상자
-    const chance = balance.balloon.acquirePercent[run.size - 1];
-    let count = 1;
-    for (let i = 1; i < run.size; i++) if (rng() * 100 < chance) count++;
-    return Array.from({ length: count }, () => ({ slot: run.slot, src: "balloon" }));
+    return Array.from({ length: run.crates }, () => ({ slot: run.slot, src: "balloon" }));
   }
 
   /**

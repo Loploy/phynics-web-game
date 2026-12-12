@@ -46,7 +46,9 @@
       return { theme: "battery", charges: run.charges, grade: run.grade };
     }
     if (!stepOk(run.size) || !grades.slotIds.includes(run.slot)) return null;
-    return { theme: "balloon", slot: run.slot, size: run.size };
+    // 이전 저장에는 상자 수가 없으므로 0으로 둠. 크기보다 많을 수 없음
+    const crates = Number.isInteger(run.crates) && run.crates >= 0 && run.crates <= run.size ? run.crates : 0;
+    return { theme: "balloon", slot: run.slot, size: run.size, crates };
   }
 
   /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */

@@ -102,7 +102,7 @@
 
   /** 화면만 그리는 0단계 상태를 만듦. 풍선 부위의 무작위 추첨은 첫 불기까지 미룸 */
   function previewRun() {
-    if (selectedTheme === "balloon") return { theme: selectedTheme, slot: selectedSlot, size: 0 };
+    if (selectedTheme === "balloon") return { theme: selectedTheme, slot: selectedSlot, size: 0, crates: 0 };
     return rules.startRun(selectedTheme, rng);
   }
 
@@ -145,7 +145,7 @@
       return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개" + (balls ? " (" + balls + ")" : "");
     }
     if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade];
-    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 추가 상자 획득 확률 " + acquireBalance.balloon.acquirePercent[run.size - 1] + "%";
+    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개";
   }
 
   /** 다음 단계의 위험 안내 글. 최대 단계면 멈추라고 알림 */
@@ -304,7 +304,7 @@
       case "upgrade": return "충전 성공! 등급이 올랐어요. " + labels[result.grade];
       case "charge": return "충전 성공! 단계 " + result.run.charges;
       case "same": return "유지! 단계가 오르지 않았어요.";
-      case "grow": return "풍선이 커졌어요. 크기 " + result.run.size;
+      case "grow": return result.gained ? "풍선이 커졌고 상자를 얻었어요! (" + result.run.crates + "개)" : "풍선이 커졌어요. 상자는 없어요.";
       case "keep": return "유지! 풍선이 커지지 않았어요.";
       default: return "";
     }
@@ -314,7 +314,7 @@
   function brokenMessage(run) {
     if (run.theme === "spring") return "용수철이 끊어졌어요! 쌓인 탱탱볼 " + run.balls.length + "개를 잃었어요.";
     if (run.theme === "battery") return "배터리가 터졌어요! " + grades.gradeLabels[run.grade] + " 배터리를 잃었어요.";
-    return "풍선이 터졌어요! 크기 " + run.size + " 풍선을 잃었어요.";
+    return "풍선이 터졌어요! 상자 " + run.crates + "개를 잃었어요.";
   }
 
   /** 첫 행동에서 시작해 한 단계 진행함. 실험실에서는 1단계부터 저장함 */
@@ -331,20 +331,20 @@
     }
     message = eventMessage(result);
     commit({ ...state, run: result.run });
-    render({ event: result.event, grade: result.grade });
+    render({ event: result.event, grade: result.grade, gained: result.gained });
   }
 
   /** 멈추고 모은 것을 미개봉 상자로 받음. 상자가 있으면 연출 뒤 개봉 팝업을 엶 */
   function doCollect() {
     const run = activeRun();
     if (!run || endingRun || !rules.canCollect(run)) return;
-    const crates = rules.collect(run, Math.random, acquireBalance);
+    const crates = rules.collect(run);
     if (run.theme === "spring") {
       message = crates.length ? "놓았어요! 탱탱볼 " + crates.length + "개를 얻었어요." : "놓았지만 쌓인 탱탱볼이 없어요.";
     } else if (run.theme === "battery") {
       message = grades.gradeLabels[run.grade] + " 배터리를 사용했어요.";
     } else {
-      message = "풍선을 묶었어요. 상자 " + crates.length + "개를 얻었어요.";
+      message = crates.length ? "풍선을 묶었어요. 상자 " + crates.length + "개를 얻었어요." : "풍선을 묶었지만 얻은 상자가 없어요.";
     }
     commit({ ...state, run: null, crates: [...state.crates, ...crates] });
     finish(run, "collected", showCratePicker);

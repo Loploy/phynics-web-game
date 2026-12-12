@@ -95,8 +95,8 @@
     root.dataset.tight = String(fullness >= .8);
     root.dataset.ending = info.ending ?? "";
     slot.textContent = info.slotLabels[run.slot];
-    count.textContent = `크기 ${run.size}`;
-    updateCrates(crates, 0);
+    count.textContent = `상자 ${run.crates ?? 0}개`;
+    updateCrates(crates, run.crates ?? 0);
 
     if (root.dataset.event === "grow" && info.event === "grow") {
       root.dataset.event = "";
