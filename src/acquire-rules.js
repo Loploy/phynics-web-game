@@ -73,9 +73,26 @@
     return stepsDone(run) < breakTable(run, balance).length;
   }
 
-  /** 다음 단계의 실패 확률(백분율). 더 진행할 수 없으면 undefined */
+  /** 다음 단계의 파괴 확률(백분율). 더 진행할 수 없으면 undefined */
   function nextBreakPercent(run, balance) {
     return canStep(run, balance) ? breakTable(run, balance)[stepsDone(run)] : undefined;
+  }
+
+  /**
+   * 다음 단계의 결과 확률(백분율). 성공은 100에서 파괴·유지를 뺀 값이며 소수 첫째 자리로 반올림함
+   * 더 진행할 수 없으면 undefined
+   */
+  function nextOutcome(run, balance) {
+    if (!canStep(run, balance)) return undefined;
+    const index = stepsDone(run);
+    const destroy = balance[run.theme].breakPercent[index];
+    const keep = balance[run.theme].keepPercent[index];
+    return { success: Math.round((100 - destroy - keep) * 10) / 10, keep, destroy };
+  }
+
+  /** 배터리 충전 단계에 해당하는 등급 ID. 구간 시작 단계(gradeStartSteps)를 넘길 때마다 한 등급 오름 */
+  function batteryGrade(charges, balance, gradeIds) {
+    return gradeIds[balance.battery.gradeStartSteps.filter(start => charges >= start).length];
   }
 
   /** 멈추고 얻을 수 있는 상태인지 확인함. 한 단계도 진행하지 않았으면 얻을 수 없음 */
@@ -85,34 +102,35 @@
 
   /**
    * 한 단계를 진행함. 원본 run은 바꾸지 않음
+   * 난수 하나로 파괴·유지·성공을 가름: 앞쪽 구간이 파괴, 그다음 유지, 나머지가 성공임
    *
    * @returns {{run: object|null, event: string, grade?: string}}
-   *   event: broken(실패, run은 null) | max(더 진행 불가) |
-   *          ball(탱탱볼 쌓임, grade) | empty(쌓이지 않음) |
-   *          upgrade(등급 상승, grade) | same(등급 유지) | grow(풍선이 커짐)
+   *   event: broken(파괴, run은 null) | max(더 진행 불가) |
+   *          ball(탱탱볼 쌓임, grade) | empty(유지: 쌓이지 않음) |
+   *          upgrade(배터리 등급 상승, grade) | charge(배터리 단계만 상승, grade) | same(배터리 유지, grade) |
+   *          grow(풍선이 커짐) | keep(풍선 유지)
    */
   function step(run, rng, balance, gradeIds) {
     if (!canStep(run, balance)) return { run, event: "max" };
     const index = stepsDone(run);
-    if (rng() * 100 < breakTable(run, balance)[index]) return { run: null, event: "broken" };
+    const table = balance[run.theme];
+    const roll = rng() * 100;
+    if (roll < table.breakPercent[index]) return { run: null, event: "broken" };
+    const kept = roll < table.breakPercent[index] + table.keepPercent[index];
     if (run.theme === "spring") {
-      const table = balance.spring;
+      if (kept) return { run, event: "empty" };
       const next = { ...run, pulls: run.pulls + 1 };
-      if (rng() * 100 < table.noBallPercent[index]) return { run: next, event: "empty" };
       const grade = pickWeighted(gradeIds.map((id, i) => [id, table.ballGradeWeights[index][i]]), rng);
       next.balls = [...run.balls, grade];
       return { run: next, event: "ball", grade };
     }
     if (run.theme === "battery") {
-      const next = { ...run, charges: run.charges + 1 };
-      const top = gradeIds.length - 1;
-      const level = gradeIds.indexOf(run.grade);
-      if (level < top && rng() * 100 < balance.battery.upgradePercent[index]) {
-        next.grade = gradeIds[level + 1];
-        return { run: next, event: "upgrade", grade: next.grade };
-      }
-      return { run: next, event: "same", grade: run.grade };
+      if (kept) return { run, event: "same", grade: run.grade };
+      const charges = run.charges + 1;
+      const grade = batteryGrade(charges, balance, gradeIds);
+      return { run: { ...run, charges, grade }, event: grade === run.grade ? "charge" : "upgrade", grade };
     }
+    if (kept) return { run, event: "keep" };
     return { run: { ...run, size: run.size + 1 }, event: "grow" };
   }
 
@@ -153,5 +171,5 @@
     return candidates.length ? pick(candidates, rng).id : undefined;
   }
 
-  return { themes, startRun, stepsDone, canStep, nextBreakPercent, canCollect, step, collect, drawPart };
+  return { themes, startRun, stepsDone, canStep, nextBreakPercent, nextOutcome, batteryGrade, canCollect, step, collect, drawPart };
 });

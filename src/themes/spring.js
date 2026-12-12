@@ -138,8 +138,11 @@
         const long = step % 5 === 0;
         const tick = add(ticks, "g", { class: "spring-tick" });
         add(tick, "path", { d: `M${long ? 72 : 78} ${y} H${long ? 92 : 88}` });
-        const number = add(tick, "text", { x: 58, y: y + 3 });
-        number.textContent = String(step);
+        // 칸이 많으면 숫자가 겹치므로 5칸마다만 표시함
+        if (info.maxSteps <= 12 || long) {
+          const number = add(tick, "text", { x: 58, y: y + 3 });
+          number.textContent = String(step);
+        }
       }
     }
     for (let step = 0; step < ticks.childElementCount; step++) {

@@ -64,14 +64,14 @@
 .battery-crack { fill: none; stroke: #142c25; stroke-width: 4; stroke-linejoin: bevel; }
 .battery-puff { fill: #c0b6a7; }
 
-.battery-root[data-event="same"] .battery-casing { animation: battery-pulse 330ms ease-out; }
+.battery-root:is([data-event="same"], [data-event="charge"]) .battery-casing { animation: battery-pulse 330ms ease-out; }
 .battery-root[data-event="upgrade"] .battery-badge { animation: battery-pulse 430ms ease-out; }
 .battery-root[data-event="upgrade"] .battery-flash { animation: battery-flash 490ms ease-out; }
 .battery-root[data-event="upgrade"] .battery-sparks { opacity: 1; }
 .battery-root[data-event="upgrade"] .battery-sparks .battery-ray {
   animation: battery-spark 420ms var(--battery-ray-delay) both;
 }
-.battery-root[data-hot="true"]:is([data-event="same"], [data-event="upgrade"]) .battery-casing {
+.battery-root[data-hot="true"]:is([data-event="same"], [data-event="charge"], [data-event="upgrade"]) .battery-casing {
   animation: battery-shiver 350ms ease-out;
 }
 

@@ -96,8 +96,8 @@
 
     if (cells.childElementCount !== info.maxSteps) {
       cells.replaceChildren();
-      // 칸 사이에 6 SVG 단위 간격을 두고 충전 창의 폭을 등분함.
-      const cellGap = 6;
+      // 칸 사이에 6 SVG 단위(칸이 많으면 2 단위) 간격을 두고 충전 창의 폭을 등분함.
+      const cellGap = info.maxSteps > 12 ? 2 : 6;
       const cellWidth = (203 - (info.maxSteps - 1) * cellGap) / info.maxSteps;
       for (let step = 0; step < info.maxSteps; step++) {
         add(cells, "rect", {

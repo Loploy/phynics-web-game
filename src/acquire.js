@@ -63,7 +63,7 @@
     spring: { name: "용수철 당기기", crate: "탱탱볼", step: "당기기", collect: "놓기",
       intro: "당길수록 탱탱볼이 쌓여요. 놓으면 한꺼번에 날아와요. 너무 당기면 끊어져요." },
     battery: { name: "배터리 충전", crate: "배터리", step: "충전하기", collect: "사용하기",
-      intro: "충전할수록 등급이 올라갈 수 있어요. 사용하면 그 등급 상자를 얻어요. 과충전하면 터져요." },
+      intro: "충전에 성공할수록 단계가 오르고 등급도 올라요. 사용하면 그 등급 상자를 얻어요. 과충전하면 터져요." },
     balloon: { name: "풍선 불기", crate: "풍선", step: "불기", collect: "묶기",
       intro: "풍선이 클수록 상자를 많이 얻어요. 정해진 부위의 상자가 나와요. 너무 불면 터져요." },
   };
@@ -150,14 +150,10 @@
 
   /** 다음 단계의 위험 안내 글. 최대 단계면 멈추라고 알림 */
   function describeNext(run) {
-    const risk = rules.nextBreakPercent(run, acquireBalance);
-    if (risk === undefined) return "더 이상 진행할 수 없어요. " + themeInfo[run.theme].collect + "로 마무리하세요.";
-    const lines = ["다음 " + themeInfo[run.theme].step + " 실패 확률 " + risk + "%"];
-    if (run.theme === "battery") {
-      const up = acquireBalance.battery.upgradePercent[rules.stepsDone(run)];
-      lines.push(run.grade === grades.gradeIds.at(-1) ? "최고 등급이에요" : "등급 상승 확률 " + up + "%");
-    }
-    return lines.join(" · ");
+    const outcome = rules.nextOutcome(run, acquireBalance);
+    if (!outcome) return "더 이상 진행할 수 없어요. " + themeInfo[run.theme].collect + "로 마무리하세요.";
+    return "다음 " + themeInfo[run.theme].step + " 성공 " + outcome.success + "% · 유지 " + outcome.keep
+      + "% · 파괴 " + outcome.destroy + "%";
   }
 
   /** 획득 결과와 보관함에서 같은 썸네일 경로와 부품 카드 구조를 사용함 */
@@ -304,10 +300,12 @@
     const labels = grades.gradeLabels;
     switch (result.event) {
       case "ball": return "탱탱볼이 쌓였어요! (" + labels[result.grade] + ")";
-      case "empty": return "당겼지만 탱탱볼이 쌓이지 않았어요.";
-      case "upgrade": return "등급이 올랐어요! " + labels[result.grade];
-      case "same": return "충전했지만 등급은 그대로예요.";
+      case "empty": return "유지! 칸이 오르지 않았어요.";
+      case "upgrade": return "충전 성공! 등급이 올랐어요. " + labels[result.grade];
+      case "charge": return "충전 성공! 단계 " + result.run.charges;
+      case "same": return "유지! 단계가 오르지 않았어요.";
       case "grow": return "풍선이 커졌어요. 얻을 상자 " + result.run.size + "개";
+      case "keep": return "유지! 풍선이 커지지 않았어요.";
       default: return "";
     }
   }
