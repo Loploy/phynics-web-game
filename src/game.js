@@ -137,35 +137,107 @@
       return;
     }
     const saved = store.set(result.state);
+    // 만든 로봇은 작업대에 그대로 보여 줌. 비우려면 초기화 버튼을 누름
     message.textContent = "제작 완료! " + result.state.robots.at(-1).name + (saved ? "" : "\n이 탭에서만 진행이 유지됩니다.");
-    workshop.clear();
     refreshActions();
   }
 
-  /** 내 로봇 목록을 열고 각 로봇을 작업대에 불러올 수 있게 함 */
-  function openRobotList() {
+  /** 저장된 로봇 목록을 바꾸고 화면의 개수와 목록을 갱신함 */
+  function saveRobots(robots) {
+    store.set({ ...store.get(), robots });
+    refreshActions();
+    renderRobotList();
+  }
+
+  /**
+   * 이름 변경 버튼 동작. 첫 클릭은 이름을 입력창으로 바꾸고, 다음 클릭(또는 Enter)은 저장함
+   * 비우면 기존 이름을 유지함
+   */
+  function toggleRename(robot, nameLabel, renameButton) {
+    let input = renameButton.editing;
+    if (!input) {
+      input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 12;
+      input.value = robot.name;
+      input.setAttribute("aria-label", "로봇 이름");
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") renameButton.click();
+      });
+      nameLabel.replaceWith(input);
+      renameButton.editing = input;
+      renameButton.textContent = "저장";
+      input.focus();
+      input.select();
+      return;
+    }
+    const name = input.value.trim() || robot.name;
+    saveRobots(store.get().robots.map(item => item.id === robot.id ? { ...item, name } : item));
+  }
+
+  /** 저장된 로봇을 선택한 미션에 파견해 점수를 보여 줌. 코인 지급은 보상 설계가 정해진 뒤 연결함 */
+  function dispatchSaved(robot, select, result) {
+    const mission = missions[Number(select.value)];
+    const { score, detail } = workshop.evaluateRobot(mission, robot.parts);
+    result.hidden = false;
+    result.textContent = [score + "점 / " + missionScoring.maxScore + "점", ...detail].join("\n");
+  }
+
+  /** 로봇 한 줄을 만듦: 이름·부품 요약·불러오기·이름 변경·삭제·파견 */
+  function robotEntry(robot) {
+    const entry = document.createElement("div");
+    const name = document.createElement("strong");
+    const summary = document.createElement("small");
+    const row = document.createElement("div");
+    const dispatchRow = document.createElement("div");
+    const result = document.createElement("output");
+    entry.className = "robot-entry";
+    row.className = "robot-entry-row";
+    dispatchRow.className = "robot-entry-row";
+    name.textContent = robot.name;
+    summary.textContent = robot.parts.map(([, id]) => byId.get(id).label)
+      .filter((label, index, labels) => labels.indexOf(label) === index).join(", ");
+    result.hidden = true;
+    result.className = "robot-dispatch-result";
+
+    const button = (label, onClick) => {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.textContent = label;
+      node.addEventListener("click", onClick);
+      return node;
+    };
+    const load = button("불러오기", () => {
+      workshop.applyRobot(robot.parts, robot.skin);
+      message.textContent = robot.name + "을 불러왔습니다. 부품은 소비하지 않습니다.";
+      refreshActions();
+      robotList.close();
+    });
+    const rename = button("이름 변경", () => toggleRename(robot, name, rename));
+    const remove = button("삭제", () => {
+      if (!window.confirm(robot.name + "을 삭제할까요? 소비한 부품은 돌아오지 않습니다.")) return;
+      saveRobots(store.get().robots.filter(item => item.id !== robot.id));
+    });
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "파견할 미션");
+    missions.forEach((mission, index) => select.append(new Option(mission.title, String(index))));
+    const send = button("파견", () => dispatchSaved(robot, select, result));
+    row.append(load, rename, remove);
+    dispatchRow.append(select, send);
+    entry.append(name, summary, row, dispatchRow, result);
+    return entry;
+  }
+
+  /** 내 로봇 목록을 다시 그림 */
+  function renderRobotList() {
     const robots = store.get().robots;
     robotEmpty.hidden = robots.length > 0;
-    robotOptions.replaceChildren(...robots.map(robot => {
-      const entry = document.createElement("div");
-      const name = document.createElement("strong");
-      const summary = document.createElement("small");
-      const load = document.createElement("button");
-      entry.className = "robot-entry";
-      name.textContent = robot.name;
-      summary.textContent = robot.parts.map(([, id]) => byId.get(id).label)
-        .filter((label, index, labels) => labels.indexOf(label) === index).join(", ");
-      load.type = "button";
-      load.textContent = "작업대에 불러오기";
-      load.addEventListener("click", () => {
-        workshop.applyRobot(robot.parts, robot.skin);
-        message.textContent = robot.name + "을 불러왔습니다. 부품은 소비하지 않습니다.";
-        refreshActions();
-        robotList.close();
-      });
-      entry.append(name, summary, load);
-      return entry;
-    }));
+    robotOptions.replaceChildren(...robots.map(robotEntry));
+  }
+
+  /** 내 로봇 목록을 열고 각 로봇을 관리할 수 있게 함 */
+  function openRobotList() {
+    renderRobotList();
     robotList.showModal();
   }
 

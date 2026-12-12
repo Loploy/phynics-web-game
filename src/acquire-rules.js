@@ -14,11 +14,11 @@
  * 상자(crate) 형식: { id? , grade?, slot?, src? }
  *   id가 있으면 그 부품, 없으면 열 때 grade·slot 중 비어 있는 쪽을 무작위로 뽑음
  */
+/** 브라우저와 Node.js에서 같은 부위 목록을 사용함 */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.PhynicsAcquire = api;
-})(globalThis, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./part-grades.js").slotIds);
+  else root.PhynicsAcquire = factory(root.PhynicsGrades.slotIds);
+})(globalThis, /** 소재별 규칙 함수를 구성함 */ function (slotIds) {
   "use strict";
 
   const themes = ["spring", "battery", "balloon"];
@@ -44,12 +44,17 @@
    * 새 진행 상태를 만듦
    * @param {string} theme spring | battery | balloon
    * @param {function} rng 0 이상 1 미만 난수 함수
-   * @param {string[]} slotIds 풍선이 고를 수 있는 부위 목록
+   * @param {string|string[]} [slot] 직접 고른 부위. 생략하면 전체에서 무작위로 정함
+   * 이전 호출에서 넘기던 부위 배열도 무작위 선택 목록으로 받음
    */
-  function startRun(theme, rng, slotIds) {
+  function startRun(theme, rng, slot) {
     if (theme === "spring") return { theme, pulls: 0, balls: [] };
     if (theme === "battery") return { theme, charges: 0, grade: "common" };
-    if (theme === "balloon") return { theme, slot: pick(slotIds, rng), size: 0 };
+    if (theme === "balloon") {
+      if (Array.isArray(slot)) return { theme, slot: pick(slot, rng), size: 0 };
+      if (slot !== undefined && !slotIds.includes(slot)) throw new RangeError("알 수 없는 부위: " + slot);
+      return { theme, slot: slot ?? pick(slotIds, rng), size: 0 };
+    }
     throw new Error("알 수 없는 소재: " + theme);
   }
 

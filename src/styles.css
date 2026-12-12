@@ -371,3 +371,9 @@ body[data-mode="game"] .knee-check { inset: 3px auto auto 0; }
 .craft-used { margin: 0 0 12px; color: var(--muted); line-height: 1.4; }
 .craft-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .craft-buttons button { min-block-size: 50px; margin: 0; border-radius: 12px; }
+
+/* 내 로봇 관리: 불러오기·이름 변경·삭제·파견 */
+.robot-entry-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.robot-entry input, .robot-entry select { min-block-size: 44px; padding-inline: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--floor); color: inherit; font: inherit; min-inline-size: 0; }
+.robot-entry select { flex: 1; }
+.robot-dispatch-result { display: block; white-space: pre-line; line-height: 1.4; font-size: .85rem; }

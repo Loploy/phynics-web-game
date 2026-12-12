@@ -7,6 +7,7 @@
   <title>phynics</title>
   <link rel="stylesheet" href="src/ui-config.css">
   <link rel="stylesheet" href="src/styles.css?v=acquire1">
+  <link rel="stylesheet" href="src/acquire.css?v=acquire2">
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
@@ -161,47 +162,70 @@
       </section>
     </section>
   <section id="acquire" class="acquire-screen" aria-labelledby="acquire-title" hidden>
-    <button id="acquire-back" class="close test-back" type="button">테스트 목록으로</button>
-    <h2 id="acquire-title" tabindex="-1">부품 얻기</h2>
-    <div id="acquire-choice" class="acquire-choice">
-      <p>하고 싶은 방식을 골라 보세요. 위험을 감수할수록 좋은 부품을 얻을 수 있어요.</p>
-      <button type="button" class="acquire-card" data-theme="spring">
-        <strong>용수철 당기기</strong>
-        <span>당길수록 탱탱볼이 쌓여요. 놓으면 한꺼번에 얻어요.</span>
+    <header class="acquire-header">
+      <button id="acquire-back" class="close" type="button">
+        <span aria-hidden="true">←</span>
+        <span id="acquire-back-label" class="visually-hidden">테스트 목록으로</span>
       </button>
-      <button type="button" class="acquire-card" data-theme="battery">
-        <strong>배터리 충전</strong>
-        <span>충전할수록 등급이 올라가요. 사용하면 그 등급 상자를 얻어요.</span>
-      </button>
-      <button type="button" class="acquire-card" data-theme="balloon">
-        <strong>풍선 불기</strong>
-        <span>클수록 상자를 많이 얻어요. 터지기 전에 묶으세요.</span>
-      </button>
+      <h2 id="acquire-title" tabindex="-1">부품 얻기</h2>
+    </header>
+    <div id="acquire-content" class="acquire-content">
+      <div id="acquire-choice" class="acquire-choice">
+        <p>하고 싶은 방식을 골라 보세요. 위험을 감수할수록 좋은 부품을 얻을 수 있어요.</p>
+        <button type="button" class="acquire-card" data-theme="spring">
+          <strong>용수철 당기기</strong>
+          <span>당길수록 탱탱볼이 쌓여요. 놓으면 한꺼번에 얻어요.</span>
+        </button>
+        <button type="button" class="acquire-card" data-theme="battery">
+          <strong>배터리 충전</strong>
+          <span>충전할수록 등급이 올라가요. 사용하면 그 등급 상자를 얻어요.</span>
+        </button>
+        <button type="button" class="acquire-card" data-theme="balloon">
+          <strong>풍선 불기</strong>
+          <span>클수록 상자를 많이 얻어요. 터지기 전에 묶으세요.</span>
+        </button>
+      </div>
+      <section id="acquire-balloon-choice" class="acquire-balloon-choice" aria-labelledby="acquire-balloon-title" hidden>
+        <h3 id="acquire-balloon-title">어떤 부위로 시작할까요?</h3>
+        <div id="acquire-slot-options" class="acquire-slot-options"></div>
+      </section>
+      <div id="acquire-play" class="acquire-play" hidden>
+        <div id="acquire-stage" class="acquire-stage" aria-hidden="true"></div>
+        <output id="acquire-info" class="acquire-info" aria-live="polite"></output>
+      </div>
+      <section id="acquire-inventory-view" class="acquire-inventory-view" aria-label="보관함" hidden>
+        <label class="acquire-filter">부위
+          <select id="acquire-inventory-filter"><option value="">전체</option></select>
+        </label>
+        <p id="acquire-inventory-empty" class="acquire-empty"></p>
+        <div id="acquire-inventory"></div>
+        <p id="acquire-inventory-status" role="status"></p>
+        <button id="acquire-reset" class="close" type="button">보관함 초기화</button>
+      </section>
     </div>
-    <div id="acquire-play" class="acquire-play" hidden>
-      <div id="acquire-stage" class="acquire-stage" aria-hidden="true"></div>
-      <output id="acquire-info" class="acquire-info" aria-live="polite"></output>
-      <div class="acquire-actions">
+    <footer id="acquire-footer" class="acquire-footer">
+      <p id="acquire-status" class="acquire-status" role="status"></p>
+      <div id="acquire-actions" class="acquire-actions" hidden>
         <button id="acquire-step" class="dispatch" type="button">당기기</button>
         <button id="acquire-collect" class="close" type="button">놓기</button>
       </div>
-    </div>
-    <p id="acquire-status" class="acquire-status" role="status"></p>
-    <p id="acquire-crates"></p>
-    <button id="acquire-open-crate" class="close" type="button" aria-haspopup="dialog" aria-controls="acquire-crate-picker">미개봉 상자 보기</button>
-    <p id="acquire-inventory-status" role="status"></p>
-    <details>
-      <summary>보관함</summary>
-      <ul id="acquire-inventory" class="part-options"></ul>
-      <button id="acquire-reset" class="close" type="button">보관함 초기화</button>
-    </details>
+      <div class="acquire-utilities">
+        <button id="acquire-show-inventory" class="close" type="button">보관함</button>
+        <button id="acquire-open-crate" class="close" type="button" aria-haspopup="dialog" aria-controls="acquire-crate-picker">
+          상자 열기 <span id="acquire-crates" class="acquire-crates">0</span>
+        </button>
+      </div>
+    </footer>
   </section>
   </main>
   <dialog id="acquire-crate-picker" aria-labelledby="acquire-crate-title">
-    <h2 id="acquire-crate-title">미개봉 상자</h2>
+    <h2 id="acquire-crate-title">상자 열기</h2>
     <div id="acquire-crate-options" class="acquire-crate-grid"></div>
     <p id="acquire-reward" role="status"></p>
-    <form method="dialog"><button id="acquire-crate-close" class="close">닫기</button></form>
+    <form class="acquire-crate-actions" method="dialog">
+      <button id="acquire-crate-close" class="close" type="submit" autofocus>닫기</button>
+      <button id="acquire-open-all" class="dispatch" type="button">모두 열기</button>
+    </form>
   </dialog>
   <dialog id="craft-dialog" aria-labelledby="craft-title">
     <form id="craft-form" method="dialog">

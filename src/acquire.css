@@ -1,0 +1,173 @@
+/* 헤더와 하단 조작부 사이에서 본문만 스크롤함 */
+#acquire {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  block-size: 100vh;
+  block-size: 100dvh;
+  min-block-size: 0;
+  padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+}
+.acquire-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+#acquire .acquire-header h2 { margin: 0; font-size: clamp(1.15rem, 5.5vw, 1.5rem); }
+#acquire-back { margin: 0; padding: 0; inline-size: 44px; min-block-size: 44px; font-size: 1.35rem; line-height: 1; }
+.acquire-content { min-inline-size: 0; overflow: auto; overscroll-behavior: contain; }
+#acquire .acquire-choice, .acquire-balloon-choice, .acquire-play {
+  display: grid;
+  min-block-size: 100%;
+  align-content: center;
+  padding: 6px;
+}
+.acquire-play { gap: 10px; }
+#acquire .acquire-stage { block-size: clamp(185px, 44vh, 420px); block-size: clamp(185px, 44dvh, 420px); cursor: default; }
+#acquire .acquire-stage:has(.spring-root) { cursor: pointer; }
+
+/* 문구 영역 높이를 고정해 단계와 결과가 바뀌어도 무대·버튼이 움직이지 않음 */
+#acquire .acquire-info, #acquire .acquire-status {
+  display: block;
+  block-size: 4.35em;
+  min-block-size: 0;
+  margin: 0;
+  overflow: auto;
+  font-size: .875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#acquire .acquire-status { block-size: 2.9em; color: var(--muted); }
+.acquire-footer { display: grid; gap: 8px; }
+#acquire .acquire-actions {
+  position: static;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+}
+#acquire .acquire-actions button { min-block-size: 56px; font-size: 1.05rem; }
+.acquire-utilities, .acquire-crate-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.acquire-utilities button, .acquire-slot-options button, .acquire-crate-actions button { min-block-size: 44px; margin: 0; }
+#acquire button:disabled, #acquire-crate-picker button:disabled { cursor: default; }
+#acquire .acquire-utilities button:disabled, #acquire-reset:disabled { color: var(--muted); }
+.acquire-crates {
+  display: inline-block;
+  min-inline-size: 1.65em;
+  margin-inline-start: .25em;
+  padding-inline: .3em;
+  border-radius: 1em;
+  background: #f2ca7a;
+  color: #372910;
+  font-size: .8em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+}
+#acquire button:disabled .acquire-crates { background: var(--floor); color: var(--muted); }
+
+.acquire-balloon-choice { gap: 16px; }
+.acquire-balloon-choice h3 { margin: 0; text-align: center; font-size: 1.1rem; }
+.acquire-slot-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.acquire-slot-options .dispatch { grid-column: 1 / -1; }
+
+.acquire-inventory-view { padding: 6px; }
+.acquire-filter { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.acquire-filter select {
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+.acquire-empty {
+  padding: 20px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+#acquire-reset { margin: 0; }
+.acquire-inventory-group { margin-block: 16px; }
+.acquire-inventory-group h3 { margin: 0 0 8px; color: var(--acquire-grade); font-size: 1rem; }
+
+#acquire-crate-picker { overflow: auto; }
+#acquire-crate-options, .acquire-inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+  gap: 8px;
+}
+.acquire-inventory-grid { margin: 0; padding: 0; list-style: none; }
+#acquire-crate-options {
+  max-block-size: min(48svh, 23rem);
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#acquire-reward {
+  block-size: 3em;
+  margin: 8px 0;
+  overflow: auto;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.acquire-crate, .acquire-part-card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  min-block-size: 7.5rem;
+  padding: 8px;
+  border: 1px solid var(--acquire-grade, var(--border));
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: .875rem;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.acquire-crate::before {
+  content: "";
+  inline-size: 42px;
+  block-size: 30px;
+  margin-block-end: 4px;
+  border: 2px solid #96723d;
+  border-radius: 5px;
+  background:
+    linear-gradient(#f9e0a5, #f9e0a5) center / 8px 11px no-repeat,
+    linear-gradient(#b58a4c 45%, #76502e 45% 55%, #9b713d 55%);
+}
+#acquire .grade-common, #acquire-crate-picker .grade-common { --acquire-grade: var(--grade-common); }
+#acquire .grade-fine, #acquire-crate-picker .grade-fine { --acquire-grade: var(--grade-fine); }
+#acquire .grade-rare, #acquire-crate-picker .grade-rare { --acquire-grade: var(--grade-rare); }
+#acquire .grade-legend, #acquire-crate-picker .grade-legend { --acquire-grade: var(--grade-legend); }
+.acquire-part-card img { inline-size: 48px; block-size: 48px; object-fit: contain; }
+.acquire-part-card small { color: var(--acquire-grade); font-weight: 700; }
+.acquire-quantity { color: var(--muted); font-variant-numeric: tabular-nums; }
+#acquire-crate-options .acquire-part-card.grade-legend {
+  border-width: 2px;
+  background: color-mix(in srgb, var(--grade-legend) 18%, var(--surface));
+  box-shadow: 0 0 8px #ffc85788;
+}
+#acquire-crate-options .acquire-part-card.grade-legend small { font-size: .9em; }
+
+/* 실제 획득 등급의 빛을 보여 줌. 전설은 빛을 더 강하고 길게 표시함 */
+.acquire-crate[data-reveal-grade="common"] { --reveal-color: var(--grade-common); }
+.acquire-crate[data-reveal-grade="fine"] { --reveal-color: var(--grade-fine); }
+.acquire-crate[data-reveal-grade="rare"] { --reveal-color: var(--grade-rare); }
+.acquire-crate[data-reveal-grade="legend"] { --reveal-color: var(--grade-legend); }
+@media (prefers-reduced-motion: no-preference) {
+  .acquire-crate[data-reveal-grade] { border-color: var(--reveal-color); animation: acquire-crate-reveal 280ms ease-out; }
+  .acquire-crate[data-reveal-grade="legend"] { animation-duration: 520ms; }
+}
+@keyframes acquire-crate-reveal {
+  25% { transform: rotate(-4deg); }
+  48% { transform: rotate(3deg); box-shadow: 0 0 14px var(--reveal-color), inset 0 0 18px var(--reveal-color); }
+  68% { transform: rotate(-2deg); }
+}

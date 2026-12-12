@@ -8,6 +8,7 @@
  *
  * 사용처: 테스트 목록의 부품 얻기 테스트, 통합 게임의 부품 얻기 버튼
  */
+/** 부품 얻기 화면의 요소와 이벤트를 연결함 */
 (() => {
   "use strict";
 
@@ -15,26 +16,42 @@
   const grades = window.PhynicsGrades;
   const store = window.PhynicsStore;
   const byId = new Map(parts.map(part => [part.id, part]));
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const drawContext = {
+    parts, partGrades: grades.partGrades, gradeDrawWeights: grades.gradeDrawWeights,
+    excludeIds: gameBalance.freePartIds,
+  };
   const screen = document.querySelector("#acquire");
   const menu = document.querySelector("#start");
   const open = document.querySelector("#acquire-open");
   const title = document.querySelector("#acquire-title");
   const back = document.querySelector("#acquire-back");
+  const backText = document.querySelector("#acquire-back-label");
+  const content = document.querySelector("#acquire-content");
   const choice = document.querySelector("#acquire-choice");
+  const balloonChoice = document.querySelector("#acquire-balloon-choice");
+  const slotOptions = document.querySelector("#acquire-slot-options");
   const play = document.querySelector("#acquire-play");
   const stage = document.querySelector("#acquire-stage");
   const info = document.querySelector("#acquire-info");
   const stepButton = document.querySelector("#acquire-step");
   const collectButton = document.querySelector("#acquire-collect");
+  const footer = document.querySelector("#acquire-footer");
+  const actions = document.querySelector("#acquire-actions");
   const status = document.querySelector("#acquire-status");
   const cratesLabel = document.querySelector("#acquire-crates");
   const openCrate = document.querySelector("#acquire-open-crate");
+  const showInventory = document.querySelector("#acquire-show-inventory");
+  const inventoryView = document.querySelector("#acquire-inventory-view");
+  const inventoryFilter = document.querySelector("#acquire-inventory-filter");
   const inventory = document.querySelector("#acquire-inventory");
+  const inventoryEmpty = document.querySelector("#acquire-inventory-empty");
   const reset = document.querySelector("#acquire-reset");
   const inventoryStatus = document.querySelector("#acquire-inventory-status");
   const cratePicker = document.querySelector("#acquire-crate-picker");
   const crateOptions = document.querySelector("#acquire-crate-options");
   const crateClose = document.querySelector("#acquire-crate-close");
+  const openAll = document.querySelector("#acquire-open-all");
   const reward = document.querySelector("#acquire-reward");
 
   // 소재별 화면 문구. 버튼 이름은 행동이 바로 보이도록 짧게 씀.
@@ -51,9 +68,16 @@
   // 호출할 때마다 Math.random을 읽어 테스트에서 난수를 바꿔 끼울 수 있게 함.
   const rng = () => Math.random();
   let state = store.get();
+  // 화면 진입 전에는 복귀 동작이 없음.
   let leave = () => {};
+  let returnLabel = "";
   let message = "";
   let busy = false;
+  let choosingBalloonSlot = false;
+  let viewingInventory = false;
+  // 팝업을 열 때마다 버튼 목록을 교체해 이전 개봉 연출이 새 팝업에 닿지 않게 함.
+  let crateButtons = new Map();
+  let opening = false;
   // 끝 연출 중에는 저장상 진행이 끝났어도 직전 상태를 화면에 계속 보여줌.
   let endingRun = null;
 
@@ -111,44 +135,106 @@
     return lines.join(" · ");
   }
 
-  /** 미개봉 상자 수와 보관함 수량 목록을 갱신함 */
+  /** 획득 결과와 보관함에서 같은 썸네일 경로와 부품 카드 구조를 사용함 */
+  function makePartCard(id, count) {
+    const grade = grades.partGrades[id];
+    const card = document.createElement(count === undefined ? "div" : "li");
+    const image = document.createElement("img");
+    const label = document.createElement("strong");
+    const gradeLabel = document.createElement("small");
+    const directory = ["torso", "head", "arm", "leg"].includes(id)
+      ? "humanoid/" + id : id;
+    card.className = "acquire-part-card grade-" + grade;
+    image.src = "assets/models/" + directory + "/thumbnail.png";
+    image.alt = "";
+    label.textContent = byId.get(id).label;
+    gradeLabel.textContent = grades.gradeLabels[grade];
+    card.append(image, label, gradeLabel);
+    if (count !== undefined) {
+      const quantity = document.createElement("span");
+      quantity.className = "acquire-quantity";
+      quantity.textContent = count + "개";
+      image.loading = "lazy";
+      card.append(quantity);
+    }
+    return card;
+  }
+
+  /** 보유 부품을 부위로 거르고 높은 등급부터 묶어서 표시함 */
   function renderInventory() {
-    cratesLabel.textContent = "미개봉 상자: " + state.crates.length + "개";
-    openCrate.disabled = state.crates.length === 0;
-    reset.disabled = Object.keys(state.counts).length === 0;
-    inventory.replaceChildren(...Object.entries(state.counts).map(([id, count]) => {
-      const row = document.createElement("li");
-      row.textContent = byId.get(id).label + " (" + grades.gradeLabels[grades.partGrades[id]] + ") ×" + count;
-      return row;
-    }));
+    const slot = inventoryFilter.value;
+    const entries = Object.entries(state.counts);
+    const groups = new Map();
+    for (const [id, count] of entries) {
+      if (slot && byId.get(id).fits !== slot) continue;
+      const grade = grades.partGrades[id];
+      if (!groups.has(grade)) groups.set(grade, document.createElement("ul"));
+      groups.get(grade).append(makePartCard(id, count));
+    }
+
+    inventory.replaceChildren();
+    for (const grade of [...grades.gradeIds].reverse()) {
+      const items = groups.get(grade);
+      if (!items) continue;
+      const section = document.createElement("section");
+      const heading = document.createElement("h3");
+      section.className = "acquire-inventory-group grade-" + grade;
+      items.className = "acquire-inventory-grid";
+      heading.textContent = grades.gradeLabels[grade];
+      section.append(heading, items);
+      inventory.append(section);
+    }
+    reset.disabled = entries.length === 0;
+    inventoryEmpty.hidden = groups.size > 0;
+    inventoryEmpty.textContent = slot && entries.length ? grades.slotLabels[slot] + " 부품이 없어요."
+      : "보관함이 비어 있어요. 상자를 열어 부품을 모아 보세요.";
+  }
+
+  /** 하단 상자 버튼의 미개봉 수량과 사용 가능 상태를 갱신함 */
+  function renderCrateBadge() {
+    cratesLabel.textContent = state.crates.length;
+    openCrate.setAttribute("aria-label", "상자 열기 · 미개봉 " + state.crates.length + "개");
+    openCrate.disabled = busy || state.crates.length === 0;
   }
 
   /** 소재 선택 화면과 진행 화면 중 현재 상태에 맞는 쪽을 보여줌 */
   function render() {
     const run = state.run ?? endingRun;
-    choice.hidden = Boolean(run);
-    play.hidden = !run;
-    title.textContent = run ? themeInfo[run.theme].name : "부품 얻기";
-    renderInventory();
-    if (run) {
+    choice.hidden = Boolean(run) || choosingBalloonSlot || viewingInventory;
+    balloonChoice.hidden = !choosingBalloonSlot || viewingInventory;
+    play.hidden = !run || viewingInventory;
+    inventoryView.hidden = !viewingInventory;
+    actions.hidden = !run;
+    footer.hidden = viewingInventory;
+    title.textContent = viewingInventory ? "보관함"
+      : run ? themeInfo[run.theme].name : choosingBalloonSlot ? themeInfo.balloon.name : "부품 얻기";
+    backText.textContent = viewingInventory ? "부품 얻기로 돌아가기"
+      : choosingBalloonSlot ? "소재 선택으로 돌아가기" : returnLabel;
+    renderCrateBadge();
+    if (viewingInventory) renderInventory();
+    if (run && !viewingInventory) {
       stepButton.textContent = themeInfo[run.theme].step;
       collectButton.textContent = themeInfo[run.theme].collect;
       stepButton.disabled = busy || !rules.canStep(run, acquireBalance);
       collectButton.disabled = busy || !rules.canCollect(run);
       info.textContent = busy ? describeRun(run) : describeRun(run) + "\n" + describeNext(run);
+      info.scrollTop = 0;
     }
     status.textContent = message;
     back.disabled = busy;
   }
 
   /** 소재를 골라 새로 시작함. 풍선은 이때 부위가 정해지며 저장되어 새로고침해도 바뀌지 않음 */
-  function begin(theme) {
+  function begin(theme, slot) {
     if (state.run || busy) return;
-    const run = rules.startRun(theme, rng, grades.slotIds);
+    const run = rules.startRun(theme, rng, slot);
+    choosingBalloonSlot = false;
     message = themeInfo[theme].intro;
     commit({ ...state, run });
     draw(run);
     render();
+    content.scrollTop = 0;
+    stepButton.focus({ preventScroll: true });
   }
 
   /** 끝 연출을 보여 준 뒤 소재 선택 화면으로 돌아감. onDone은 연출 뒤에 호출함 */
@@ -157,17 +243,20 @@
     endingRun = lastRun;
     draw(lastRun, { ending });
     render();
+    // 저장을 마친 뒤 연출 무대를 비우고 선택 화면으로 돌아감.
     setTimeout(() => {
       busy = false;
       endingRun = null;
       stage.replaceChildren();
       render();
+      content.scrollTop = 0;
+      title.focus({ preventScroll: true });
       onDone?.();
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 200 : endingMs);
+    }, motionPreference.matches ? 200 : endingMs);
   }
 
   /** 소재별 단계 결과를 안내 글로 바꿈 */
-  function eventMessage(run, result) {
+  function eventMessage(result) {
     const labels = grades.gradeLabels;
     switch (result.event) {
       case "ball": return "탱탱볼이 쌓였어요! (" + labels[result.grade] + ")";
@@ -197,7 +286,7 @@
       finish(run, "broken");
       return;
     }
-    message = eventMessage(run, result);
+    message = eventMessage(result);
     commit({ ...state, run: result.run });
     draw(result.run, { event: result.event, grade: result.grade });
     render();
@@ -219,60 +308,89 @@
     finish(run, "collected", showCratePicker);
   }
 
-  /** 상자를 열어 부품을 뽑고 수량에 더함. 뽑는 순간에 무작위로 결정함 */
-  function openOne(crate, button) {
-    if (!state.crates.includes(crate)) return;
-    const id = rules.drawPart(crate, {
-      parts, partGrades: grades.partGrades, gradeDrawWeights: grades.gradeDrawWeights,
-      excludeIds: gameBalance.freePartIds,
-    }, rng);
-    if (!id) {
-      reward.textContent = "이 상자에 맞는 부품이 없어요.";
+  /** 연출 중에는 상자와 모두 열기 입력을 잠금. 닫기는 언제든 가능함 */
+  function syncCrateControls() {
+    openAll.disabled = opening || !crateButtons.size;
+    for (const button of crateButtons.keys()) button.disabled = opening;
+  }
+
+  /** 선택한 상자의 보상을 한 번에 저장한 뒤 같은 칸에서 순서대로 보여 줌 */
+  async function openCrates(buttons) {
+    if (opening || !cratePicker.open) return;
+    const session = crateButtons;
+    const opened = new Set();
+    const results = [];
+    const counts = { ...state.counts };
+    for (const button of buttons) {
+      const crate = session.get(button);
+      if (!crate) continue;
+      const id = rules.drawPart(crate, drawContext, rng);
+      if (!id) continue;
+      results.push({ button, id });
+      opened.add(crate);
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    const missed = buttons.length - results.length;
+    const unavailable = missed ? " 맞는 부품이 없는 상자 " + missed + "개는 그대로 두었어요." : "";
+    if (!results.length) {
+      reward.textContent = unavailable;
       return;
     }
-    const part = byId.get(id);
-    commit({
-      ...state,
-      crates: state.crates.filter(item => item !== crate),
-      counts: { ...state.counts, [id]: (state.counts[id] ?? 0) + 1 },
-    });
-    // 열린 상자를 같은 격자 칸에서 부품 썸네일·이름·등급 카드로 교체함.
-    const card = document.createElement("div");
-    const image = document.createElement("img");
-    const label = document.createElement("span");
-    const grade = document.createElement("small");
-    const directory = ["torso", "head", "arm", "leg"].includes(id) ? "humanoid/" + id : id;
-    card.className = "mission-option acquire-part-card grade-" + grades.partGrades[id];
-    card.tabIndex = -1;
-    image.src = "assets/models/" + directory + "/thumbnail.png";
-    image.alt = "";
-    label.textContent = part.label;
-    grade.textContent = grades.gradeLabels[grades.partGrades[id]];
-    card.append(image, label, grade);
-    button.replaceWith(card);
-    reward.textContent = part.label + " (" + grades.gradeLabels[grades.partGrades[id]] + ") 획득!";
-    renderInventory();
-    (crateOptions.querySelector("button") ?? crateClose).focus();
+
+    opening = true;
+    syncCrateControls();
+    crateClose.focus({ preventScroll: true });
+    commit({ ...state, crates: state.crates.filter(crate => !opened.has(crate)), counts });
+    renderCrateBadge();
+    const saveNote = store.failed() ? " 이번 획득은 이 탭에서만 유지돼요." : "";
+
+    for (const [index, { button, id }] of results.entries()) {
+      const grade = grades.partGrades[id];
+      button.dataset.revealGrade = grade;
+      if (!motionPreference.matches) {
+        button.scrollIntoView({ block: "nearest", inline: "nearest" });
+        // CSS의 연출 시간과 모션 감소 설정을 그대로 따름.
+        const animations = button.getAnimations();
+        await Promise.allSettled(animations.map(animation => animation.finished));
+        if (!cratePicker.open || crateButtons !== session) return;
+      }
+      button.replaceWith(makePartCard(id));
+      session.delete(button);
+      reward.textContent = (results.length > 1 ? (index + 1) + "/" + results.length + " · " : "")
+        + byId.get(id).label + " (" + grades.gradeLabels[grade] + ") 획득!" + saveNote;
+    }
+
+    opening = false;
+    syncCrateControls();
+    if (missed) reward.textContent += unavailable;
   }
 
   /** 미개봉 상자를 눌러 열 수 있는 버튼으로 표시함 */
   function renderCrates() {
-    crateOptions.replaceChildren(...state.crates.map(crate => {
+    crateButtons = new Map();
+    opening = false;
+    crateOptions.replaceChildren();
+    for (const crate of state.crates) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "mission-option" + (crate.grade ? " grade-" + crate.grade : "");
+      const grade = crate.id ? grades.partGrades[crate.id] : crate.grade;
+      button.className = "acquire-crate" + (grade ? " grade-" + grade : "");
       button.textContent = crateLabel(crate);
-      button.addEventListener("click", () => openOne(crate, button));
-      return button;
-    }));
+      // 실제로 누른 상자만 열고 그 칸을 교체함.
+      button.addEventListener("click", () => openCrates([button]));
+      crateButtons.set(button, crate);
+      crateOptions.append(button);
+    }
+    syncCrateControls();
   }
 
   /** 귀환 직후와 상자 보기 버튼에서 같은 개봉 팝업을 엶 */
   function showCratePicker() {
-    if (!state.crates.length) return;
+    if (!state.crates.length || cratePicker.open) return;
     reward.textContent = "";
     renderCrates();
     cratePicker.showModal();
+    crateOptions.scrollTop = 0;
   }
 
   /**
@@ -285,40 +403,103 @@
     leave = onBack;
     state = store.get();
     message = state.run ? "이어서 진행합니다. " + describeRun(state.run) : "";
-    back.textContent = backLabel;
+    returnLabel = backLabel;
+    choosingBalloonSlot = false;
+    viewingInventory = false;
     screen.hidden = false;
     if (state.run) draw(state.run);
     else stage.replaceChildren();
     render();
-    title.focus();
+    content.scrollTop = 0;
+    title.focus({ preventScroll: true });
   }
 
-  for (const button of document.querySelectorAll("[data-theme]")) {
-    button.addEventListener("click", () => begin(button.dataset.theme));
-  }
-  stepButton.addEventListener("click", doStep);
-  collectButton.addEventListener("click", doCollect);
-  // 용수철은 화면을 직접 눌러도 당길 수 있음. 키보드·화면 읽기는 버튼을 사용함.
-  stage.addEventListener("click", () => {
-    if (state.run?.theme === "spring") doStep();
-  });
-  openCrate.addEventListener("click", showCratePicker);
-  reset.addEventListener("click", () => {
-    if (!Object.keys(state.counts).length || !window.confirm("보관함의 부품을 모두 비울까요?")) return;
-    inventoryStatus.textContent = "보관함을 초기화했습니다.";
-    commit({ ...state, counts: {} });
+  /** 용수철·배터리는 시작하고 풍선은 부위 선택 화면을 먼저 엶 */
+  function chooseTheme(event) {
+    const button = event.currentTarget;
+    if (button.dataset.theme !== "balloon") {
+      begin(button.dataset.theme);
+      return;
+    }
+    choosingBalloonSlot = true;
     render();
-  });
-  open.addEventListener("click", () => {
+    content.scrollTop = 0;
+    slotOptions.firstElementChild.focus({ preventScroll: true });
+  }
+
+  /** 풍선 시작 버튼과 보관함 필터를 같은 부위 목록으로 채움 */
+  function buildSlotOptions() {
+    for (const slot of ["", ...grades.slotIds]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = slot ? "close" : "dispatch";
+      button.textContent = grades.slotLabels[slot] ?? "무작위";
+      // 무작위는 선택 인자를 생략해 규칙 함수에서 뽑음.
+      button.addEventListener("click", () => begin("balloon", slot || undefined));
+      slotOptions.append(button);
+      if (slot) inventoryFilter.add(new Option(grades.slotLabels[slot], slot));
+    }
+  }
+
+  /** 보관함을 열 때 전체 부위부터 표시함 */
+  function showInventoryView() {
+    viewingInventory = true;
+    inventoryFilter.value = "";
+    inventoryStatus.textContent = "";
+    render();
+    content.scrollTop = 0;
+    title.focus({ preventScroll: true });
+  }
+
+  /** 현재 하위 화면에서는 한 단계 되돌아가고 소재 화면에서는 원래 화면으로 복귀함 */
+  function goBack() {
+    if (viewingInventory || choosingBalloonSlot) {
+      const target = viewingInventory ? showInventory : choice.querySelector('[data-theme="balloon"]');
+      if (viewingInventory) viewingInventory = false;
+      else choosingBalloonSlot = false;
+      render();
+      content.scrollTop = 0;
+      target.focus({ preventScroll: true });
+      return;
+    }
+    screen.hidden = true;
+    leave();
+  }
+
+  /** 확인을 받아 획득 부품 수량을 비움 */
+  function resetInventory() {
+    if (!Object.keys(state.counts).length || !window.confirm("보관함의 부품을 모두 비울까요?")) return;
+    commit({ ...state, counts: {} });
+    inventoryStatus.textContent = store.failed()
+      ? "이 탭에서만 보관함을 초기화했어요." : "보관함을 초기화했어요.";
+    renderInventory();
+  }
+
+  /** 테스트 목록에서 부품 얻기 화면으로 진입함 */
+  function enterFromMenu() {
     menu.hidden = true;
+    // 테스트에서 나올 때 진입 버튼으로 초점을 돌려줌.
     enter(() => {
       menu.hidden = false;
       open.focus();
     });
+  }
+
+  buildSlotOptions();
+  for (const button of choice.querySelectorAll("[data-theme]")) button.addEventListener("click", chooseTheme);
+  stepButton.addEventListener("click", doStep);
+  collectButton.addEventListener("click", doCollect);
+  // 용수철은 무대를 눌러도 당길 수 있음.
+  stage.addEventListener("click", () => {
+    if (state.run?.theme === "spring") doStep();
   });
-  back.addEventListener("click", () => {
-    screen.hidden = true;
-    leave();
-  });
+  openCrate.addEventListener("click", showCratePicker);
+  // 팝업에서 현재 남은 상자를 위에서부터 전부 엶.
+  openAll.addEventListener("click", () => openCrates([...crateButtons.keys()]));
+  showInventory.addEventListener("click", showInventoryView);
+  inventoryFilter.addEventListener("change", renderInventory);
+  reset.addEventListener("click", resetInventory);
+  open.addEventListener("click", enterFromMenu);
+  back.addEventListener("click", goBack);
   window.PhynicsAcquireScreen = { enter };
 })();

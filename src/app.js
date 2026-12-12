@@ -309,28 +309,28 @@
   }
 
   /** 팔 조건은 조립된 양쪽 중 어느 쪽에서든 충족할 수 있음. */
-  function matchesPart(slot, ids) {
-    return ids.includes(equipped.get(slot))
-      || (slot === "left-shoulder" && ids.includes(equipped.get("right-shoulder")));
+  function matchesPart(slot, ids, parts = equipped) {
+    return ids.includes(parts.get(slot))
+      || (slot === "left-shoulder" && ids.includes(parts.get("right-shoulder")));
   }
 
   /** 장착 상태와 미션 조건을 비교해 항목별 점수와 감점을 계산함. */
-  function evaluateMission(mission) {
+  function evaluateMission(mission, parts = equipped) {
     let score = 0;
     const detail = [];
     for (const check of mission.checks) {
-      const matchedPart = matchesPart(check.slot, check.parts);
-      const matchedHead = check.headAlternative && equipped.get("neck") === check.headAlternative;
+      const matchedPart = matchesPart(check.slot, check.parts, parts);
+      const matchedHead = check.headAlternative && parts.get("neck") === check.headAlternative;
       const points = matchedPart || matchedHead ? check.points : 0;
       score += points;
       detail.push(check.label + " +" + points + "/" + check.points);
     }
     for (const penalty of mission.penalties ?? []) {
-      if (!matchesPart(penalty.slot, penalty.parts)) continue;
+      if (!matchesPart(penalty.slot, penalty.parts, parts)) continue;
       score -= penalty.points;
       detail.push(penalty.label + " −" + penalty.points);
     }
-    if (!equipped.has("neck")) {
+    if (!parts.has("neck")) {
       score -= missionScoring.noHeadPenalty;
       detail.push("머리 미장착 · 시야 확보 어려움 −" + missionScoring.noHeadPenalty);
     }
@@ -404,6 +404,8 @@
       equipped.clear();
       refreshAssembly();
     },
+    /** 저장된 로봇의 부품 목록([[장착 위치, 부품 ID]...])으로 미션 점수를 계산함. 작업대 상태는 바꾸지 않음 */
+    evaluateRobot: (mission, pairs) => evaluateMission(mission, new Map(pairs)),
     /** 부품 목록 제한이 바뀐 뒤 슬롯 표시를 갱신함 */
     refresh: refreshAssembly,
   };
