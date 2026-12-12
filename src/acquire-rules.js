@@ -135,13 +135,17 @@
   }
 
   /**
-   * 멈추고 진행 상태를 상자 목록으로 바꿈
-   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자 하나, 풍선은 크기만큼 부위 상자
+   * 멈추고 진행 상태를 상자 목록으로 바꿈. 풍선만 rng·balance를 사용함
+   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자 하나, 풍선은 확정 1개와 획득 확률로 늘어나는 부위 상자
    */
-  function collect(run) {
+  function collect(run, rng, balance) {
     if (run.theme === "spring") return run.balls.map(grade => ({ grade, src: "spring" }));
     if (run.theme === "battery") return [{ grade: run.grade, src: "battery" }];
-    return Array.from({ length: run.size }, () => ({ slot: run.slot, src: "balloon" }));
+    // 풍선: 확정 1개 + (크기-1)번 각각 획득 확률로 추가 상자
+    const chance = balance.balloon.acquirePercent[run.size - 1];
+    let count = 1;
+    for (let i = 1; i < run.size; i++) if (rng() * 100 < chance) count++;
+    return Array.from({ length: count }, () => ({ slot: run.slot, src: "balloon" }));
   }
 
   /**
