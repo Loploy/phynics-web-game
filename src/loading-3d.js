@@ -121,17 +121,33 @@
     return pose;
   }
 
+  /**
+   * 점프 한 번과 쉬는 시간으로 이루어진 한 주기를 샘플링함.
+   * 쉬는 동안은 idle 클립(숨 쉬는 동작)을 보여 주고, 앞뒤 20%는 웅크린 준비 자세와 이어 붙여 끊김을 막음.
+   * idle 시작 시각은 주자별로 어긋나게 해 다 같이 숨 쉬지 않게 함.
+   */
+  function sampleHopCycle(engine, scene, frame, time, phase, hopSec, restSec) {
+    if (phase < hopSec) return loopCheerPose(engine, scene, phase / hopSec);
+    const progress = (phase - hopSec) / restSec;
+    const { model, idle } = scene;
+    const breathing = engine.poseAt(model, idle, (time + frame.order * 0.6) % idle.duration);
+    const edge = 0.2;
+    if (progress >= edge && progress <= 1 - edge) return breathing;
+    const ready = loopCheerPose(engine, scene, 1);
+    const weight = progress < edge ? smooth(progress / edge) : smooth(1 - (progress - (1 - edge)) / edge);
+    return blendPoses(engine, ready, breathing, weight);
+  }
+
   /** 주자별 속도로 달리기를 샘플링하고 도착 후 cheer와 idle로 이어 줌 */
   function samplePose(engine, scene, frame, time, afterArrival, liftOff, hopSec, restSec) {
-    const { model, run } = scene;
+    const { model, run, idle } = scene;
     const runTime = runStartSec + (time * frame.speed) % runLoopSec;
     if (afterArrival < 0) return engine.poseAt(model, run, runTime);
     // 도착 뒤에는 점프를 멈추지 않고 반복함(터치로 시작할 때까지)
     const sinceLiftOff = afterArrival - liftOff;
     const jump = sinceLiftOff < 0
       ? sampleCheer(engine, scene, cheerTime(afterArrival, liftOff, hopSec))
-      // 점프 한 번 뒤 쉬는 시간에는 다음 점프의 준비 자세(progress 1)를 유지함
-      : loopCheerPose(engine, scene, Math.min(1, ((sinceLiftOff % (hopSec + restSec)) / hopSec)));
+      : sampleHopCycle(engine, scene, frame, time, sinceLiftOff % (hopSec + restSec), hopSec, restSec);
     if (afterArrival >= blendSec) return jump;
     const running = engine.poseAt(model, run, runTime);
     return blendPoses(engine, running, jump, smooth(afterArrival / blendSec));

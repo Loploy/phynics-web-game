@@ -40,7 +40,8 @@
   // 점프 속도를 7→4.5로 낮춰 천천히 뜀(한 번 약 0.7초). 7이면 착지하자마자 바로 다시 뛰어 정신없어 보였음
   const hopRate = 4.5;
   // 착지한 뒤 다음 점프 전까지 쉬는 시간(초)
-  const hopRestSec = 0.35;
+  // 쉬는 동안 숨 쉬는 동작을 보여 주려고 0.35→0.8초로 늘림
+  const hopRestSec = 0.8;
   const hopDelaySec = 0.08;
   // 로딩을 시작할 때마다 기준값에서 조금씩만 흔드는 랜덤 범위. 크게 흔들면 두 명이 계속 나란히 달려 가려지므로 작게 둠
   const runJitter = {
@@ -329,8 +330,14 @@
       // 점프 시작 직후 0.15초에 걸쳐 서서히 적용해 걷기에서 점프로 넘어가는 순간이 끊기지 않게 함
       const height = hop / hopHeight;
       const blend = hopTime > 0 ? Math.min(1, hopTime / 0.15) : 0;
-      const scaleY = 1 + (0.88 + 0.2 * height - 1) * blend;
-      const scaleX = 1 + (1.1 - 0.14 * height - 1) * blend;
+      // 쉬는 구간: 앞뒤 20%는 웅크린 자세로 이어 주고 가운데는 숨 쉬듯 몸이 살짝 커졌다 줄어듦
+      const resting = hopTime > 0 && hopPhase >= hopLength;
+      const restProgress = resting ? (hopPhase - hopLength) / hopRestSec : 0;
+      const crouchWeight = !resting ? 1 : restProgress < 0.2 ? 1 - restProgress / 0.2 : restProgress > 0.8 ? (restProgress - 0.8) / 0.2 : 0;
+      // 숨 쉬는 크기 변화 2.5%, 주기는 약 1.7초. 마스코트마다 위상을 달리해 한꺼번에 부풀지 않게 함
+      const breath = resting ? Math.sin(time * 3.7 + mascot.phase) * 0.025 : 0;
+      const scaleY = 1 + (0.88 + 0.2 * height - 1) * blend * crouchWeight + breath * (1 - crouchWeight);
+      const scaleX = 1 + (1.1 - 0.14 * height - 1) * blend * crouchWeight - breath * 0.5 * (1 - crouchWeight);
       element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob)}px) scale(${scaleX}, ${scaleY})`;
       // 앞 순서(order가 작음)가 항상 위에 보이게 함. 위치로 정하면 추월할 때 앞뒤가 뒤집혀 보임
       element.style.zIndex = String(mascots.length - mascot.order);
