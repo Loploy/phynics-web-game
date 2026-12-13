@@ -138,11 +138,13 @@
 
   /**
    * 멈추고 진행 상태를 상자 목록으로 바꿈
-   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자 하나, 풍선은 진행 중 얻은 만큼의 부위 상자(0개일 수 있음)
+   * 용수철은 쌓인 탱탱볼마다 등급 상자, 배터리는 현재 등급 상자(등급별 개수), 풍선은 진행 중 얻은 만큼의 부위 상자(0개일 수 있음)
    */
-  function collect(run) {
+  function collect(run, balance) {
     if (run.theme === "spring") return run.balls.map(grade => ({ grade, src: "spring" }));
-    if (run.theme === "battery") return [{ grade: run.grade, src: "battery" }];
+    if (run.theme === "battery") {
+      return Array.from({ length: balance.battery.crateCountByGrade[run.grade] }, () => ({ grade: run.grade, src: "battery" }));
+    }
     return Array.from({ length: run.crates }, () => ({ slot: run.slot, src: "balloon" }));
   }
 

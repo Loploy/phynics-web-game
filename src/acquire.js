@@ -63,9 +63,9 @@
     spring: { name: "용수철 당기기", crate: "탱탱볼", step: "당기기", collect: "놓기",
       intro: "당길수록 탱탱볼이 쌓여요. 놓으면 한꺼번에 날아와요. 너무 당기면 끊어져요." },
     battery: { name: "배터리 충전", crate: "배터리", step: "충전하기", collect: "사용하기",
-      intro: "충전에 성공할수록 단계가 오르고 등급도 올라요. 사용하면 그 등급 상자를 얻어요. 과충전하면 터져요." },
+      intro: "충전에 성공할수록 단계가 오르고 등급도 올라요. 사용하면 그 등급 상자를 등급에 따라 여러 개 얻어요. 과충전하면 터져요." },
     balloon: { name: "풍선 불기", crate: "풍선", step: "불기", collect: "묶기",
-      intro: "풍선이 클수록 상자를 많이 얻어요. 정해진 부위의 상자가 나와요. 너무 불면 터져요." },
+      intro: "풍선이 커질 때마다 상자를 얻을 수 있어요. 클수록 얻기 쉬워요. 너무 불면 터져요." },
   };
   const slotLabels = { ...grades.slotLabels, "": "무작위" };
   // 끝 연출(터짐·놓기)을 보여 주는 시간. 이 동안 버튼을 잠금.
@@ -144,7 +144,7 @@
         .map(id => grades.gradeLabels[id] + " " + run.balls.filter(grade => grade === id).length).join(" · ");
       return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개" + (balls ? " (" + balls + ")" : "");
     }
-    if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade];
+    if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade] + " · 사용하면 상자 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
     return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개";
   }
 
@@ -338,11 +338,11 @@
   function doCollect() {
     const run = activeRun();
     if (!run || endingRun || !rules.canCollect(run)) return;
-    const crates = rules.collect(run);
+    const crates = rules.collect(run, acquireBalance);
     if (run.theme === "spring") {
       message = crates.length ? "놓았어요! 탱탱볼 " + crates.length + "개를 얻었어요." : "놓았지만 쌓인 탱탱볼이 없어요.";
     } else if (run.theme === "battery") {
-      message = grades.gradeLabels[run.grade] + " 배터리를 사용했어요.";
+      message = grades.gradeLabels[run.grade] + " 배터리를 사용했어요. 상자 " + crates.length + "개를 얻었어요.";
     } else {
       message = crates.length ? "풍선을 묶었어요. 상자 " + crates.length + "개를 얻었어요." : "풍선을 묶었지만 얻은 상자가 없어요.";
     }
