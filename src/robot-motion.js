@@ -17,22 +17,21 @@
   const motions = {
     walk: t => {
       const phase = Math.sin(t * rad / 1.1);
-      // 다리 각도는 양수가 앞, 음수가 뒤. 앞은 30°, 뒤는 55°까지 보내 뒤로 차 내는 폭을 크게 함
+      // 다리 각도는 양수가 앞, 음수가 뒤. 앞은 30°, 뒤는 55°까지
       const swing = value => (value > 0 ? value * 30 : value * 55);
-      // 무릎 각도는 음수가 굽힘(무릎 굽혀 보기의 -76°와 같은 방향). 다리가 앞으로 나아가는 구간(cos > 0)에서만 굽혀
-      // 발이 땅에 끌리지 않게 하고, 뒤로 밀 때는 곧게 폄
-      const lift = Math.cos(t * rad / 1.1);
-      const bend = value => -Math.max(0, value) * 65;
+      // 무릎 각도는 음수가 굽힘(무릎 굽혀 보기의 hip +37°, knee -76°와 같은 방향).
+      // 발을 앞으로 내밀 때(다리가 앞에 있는 구간) 그 자세처럼 굽히고, 뒤로 밀 때는 곧게 폄
+      const bend = value => -Math.max(0, value) * 70;
       // 한쪽 다리가 앞으로 갈 때 반대쪽 팔이 앞으로 가야 자연스러워 보임
       return [
         ["left-hip", "base", swing(phase)], ["right-hip", "base", swing(-phase)],
-        ["left-hip", "tip", bend(lift)], ["right-hip", "tip", bend(-lift)],
+        ["left-hip", "tip", bend(phase)], ["right-hip", "tip", bend(-phase)],
         ["left-shoulder", "base", -phase * 30], ["right-shoulder", "base", phase * 30],
       ];
     },
-    // 팔을 머리 위(약 145°)까지 옆으로 들어 올린 채 손을 좌우로 흔듦. 옆으로 들기(side) 축을 씀
+    // 팔을 머리 옆(약 115°, 머리를 뚫지 않는 높이)까지 옆으로 들어 올린 채 손을 좌우로 흔듦. 옆으로 들기(side) 축을 씀
     wave: t => [
-      ["right-shoulder", "side", 145 + Math.sin(t * rad / 0.7) * 28],
+      ["right-shoulder", "side", 115 + Math.sin(t * rad / 0.7) * 20],
       ["right-shoulder", "tip", 0],
     ],
     cheer: t => {
