@@ -65,12 +65,18 @@
 .ld-percent { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #5ee6ff; }
 .ld-tip { margin: 0; min-height: 2.9em; padding-inline: 8px; color: #c9e0c9; font-size: .95rem; line-height: 1.45; word-break: keep-all; transition: opacity .3s ease; }
 /* 라벨 글자는 TIP으로 통일하고 색으로 종류를 구분함: 노란색=로봇·물리 상식, 파란색=게임 안내 */
+/* 100% 도착 뒤 터치 대기 안내: TIP 라벨을 빼고 천천히 깜빡임 */
+.ld-tip.ld-start { color: #fff5db; font-size: 1.15rem; font-weight: 800; animation: ld-blink 1.4s ease-in-out infinite; }
+.ld-tip.ld-start::before { content: none; }
+.loading.ld-done { cursor: pointer; }
+@keyframes ld-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .ld-tip[data-kind="game"]::before { background: #5aa9ff; }
 .ld-tip::before { content: "TIP"; margin-inline-end: 8px; padding: 1px 7px; border-radius: 8px; background: #ffc857; color: #1b332c; font-size: .75rem; font-weight: 900; letter-spacing: .08em; }
 .ld-tip.ld-fade { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .ld-formulas span { animation: none; }
+  .ld-tip.ld-start { animation: none; }
   .ld-mascot i { animation: none; background-size: 100% 100%; }
 }
 @media (orientation: landscape) and (max-height: 520px) {

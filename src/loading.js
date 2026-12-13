@@ -23,8 +23,8 @@
   // 로딩 화면 설정값. 시간·간격은 이곳에서만 바꿈
   // 자동 로딩이 최소한 이 시간 동안은 보이게 함. 마스코트가 달리는 모습을 보여 주기 위한 값임.
   const minMs = 3400;
-  // 도착한 뒤 사라지기까지 마스코트가 뛰며 기뻐하는 시간
-  const celebrateMs = 1100;
+  // 100%가 된 뒤 이 시간이 지나야 터치를 받음. 로딩 직전 누른 손가락이 바로 시작시키는 것을 막음
+  const startGuardMs = 500;
   // TIP 문구가 바뀌는 간격. 처음 2.3초가 짧다는 피드백으로 사용자가 3초로 정함
   const tipIntervalMs = 3000;
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
@@ -98,6 +98,9 @@
   let realProgress = 0;
   let shown = 0;
   let finishedAt = 0;
+  // 100%가 된 뒤 사용자가 터치하길 기다리는 중인지와 터치를 받기 시작하는 시각
+  let waitingTouch = false;
+  let touchReadyAt = 0;
   let simulated = false;
   let tipIndex = 0;
   let tipTimer = 0;
@@ -284,7 +287,7 @@
     if (done && !finishedAt) {
       finishedAt = time;
       root.classList.add("ld-done");
-      window.setTimeout(close, celebrateMs);
+      showStartPrompt();
     }
     const settle = done ? Math.min(1, (time - finishedAt) * 2) : 0;
     const { width } = fitCanvas();
@@ -295,12 +298,36 @@
     if (bar.getAttribute("aria-valuenow") !== String(percent) && percent % 5 === 0) bar.setAttribute("aria-valuenow", String(percent));
   }
 
+  /** 100%가 되면 TIP 대신 "터치해서 시작" 안내를 보여 주고 터치를 기다림 */
+  function showStartPrompt() {
+    window.clearInterval(tipTimer);
+    waitingTouch = true;
+    touchReadyAt = performance.now() + startGuardMs;
+    tipText.classList.remove("ld-fade");
+    tipText.classList.add("ld-start");
+    delete tipText.dataset.kind;
+    tipText.textContent = "화면을 터치해서 시작";
+    root.tabIndex = 0;
+    root.focus({ preventScroll: true });
+  }
+
+  /** 시작 대기 중일 때 터치·클릭·Enter·Space를 받으면 로딩 화면을 닫음 */
+  function tryStart(event) {
+    if (!waitingTouch || performance.now() < touchReadyAt) return;
+    if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    waitingTouch = false;
+    close();
+  }
+
   /** 로딩 화면을 닫고 반복을 멈춤 */
   function close() {
     root.classList.add("ld-out");
     window.setTimeout(() => {
       root.hidden = true;
       root.classList.remove("ld-out", "ld-done");
+      tipText.classList.remove("ld-start");
+      root.removeAttribute("tabindex");
       window.cancelAnimationFrame(frameId);
       window.clearInterval(tipTimer);
       frameId = 0;
@@ -316,6 +343,8 @@
     realProgress = loaded ? 1 : realProgress;
     shown = 0;
     finishedAt = 0;
+    waitingTouch = false;
+    tipText.classList.remove("ld-start");
     tipIndex = pickTipIndex(-1);
     showTip();
     root.classList.remove("ld-out", "ld-done");
@@ -345,6 +374,8 @@
     });
   }
 
+  root.addEventListener("pointerdown", tryStart);
+  root.addEventListener("keydown", tryStart);
   build();
   watchScripts();
   const forced = new URLSearchParams(location.search).has("loading");
