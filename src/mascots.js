@@ -48,6 +48,11 @@
   const fallback = document.querySelector("#mascots-image");
   const status = document.querySelector("#mascots-status");
   const clipBox = document.querySelector("#mascots-clips");
+  const jointToggle = document.querySelector("#mascots-joints-toggle");
+  const jointPanel = document.querySelector("#mascots-joints");
+  const jointHold = document.querySelector("#mascots-joints-hold");
+  const jointReset = document.querySelector("#mascots-joints-reset");
+  const jointList = document.querySelector("#mascots-joints-list");
   const fields = {
     name: document.querySelector("#mascots-name"),
     tagline: document.querySelector("#mascots-tagline"),
@@ -406,10 +411,39 @@
     }
   }
 
-  /** 마스코트 보기의 현재 클립을 샘플링함 */
+  // 사용자가 슬라이더로 정한 관절 회전(도). 노드 번호 → [x, y, z]. 클립 자세 위에 더해 적용함
+  const manualJoints = new Map();
+
+  /** 오일러 각(도, X→Y→Z 순)을 사원수 [x, y, z, w]로 바꿈 */
+  function eulerToQuat(x, y, z) {
+    const r = Math.PI / 360;
+    const [sx, cx, sy, cy, sz, cz] = [Math.sin(x * r), Math.cos(x * r), Math.sin(y * r), Math.cos(y * r), Math.sin(z * r), Math.cos(z * r)];
+    return [
+      sx * cy * cz + cx * sy * sz,
+      cx * sy * cz - sx * cy * sz,
+      cx * cy * sz + sx * sy * cz,
+      cx * cy * cz - sx * sy * sz,
+    ];
+  }
+
+  /** 두 사원수의 곱 a·b(b를 먼저 적용하는 로컬 회전 합성) */
+  function mulQuat(a, b) {
+    return [
+      a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+      a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+      a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+      a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+    ];
+  }
+
+  /** 마스코트 보기의 현재 클립을 샘플링하고 사용자가 정한 관절 회전을 더함 */
   function updatePose() {
     const clip = model.clips.find(item => item.name === clipName);
-    uploadPose(gl, model, drawables, poseAt(model, clip, clipTime));
+    const pose = poseAt(model, clip, clipTime);
+    for (const [index, [x, y, z]] of manualJoints) {
+      if (x || y || z) pose[index] = { ...pose[index], q: mulQuat(pose[index].q, eulerToQuat(x, y, z)) };
+    }
+    uploadPose(gl, model, drawables, pose);
   }
 
   /** 투영 행렬 */
@@ -490,7 +524,9 @@
     lastFrame = now;
     if (!model) return;
     const clip = model.clips.find(item => item.name === clipName);
-    if (clip) {
+    // 관절 조절 중 "동작 멈추기"가 켜져 있으면 시간을 멈춰 자세를 고정함
+    const held = !jointPanel.hidden && jointHold.checked;
+    if (clip && !held) {
       clipTime += delta;
       if (clipTime >= clip.duration) {
         // 한 번짜리 동작이 끝나면 가만히로 돌아감
@@ -517,6 +553,49 @@
   }
 
   // ---- 화면 구성 ----
+
+  /** 관절 조절 슬라이더를 모델의 뼈대 목록으로 만듦. 사용자 회전값은 캐릭터를 바꾸면 초기화함 */
+  function buildJointPanel() {
+    manualJoints.clear();
+    jointList.replaceChildren();
+    for (const jointNode of model.skin?.joints ?? []) {
+      const node = model.nodes[jointNode];
+      const group = document.createElement("div");
+      const name = document.createElement("strong");
+      group.className = "mascots-joint";
+      name.textContent = node.name;
+      group.append(name);
+      ["X", "Y", "Z"].forEach((axisName, axis) => {
+        const label = document.createElement("label");
+        const slider = document.createElement("input");
+        const value = document.createElement("output");
+        slider.type = "range";
+        slider.min = "-90";
+        slider.max = "90";
+        slider.value = "0";
+        slider.setAttribute("aria-label", node.name + " " + axisName + "축 회전");
+        value.textContent = axisName + " 0°";
+        slider.addEventListener("input", () => {
+          const angles = manualJoints.get(jointNode) ?? [0, 0, 0];
+          angles[axis] = Number(slider.value);
+          manualJoints.set(jointNode, angles);
+          value.textContent = axisName + " " + slider.value + "°";
+        });
+        label.append(slider, value);
+        group.append(label);
+      });
+      jointList.append(group);
+    }
+  }
+
+  /** 모든 관절 회전을 0도로 되돌림 */
+  function resetJoints() {
+    manualJoints.clear();
+    for (const slider of jointList.querySelectorAll("input[type=range]")) {
+      slider.value = "0";
+      slider.nextElementSibling.textContent = slider.nextElementSibling.textContent.replace(/-?\d+°/, "0°");
+    }
+  }
 
   /** 동작 버튼의 눌림 상태를 맞춤 */
   function renderClipButtons() {
@@ -582,6 +661,7 @@
       clipTime = 0;
       fitCamera();
       buildClipButtons();
+      buildJointPanel();
       status.textContent = "";
       startLoop();
     } catch (error) {
@@ -715,6 +795,11 @@
   buildPicker();
   openButton.addEventListener("click", enter);
   backButton.addEventListener("click", leave);
+  jointToggle.addEventListener("click", () => {
+    jointPanel.hidden = !jointPanel.hidden;
+    jointToggle.setAttribute("aria-expanded", String(!jointPanel.hidden));
+  });
+  jointReset.addEventListener("click", resetJoints);
   // 앱을 다른 탭으로 보낼 때는 멈추고 돌아오면 다시 그림
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopLoop();

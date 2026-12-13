@@ -59,3 +59,13 @@
 
 /* 마스코트 화면에서 로딩 화면을 바로 보는 버튼 */
 .mascots-loading { margin-top: 10px; width: 100%; }
+
+/* 관절 조절: 뼈대마다 X·Y·Z 회전 슬라이더. 뼈대가 많은 PULSE는 목록 안에서 스크롤함 */
+.mascots-joints { display: grid; gap: 8px; max-inline-size: 520px; inline-size: 100%; margin-inline: auto; }
+.mascots-joints-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mascots-joints-head .close { margin: 0; }
+.mascots-joints-list { display: grid; gap: 8px; max-block-size: 34vh; overflow-y: auto; padding-inline-end: 4px; }
+.mascots-joint { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
+.mascots-joint label { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 8px; font-size: .8rem; }
+.mascots-joint input[type="range"] { margin: 0; }
+.mascots-joint output { font-variant-numeric: tabular-nums; text-align: end; }

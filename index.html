@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="src/loading.css?v=loading20">
   <link rel="stylesheet" href="src/styles.css?v=acquire1">
   <link rel="stylesheet" href="src/acquire.css?v=acquire2">
-  <link rel="stylesheet" href="src/mascots.css?v=mascot2">
+  <link rel="stylesheet" href="src/mascots.css?v=mascot3">
   <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
@@ -103,7 +103,7 @@
   <script src="src/app.js?v=integrated2" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
-  <script src="src/mascots.js?v=loading20" defer></script>
+  <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
 </head>
 <body data-mode="test">
@@ -295,6 +295,14 @@
       <p id="mascots-status" class="mascots-status" role="status"></p>
     </div>
     <div id="mascots-clips" class="mascots-clips" role="group" aria-label="동작"></div>
+    <button id="mascots-joints-toggle" class="close" type="button" aria-expanded="false" aria-controls="mascots-joints">관절 조절</button>
+    <section id="mascots-joints" class="mascots-joints" aria-label="관절 조절" hidden>
+      <div class="mascots-joints-head">
+        <label><input id="mascots-joints-hold" type="checkbox" checked> 동작 멈추기</label>
+        <button id="mascots-joints-reset" class="close" type="button">초기화</button>
+      </div>
+      <div id="mascots-joints-list" class="mascots-joints-list"></div>
+    </section>
     <button id="mascots-loading" class="close mascots-loading" type="button" data-loading-open>로딩 화면 보기</button>
     <div class="mascots-info">
       <h3 id="mascots-name"></h3>
