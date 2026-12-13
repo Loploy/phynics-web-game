@@ -19,7 +19,6 @@
   const tipText = root.querySelector("#loading-tip");
   // 진행 상태는 로딩 화면 루트(role=progressbar)에 표시함
   const bar = root;
-  const replayButton = document.querySelector("#loading-open");
   const seenKey = "phynics-loading-seen";
 
   // 자동 로딩이 최소한 이 시간 동안은 보이게 함. 마스코트가 달리는 모습을 보여 주기 위한 값임.
@@ -260,7 +259,6 @@
       window.clearInterval(tipTimer);
       frameId = 0;
       try { sessionStorage.setItem(seenKey, "1"); } catch (error) { /* 저장 불가 환경은 무시 */ }
-      if (simulated && replayButton) replayButton.focus();
     }, 520);
   }
 
@@ -311,5 +309,8 @@
   } else {
     play(false);
   }
-  if (replayButton) replayButton.addEventListener("click", () => play(true));
+  // 이 스크립트는 body 맨 위에서 실행돼 버튼이 아직 없으므로 문서 전체에서 클릭을 받음
+  document.addEventListener("click", event => {
+    if (event.target.closest("[data-loading-open]")) play(true);
+  });
 })();

@@ -56,3 +56,6 @@
   .mascots-info { grid-row: 3; align-content: start; }
   .mascots-clips { grid-row: 4; }
 }
+
+/* 마스코트 화면에서 로딩 화면을 바로 보는 버튼 */
+.mascots-loading { margin-top: 10px; width: 100%; }

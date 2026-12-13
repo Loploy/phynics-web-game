@@ -6,10 +6,10 @@
   <meta name="description" content="phynics에서 로봇의 부품을 조립해 보세요.">
   <title>phynics</title>
   <link rel="stylesheet" href="src/ui-config.css">
-  <link rel="stylesheet" href="src/loading.css?v=loading1">
+  <link rel="stylesheet" href="src/loading.css?v=loading3">
   <link rel="stylesheet" href="src/styles.css?v=acquire1">
   <link rel="stylesheet" href="src/acquire.css?v=acquire2">
-  <link rel="stylesheet" href="src/mascots.css?v=mascot1">
+  <link rel="stylesheet" href="src/mascots.css?v=mascot2">
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
@@ -93,7 +93,7 @@
   <script src="src/app.js?v=integrated1" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
-  <script src="src/mascots.js?v=mascot1" defer></script>
+  <script src="src/mascots.js?v=mascot2" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -114,7 +114,7 @@
       <p id="loading-tip" class="ld-tip" aria-live="off"></p>
     </footer>
   </div>
-  <script src="src/loading.js?v=loading1"></script>
+  <script src="src/loading.js?v=loading3"></script>
   <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="icon-crate" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -137,7 +137,7 @@
         <button id="model-open" class="close" type="button">모델 테스트</button>
         <button id="acquire-open" class="close" type="button">부품 얻기 테스트</button>
         <button id="mascot-open" class="close" type="button">마스코트 보기</button>
-        <button id="loading-open" class="close" type="button">로딩 화면 보기</button>
+        <button id="loading-open" class="close" type="button" data-loading-open>로딩 화면 보기</button>
         <button id="game-data-reset" class="close" type="button">게임 데이터 초기화</button>
       </div>
     </section>
@@ -273,6 +273,7 @@
       <p id="mascots-status" class="mascots-status" role="status"></p>
     </div>
     <div id="mascots-clips" class="mascots-clips" role="group" aria-label="동작"></div>
+    <button id="mascots-loading" class="close mascots-loading" type="button" data-loading-open>로딩 화면 보기</button>
     <div class="mascots-info">
       <h3 id="mascots-name"></h3>
       <p id="mascots-tagline" class="mascots-tagline"></p>
