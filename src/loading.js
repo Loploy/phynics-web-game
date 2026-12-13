@@ -20,18 +20,21 @@
   const bar = root;
   const seenKey = "phynics-loading-seen";
 
+  // 로딩 화면 설정값. 시간·간격은 이곳에서만 바꿈
   // 자동 로딩이 최소한 이 시간 동안은 보이게 함. 마스코트가 달리는 모습을 보여 주기 위한 값임.
   const minMs = 3400;
   // 도착한 뒤 사라지기까지 마스코트가 뛰며 기뻐하는 시간
   const celebrateMs = 1100;
+  // TIP 문구가 바뀌는 간격. 한 문장을 읽기에 2.3초는 짧다는 피드백으로 늘림
+  const tipIntervalMs = 4200;
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
   const margin = 26;
   const gap = 58;
 
   // 로딩 팁: 로봇·물리 상식과 이 게임의 실제 동작 안내를 섞음. 말투는 "~한다."로 통일함
   // 확률·가격 같은 수치는 아직 확정이 아니므로 넣지 않음
-  const tips = [
-    // 로봇·물리 상식
+  // kind: fact=로봇·물리 상식, game=이 게임 안내. 화면의 TIP 라벨 색과 이름이 달라짐
+  const facts = [
     "용수철은 많이 늘릴수록 더 세게 튀어 오른다.",
     "급정거하면 몸은 계속 앞으로 가려 한다. 이것이 관성이다.",
     "회로가 끊기면 전류도 함께 멈춘다.",
@@ -56,7 +59,8 @@
     "소리가 높을수록 진동수는 커진다.",
     "빛은 거울에 부딪히면 들어온 각도와 같은 각도로 튕겨 나간다.",
     "전기는 저항이 작은 길로 더 많이 흐른다.",
-    // 이 게임 안내(실제 동작만)
+  ];
+  const gameTips = [
     "상자는 실험실에서 용수철, 배터리, 풍선으로 모은다.",
     "강화 단계가 높을수록 더 좋은 등급이 나온다.",
     "풍선이 터지면 모아 둔 상자를 모두 잃는다. 적당할 때 묶는다.",
@@ -67,6 +71,10 @@
     "내 로봇의 불러오기는 부품을 소비하지 않는다.",
     "용수철은 단계가 오를수록 더 좋은 등급의 공이 나온다.",
     "마스코트는 동작을 골라 보면서 확대하고 돌려 볼 수 있다.",
+  ];
+  const tips = [
+    ...facts.map(text => ({ kind: "fact", text })),
+    ...gameTips.map(text => ({ kind: "game", text })),
   ];
   const formulas = [
     ["F = ma", 8, 26, -6], ["V = IR", 72, 24, 5], ["E = hf", 14, 52, 4], ["v = fλ", 70, 46, -4],
@@ -206,6 +214,12 @@
     return start + (end - start) * progress;
   }
 
+  /** 현재 팁의 글과 종류(상식/게임)를 표시함. 종류는 라벨 이름과 색을 정함 */
+  function showTip() {
+    tipText.textContent = tips[tipIndex].text;
+    tipText.dataset.kind = tips[tipIndex].kind;
+  }
+
   /** 문구를 부드럽게 바꿈 */
   function nextTip() {
     tipText.classList.add("ld-fade");
@@ -214,7 +228,7 @@
       let next = tipIndex;
       while (next === tipIndex) next = Math.floor(Math.random() * tips.length);
       tipIndex = next;
-      tipText.textContent = tips[tipIndex];
+      showTip();
       tipText.classList.remove("ld-fade");
     }, 280);
   }
@@ -286,13 +300,13 @@
     shown = 0;
     finishedAt = 0;
     tipIndex = Math.floor(Math.random() * tips.length);
-    tipText.textContent = tips[tipIndex];
+    showTip();
     root.classList.remove("ld-out", "ld-done");
     root.hidden = false;
     startTime = performance.now();
     window.cancelAnimationFrame(frameId);
     window.clearInterval(tipTimer);
-    tipTimer = window.setInterval(nextTip, 2300);
+    tipTimer = window.setInterval(nextTip, tipIntervalMs);
     frameId = window.requestAnimationFrame(tick);
   }
 
