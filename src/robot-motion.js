@@ -59,10 +59,12 @@
       ];
     },
     // 위팔은 바깥쪽에 두고 아래팔로 좌우 왕복함. 약간 앞으로 들면 옆에서도 손이 보임
+    // 단일 장비는 오른쪽 어깨에 장착되고 왼쪽은 기본 팔이 남으므로(app.js equipPart) 왼팔로 흔듦.
+    // 좌우 반전은 rover.js의 side/tipSide 처리에서 자동으로 맞춰짐
     wave: t => [
-      ["right-shoulder", "base", 22],
-      ["right-shoulder", "side", -78 + Math.sin(t * fullTurn / .7) * 3],
-      ["right-shoulder", "tipSide", -90 - Math.sin(t * fullTurn / .7) * 22],
+      ["left-shoulder", "base", 22],
+      ["left-shoulder", "side", -78 + Math.sin(t * fullTurn / .7) * 3],
+      ["left-shoulder", "tipSide", -90 - Math.sin(t * fullTurn / .7) * 22],
     ],
     cheer: t => {
       // 1.1초 주기로 팔을 들어 올림. 위에서도 머리 양쪽에 여유를 두고 V자 유지
