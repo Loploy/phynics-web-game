@@ -102,7 +102,7 @@
 
   /** 화면만 그리는 0단계 상태를 만듦. 풍선 부위의 무작위 추첨은 첫 불기까지 미룸 */
   function previewRun() {
-    if (selectedTheme === "balloon") return { theme: selectedTheme, slot: selectedSlot, size: 0, crates: 0 };
+    if (selectedTheme === "balloon") return { theme: selectedTheme, slot: selectedSlot, size: 0, crates: 0, clicks: 0 };
     return rules.startRun(selectedTheme, rng);
   }
 
@@ -145,7 +145,7 @@
       return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개" + (balls ? " (" + balls + ")" : "");
     }
     if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade] + " · 사용하면 상자 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
-    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개";
+    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개 · 다음 성공 시 상자 확률 " + rules.acquireChance(run.clicks + 1, acquireBalance) + "%";
   }
 
   /** 다음 단계의 위험 안내 글. 최대 단계면 멈추라고 알림 */

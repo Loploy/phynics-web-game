@@ -10,7 +10,7 @@
  * 진행 상태(run) 형식
  *   spring:  { theme, pulls, balls: [등급 ID...] }   당긴 횟수와 쌓인 탱탱볼 등급
  *   battery: { theme, charges, grade }               충전 횟수와 현재 등급
- *   balloon: { theme, slot, size, crates }           정해진 부위, 풍선 크기, 지금까지 얻은 상자 수
+ *   balloon: { theme, slot, size, crates, clicks }   정해진 부위, 풍선 크기, 얻은 상자 수, 누른 횟수(유지 포함)
  * 상자(crate) 형식: { id? , grade?, slot?, src? }
  *   id가 있으면 그 부품, 없으면 열 때 grade·slot 중 비어 있는 쪽을 무작위로 뽑음
  */
@@ -51,9 +51,9 @@
     if (theme === "spring") return { theme, pulls: 0, balls: [] };
     if (theme === "battery") return { theme, charges: 0, grade: "common" };
     if (theme === "balloon") {
-      if (Array.isArray(slot)) return { theme, slot: pick(slot, rng), size: 0, crates: 0 };
+      if (Array.isArray(slot)) return { theme, slot: pick(slot, rng), size: 0, crates: 0, clicks: 0 };
       if (slot !== undefined && !slotIds.includes(slot)) throw new RangeError("알 수 없는 부위: " + slot);
-      return { theme, slot: slot ?? pick(slotIds, rng), size: 0, crates: 0 };
+      return { theme, slot: slot ?? pick(slotIds, rng), size: 0, crates: 0, clicks: 0 };
     }
     throw new Error("알 수 없는 소재: " + theme);
   }
@@ -88,6 +88,16 @@
     const destroy = balance[run.theme].breakPercent[index];
     const keep = balance[run.theme].keepPercent[index];
     return { success: Math.round((100 - destroy - keep) * 10) / 10, keep, destroy };
+  }
+
+  /**
+   * 풍선 상자 획득 확률(백분율). 누른 횟수(유지 포함) 기준이며 표 끝을 넘으면 마지막 값을 유지함
+   *
+   * @param {number} clicks 이번 클릭을 포함한 누른 횟수(1부터)
+   */
+  function acquireChance(clicks, balance) {
+    const table = balance.balloon.acquirePercent;
+    return table[Math.min(clicks, table.length) - 1];
   }
 
   /** 배터리 충전 단계에 해당하는 등급 ID. 구간 시작 단계(gradeStartSteps)를 넘길 때마다 한 등급 오름 */
@@ -130,10 +140,12 @@
       const grade = batteryGrade(charges, balance, gradeIds);
       return { run: { ...run, charges, grade }, event: grade === run.grade ? "charge" : "upgrade", grade };
     }
-    if (kept) return { run, event: "keep" };
-    // 풍선: 성공하면 커지고, 그 단계의 획득 확률로 상자를 하나 얻음
-    const gained = rng() * 100 < table.acquirePercent[index];
-    return { run: { ...run, size: run.size + 1, crates: run.crates + (gained ? 1 : 0) }, event: "grow", gained };
+    // 풍선: 누른 횟수는 유지여도 늘어남
+    const clicks = run.clicks + 1;
+    if (kept) return { run: { ...run, clicks }, event: "keep" };
+    // 성공하면 커지고, 누른 횟수 기준의 획득 확률로 상자를 하나 얻음
+    const gained = rng() * 100 < acquireChance(clicks, balance);
+    return { run: { ...run, size: run.size + 1, crates: run.crates + (gained ? 1 : 0), clicks }, event: "grow", gained };
   }
 
   /**
@@ -175,5 +187,5 @@
     return candidates.length ? pick(candidates, rng).id : undefined;
   }
 
-  return { themes, startRun, stepsDone, canStep, nextBreakPercent, nextOutcome, batteryGrade, canCollect, step, collect, drawPart };
+  return { themes, startRun, stepsDone, canStep, nextBreakPercent, nextOutcome, batteryGrade, acquireChance, canCollect, step, collect, drawPart };
 });

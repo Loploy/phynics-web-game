@@ -48,7 +48,9 @@
     if (!stepOk(run.size) || !grades.slotIds.includes(run.slot)) return null;
     // 이전 저장에는 상자 수가 없으므로 0으로 둠. 크기보다 많을 수 없음
     const crates = Number.isInteger(run.crates) && run.crates >= 0 && run.crates <= run.size ? run.crates : 0;
-    return { theme: "balloon", slot: run.slot, size: run.size, crates };
+    // 누른 횟수는 크기 이상이어야 함. 이전 저장에는 없으므로 크기로 대신함
+    const clicks = Number.isInteger(run.clicks) && run.clicks >= run.size ? run.clicks : run.size;
+    return { theme: "balloon", slot: run.slot, size: run.size, crates, clicks };
   }
 
   /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */
