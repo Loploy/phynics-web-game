@@ -141,7 +141,7 @@
       const element = document.createElement("div");
       element.className = "ld-mascot";
       element.dataset.id = mascot.id;
-      element.append(document.createElement("i"));
+      element.append(document.createElement("i"), document.createElement("b"));
       mascotBox.append(element);
       dom.set(mascot.id, element);
     }
@@ -292,7 +292,13 @@
       // 자리에 도착한 뒤에만 점프하고, 한 명씩 조금씩 늦게 시작해 동시에 튀지 않게 함. 0에서 시작해 끊기지 않음
       const hop = hopTime > 0 ? Math.abs(Math.sin(Math.max(0, hopTime - mascot.order * 0.08) * 7)) * 26 : 0;
       const element = dom.get(mascot.id);
-      element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob * (1 - arrive))}px)`;
+      // 점프는 바닥에서 눌렸다가(가로로 넓게) 올라가며 늘어나고(세로로 길게) 다시 눌리며 착지함
+      // 점프 시작 직후 0.15초에 걸쳐 서서히 적용해 걷기에서 점프로 넘어가는 순간이 끊기지 않게 함
+      const height = hop / 26;
+      const blend = hopTime > 0 ? Math.min(1, hopTime / 0.15) : 0;
+      const scaleY = 1 + (0.88 + 0.2 * height - 1) * blend;
+      const scaleX = 1 + (1.1 - 0.14 * height - 1) * blend;
+      element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob * (1 - arrive))}px) scale(${scaleX}, ${scaleY})`;
       // 앞에 있는 마스코트가 위에 보이게 함
       element.style.zIndex = String(Math.round(x));
     }
@@ -315,7 +321,7 @@
       showStartPrompt();
     }
     // 자리에 다 도착하면 달리기 그림을 멈춰 선 그림으로 바꿈
-    if (done && time - finishedAt >= arriveSec) root.classList.add("ld-done");
+    if (done && time - finishedAt >= arriveSec * 0.5) root.classList.add("ld-done");
     const settle = done ? Math.min(1, (time - finishedAt) * 2) : 0;
     const { width } = fitCanvas();
     drawTrack(time, shown, settle);
