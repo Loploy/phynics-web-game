@@ -34,12 +34,14 @@
 
 /* 진행선과 마스코트가 놓이는 영역 */
 /* 트랙을 화면 아래쪽 1/3 지점에 둬 위쪽 빈 공간이 덜 비어 보이게 함 */
-.ld-track { position: absolute; inset-inline: 0; bottom: 18%; height: 190px; }
+.ld-track { position: absolute; inset-inline: 0; bottom: 18%; height: 190px; --ld-w: 84px; --ld-floor: 36px; }
 .ld-track canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ld-mascots { position: absolute; inset: 0; --ld-w: 84px; }
+.ld-mascots { position: absolute; inset: 0; }
+.loading.ld-gl .ld-mascots { visibility: hidden; }
+#loading-mascots-gl { pointer-events: none; }
 .ld-mascot {
   transform-origin: 50% 100%;
-  position: absolute; left: 0; bottom: 36px; width: var(--ld-w); height: calc(var(--ld-w) * 192 / 177);
+  position: absolute; left: 0; bottom: var(--ld-floor); width: var(--ld-w); height: calc(var(--ld-w) * 192 / 177);
   will-change: transform;
 }
 .ld-mascot i {

@@ -2,7 +2,7 @@
  * 로딩 화면
  *
  * 마스코트 4명이 파동 모양 진행선을 따라 달리며 서로 앞서거니 뒤서거니 함.
- * 진행률은 index.html의 스크립트 파일이 불러와진 비율과 시간 진행 중 느린 쪽을 따름.
+ * 진행률은 스크립트·GLB의 다운로드 진행과 시간 진행 중 느린 쪽을 따름.
  * 시간 진행을 섞은 이유: 캐시가 있으면 로딩이 순식간에 끝나 마스코트를 볼 수 없기 때문임.
  * 한 탭에서 처음 열 때만 자동으로 보이고, 이후에는 시작 메뉴의 `로딩 화면 보기`나 주소의 ?loading으로 다시 봄.
  * 문구는 Grok 제안을 바탕으로 한 임시안이며 확정되지 않음.
@@ -33,6 +33,10 @@
   // 100%가 된 뒤 흔들림을 줄이며 자기 자리로 달려 들어가는 시간(초). 이 시간이 끝나면 멈춰 서서 점프함
   // 바로 0으로 바꾸면 자리로 순간이동하듯 끊겨 보임
   const arriveSec = 0.7;
+  // 기존 점프의 최고 높이(px), 사인 위상 속도(rad/s), 주자별 시작 간격(초)
+  const hopHeight = 26;
+  const hopRate = 7;
+  const hopDelaySec = 0.08;
   // 로딩을 시작할 때마다 기준값에서 조금씩만 흔드는 랜덤 범위. 크게 흔들면 두 명이 계속 나란히 달려 가려지므로 작게 둠
   const runJitter = {
     speedSpread: 0.06,  // 기준 속도의 ±6%
@@ -99,6 +103,10 @@
     { id: "core", order: 2, phase: 3.7, speed: 1.07, basePhase: 3.7, baseSpeed: 1.07 },
     { id: "nutty", order: 3, phase: 5.2, speed: 0.89, basePhase: 5.2, baseSpeed: 0.89 },
   ];
+  const query = new URLSearchParams(location.search);
+  const renderer = query.has("sprite") ? null : window.PhynicsLoading3D?.(root, mascots, {
+    arriveSec, hopHeight, hopRate, hopDelaySec, forceGl: query.has("gl"),
+  });
 
   /** [min, max] 범위의 무작위 수 */
   function randomBetween(min, max) {
@@ -122,9 +130,9 @@
   // 100%가 된 뒤 사용자가 터치하길 기다리는 중인지와 터치를 받기 시작하는 시각
   let waitingTouch = false;
   let touchReadyAt = 0;
-  let simulated = false;
   let tipIndex = 0;
   let tipTimer = 0;
+  let tipFadeTimer = 0;
   let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dom = new Map();
 
@@ -160,8 +168,7 @@
   }
 
   /** 진행선을 그림: 안 채운 구간은 점선, 채운 구간은 출렁이는 파동, 끝에는 전자가 도는 빛 */
-  function drawTrack(time, progress, settle) {
-    const { width, height, ratio } = fitCanvas();
+  function drawTrack(time, progress, settle, { width, height, ratio }) {
     const ctx = canvas.getContext("2d");
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -266,7 +273,7 @@
   /** 문구를 부드럽게 바꿈 */
   function nextTip() {
     tipText.classList.add("ld-fade");
-    window.setTimeout(() => {
+    tipFadeTimer = window.setTimeout(() => {
       // 매번 무작위로 고르되 직전과 같은 문구는 피함
       tipIndex = pickTipIndex(tipIndex);
       showTip();
@@ -274,13 +281,16 @@
     }, 280);
   }
 
-  /** 마스코트와 말풍선 위치를 갱신함 */
-  function placeMascots(time, progress, width, done) {
+  /** 3D와 스프라이트에 공통 위치를 적용함. 스프라이트 위치는 즉시 폴백할 수 있도록 함께 갱신함 */
+  function placeMascots(time, progress, dimensions, done) {
+    const { width } = dimensions;
     const head = leaderX(progress, width);
     // 도착 뒤 0→1로 부드럽게 올라가는 값(smoothstep). 흔들림을 이만큼 줄여 자리로 걸어 들어가게 함
     const t = done ? Math.min(1, Math.max(0, (time - finishedAt) / arriveSec)) : 0;
     const arrive = t * t * (3 - 2 * t);
-    const hopTime = done ? time - finishedAt - arriveSec : -1;
+    const afterArrival = done ? time - finishedAt : -1;
+    const hopTime = afterArrival - arriveSec;
+    const positions = [];
     for (const mascot of mascots) {
       // 기본 간격에 사인파 흔들림을 더해 서로 추월하는 느낌을 냄
       const wobble = reducedMotion ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * 0.55 * (1 - arrive);
@@ -288,30 +298,34 @@
       // 오른쪽 끝에서 잘리거나 서로 포개지지 않게 화면 안쪽으로 제한함.
       let x = head - 46 - mascot.order * gap + wobble;
       x = Math.max(margin - 10, Math.min(width - margin - 74, x));
-      const bob = reducedMotion ? 0 : Math.abs(Math.sin(time * 9.4 * mascot.speed + mascot.phase)) * 7;
+      const bob = reducedMotion ? 0 : Math.abs(Math.sin(time * 9.4 * mascot.speed + mascot.phase)) * 7 * (1 - arrive);
       // 자리에 도착한 뒤에만 점프하고, 한 명씩 조금씩 늦게 시작해 동시에 튀지 않게 함. 0에서 시작해 끊기지 않음
-      const hop = hopTime > 0 ? Math.abs(Math.sin(Math.max(0, hopTime - mascot.order * 0.08) * 7)) * 26 : 0;
+      const hop = hopTime > 0 ? Math.abs(Math.sin(Math.max(0, hopTime - mascot.order * hopDelaySec) * hopRate)) * hopHeight : 0;
       const element = dom.get(mascot.id);
       // 점프는 바닥에서 눌렸다가(가로로 넓게) 올라가며 늘어나고(세로로 길게) 다시 눌리며 착지함
       // 점프 시작 직후 0.15초에 걸쳐 서서히 적용해 걷기에서 점프로 넘어가는 순간이 끊기지 않게 함
-      const height = hop / 26;
+      const height = hop / hopHeight;
       const blend = hopTime > 0 ? Math.min(1, hopTime / 0.15) : 0;
       const scaleY = 1 + (0.88 + 0.2 * height - 1) * blend;
       const scaleX = 1 + (1.1 - 0.14 * height - 1) * blend;
-      element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob * (1 - arrive))}px) scale(${scaleX}, ${scaleY})`;
+      element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob)}px) scale(${scaleX}, ${scaleY})`;
       // 앞에 있는 마스코트가 위에 보이게 함
       element.style.zIndex = String(Math.round(x));
+      if (renderer) positions.push({ id: mascot.id, order: mascot.order, speed: mascot.speed, x, bob, spriteHop: hop });
     }
+    return renderer?.render(positions, time, afterArrival, dimensions, reducedMotion);
   }
 
   /** 한 프레임 진행. 시간·실제 진행률로 표시 진행률을 정하고 그림 */
   function tick(now) {
+    const frameStart = performance.now();
     frameId = window.requestAnimationFrame(tick);
     const time = (now - startTime) / 1000;
     const elapsed = now - startTime;
     // 시간 진행과 실제 진행 중 느린 쪽을 따름. 실제 진행이 끝나기 전에는 92%에서 기다림.
     const timeProgress = Math.min(1, elapsed / minMs);
-    const realTarget = loaded ? 1 : Math.min(0.92, realProgress);
+    const assetProgress = renderer?.progress(realProgress) ?? realProgress;
+    const realTarget = loaded && !renderer?.pending ? 1 : Math.min(0.92, assetProgress);
     const target = Math.min(realTarget, timeProgress);
     shown += (target - shown) * 0.12;
     if (target >= 1 && shown > 0.998) shown = 1;
@@ -320,20 +334,22 @@
       finishedAt = time;
       showStartPrompt();
     }
-    // 자리에 다 도착하면 달리기 그림을 멈춰 선 그림으로 바꿈
+    // 기존 스프라이트는 입장 중간부터 멈춰 선 그림으로 전환함
     if (done && time - finishedAt >= arriveSec * 0.5) root.classList.add("ld-done");
     const settle = done ? Math.min(1, (time - finishedAt) * 2) : 0;
-    const { width } = fitCanvas();
-    drawTrack(time, shown, settle);
-    placeMascots(time, shown, width, done);
-    const percent = Math.round(shown * 100);
+    const dimensions = fitCanvas();
+    drawTrack(time, shown, settle, dimensions);
+    const rendered = placeMascots(time, shown, dimensions, done);
+    const percent = done ? 100 : Math.min(99, Math.round(shown * 100));
     percentText.textContent = percent + "%";
     if (bar.getAttribute("aria-valuenow") !== String(percent) && percent % 5 === 0) bar.setAttribute("aria-valuenow", String(percent));
+    if (rendered) renderer.recordFrame(performance.now() - frameStart, now);
   }
 
   /** 100%가 되면 TIP 대신 "터치해서 시작" 안내를 보여 주고 터치를 기다림 */
   function showStartPrompt() {
     window.clearInterval(tipTimer);
+    window.clearTimeout(tipFadeTimer);
     waitingTouch = true;
     touchReadyAt = performance.now() + startGuardMs;
     tipText.classList.remove("ld-fade");
@@ -363,14 +379,14 @@
       root.removeAttribute("tabindex");
       window.cancelAnimationFrame(frameId);
       window.clearInterval(tipTimer);
+      window.clearTimeout(tipFadeTimer);
       frameId = 0;
       try { sessionStorage.setItem(seenKey, "1"); } catch (error) { /* 저장 불가 환경은 무시 */ }
     }, 520);
   }
 
-  /** 로딩 화면을 처음부터 보여 줌. simulate가 true면 실제 파일 진행과 무관하게 시간으로만 진행함 */
+  /** 로딩 화면을 처음부터 보여 줌. 메뉴에서 다시 열 때는 스크립트가 준비된 상태로 시작함 */
   function play(simulate) {
-    simulated = simulate;
     reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     loaded = simulate || document.readyState === "complete";
     realProgress = loaded ? 1 : realProgress;
@@ -378,21 +394,25 @@
     finishedAt = 0;
     waitingTouch = false;
     rollMascots();
-    tipText.classList.remove("ld-start");
+    tipText.classList.remove("ld-start", "ld-fade");
     tipIndex = pickTipIndex(-1);
     showTip();
     root.classList.remove("ld-out", "ld-done");
     root.hidden = false;
     startTime = performance.now();
+    renderer?.resetTiming();
+    renderer?.prepare();
     window.cancelAnimationFrame(frameId);
     window.clearInterval(tipTimer);
+    window.clearTimeout(tipFadeTimer);
     tipTimer = window.setInterval(nextTip, tipIntervalMs);
     frameId = window.requestAnimationFrame(tick);
   }
 
   /** index.html의 스크립트가 불러와지는 만큼 실제 진행률을 올림 */
   function watchScripts() {
-    const files = [...document.querySelectorAll("script[src]")].filter(script => script.src !== document.currentScript?.src);
+    // 로딩용 두 스크립트는 이 시점에 이미 실행됨. 이후 load를 받을 defer 스크립트만 셈.
+    const files = [...document.querySelectorAll("script[src][defer]")];
     let count = 0;
     const step = () => {
       count += 1;
@@ -412,7 +432,7 @@
   root.addEventListener("keydown", tryStart);
   build();
   watchScripts();
-  const forced = new URLSearchParams(location.search).has("loading");
+  const forced = query.has("loading") || query.has("sprite") || query.has("gl");
   let seen = false;
   try { seen = sessionStorage.getItem(seenKey) === "1"; } catch (error) { /* 무시 */ }
   if (seen && !forced) {

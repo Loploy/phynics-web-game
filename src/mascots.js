@@ -155,7 +155,7 @@
   }
 
   /** GLB 바이트를 해석해 그리기·애니메이션에 쓸 모델 정보로 바꿈 */
-  function parseGlb(buffer) {
+  function parseGlb(buffer, clipNames) {
     const view = new DataView(buffer);
     if (view.getUint32(0, true) !== 0x46546c67) throw new Error("GLB가 아님");
     const jsonLength = view.getUint32(12, true);
@@ -189,7 +189,7 @@
     }
 
     const inverseBind = skin ? readAccessor(gltf, bin, skin.inverseBindMatrices) : null;
-    const clips = (gltf.animations || []).map(animation => {
+    const clips = (gltf.animations || []).filter(animation => !clipNames || clipNames.has(animation.name)).map(animation => {
       const channels = animation.channels.map(channel => {
         const sampler = animation.samplers[channel.sampler];
         const size = channel.target.path === "rotation" ? 4 : 3;
@@ -442,16 +442,32 @@
     }
   }
 
-  /** 한 프레임을 그림 */
-  function draw(canvas, { gl, program, locations }, model, drawables, { camera, centerY, fitRadius }) {
-    resizeCanvas(canvas);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  /** 로딩의 CSS 픽셀 좌표와 배율로 평행 투영함. 깊이는 기존 카메라의 0.1~100 범위를 사용함 */
+  function stageProjection({ width, height, x, y, scale }) {
+    const near = 0.1, far = 100;
+    return new Float32Array([
+      2 * scale / width, 0, 0, 0,
+      0, 2 * scale / height, 0, 0,
+      0, 0, -2 / (far - near), 0,
+      2 * x / width - 1, 1 - 2 * y / height, -(far + near) / (far - near), 1,
+    ]);
+  }
+
+  /** 단일 모델 또는 공용 캔버스의 한 모델을 그림. 공용 캔버스에서는 앞 모델이 뒤 모델 위에 오도록 깊이만 초기화함 */
+  function draw(canvas, { gl, program, locations }, model, drawables, { camera, centerY, fitRadius }, placement) {
+    if (!placement || placement.first) {
+      resizeCanvas(canvas);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    } else {
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+    }
     if (!model) return;
     gl.useProgram(program);
     const distance = fitRadius * camera.zoom;
-    gl.uniformMatrix4fv(locations.projection, false, perspective(0.6, canvas.width / canvas.height, 0.1, 100));
+    const projection = placement ? stageProjection(placement) : perspective(0.6, canvas.width / canvas.height, 0.1, 100);
+    gl.uniformMatrix4fv(locations.projection, false, projection);
     gl.uniformMatrix4fv(locations.view, false, viewMatrix(distance, camera, centerY));
     gl.uniformMatrix4fv(locations.model, false, model.meshWorld);
     for (const drawable of drawables) {
