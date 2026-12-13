@@ -30,6 +30,9 @@
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
   const margin = 26;
   const gap = 58;
+  // 100%가 된 뒤 흔들림을 줄이며 자기 자리로 달려 들어가는 시간(초). 이 시간이 끝나면 멈춰 서서 점프함
+  // 바로 0으로 바꾸면 자리로 순간이동하듯 끊겨 보임
+  const arriveSec = 0.7;
   // 로딩을 시작할 때마다 기준값에서 조금씩만 흔드는 랜덤 범위. 크게 흔들면 두 명이 계속 나란히 달려 가려지므로 작게 둠
   const runJitter = {
     speedSpread: 0.06,  // 기준 속도의 ±6%
@@ -274,17 +277,22 @@
   /** 마스코트와 말풍선 위치를 갱신함 */
   function placeMascots(time, progress, width, done) {
     const head = leaderX(progress, width);
+    // 도착 뒤 0→1로 부드럽게 올라가는 값(smoothstep). 흔들림을 이만큼 줄여 자리로 걸어 들어가게 함
+    const t = done ? Math.min(1, Math.max(0, (time - finishedAt) / arriveSec)) : 0;
+    const arrive = t * t * (3 - 2 * t);
+    const hopTime = done ? time - finishedAt - arriveSec : -1;
     for (const mascot of mascots) {
       // 기본 간격에 사인파 흔들림을 더해 서로 추월하는 느낌을 냄
-      const wobble = reducedMotion || done ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * 0.55;
+      const wobble = reducedMotion ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * 0.55 * (1 - arrive);
       // head는 진행선 끝이므로 맨 앞 마스코트가 그 앞에 걸치도록 몸 너비의 절반쯤 뒤로 당김.
       // 오른쪽 끝에서 잘리거나 서로 포개지지 않게 화면 안쪽으로 제한함.
       let x = head - 46 - mascot.order * gap + wobble;
       x = Math.max(margin - 10, Math.min(width - margin - 74, x));
       const bob = reducedMotion ? 0 : Math.abs(Math.sin(time * 9.4 * mascot.speed + mascot.phase)) * 7;
-      const hop = done ? Math.abs(Math.sin((time - finishedAt) * 7 + mascot.phase)) * 26 : 0;
+      // 자리에 도착한 뒤에만 점프하고, 한 명씩 조금씩 늦게 시작해 동시에 튀지 않게 함. 0에서 시작해 끊기지 않음
+      const hop = hopTime > 0 ? Math.abs(Math.sin(Math.max(0, hopTime - mascot.order * 0.08) * 7)) * 26 : 0;
       const element = dom.get(mascot.id);
-      element.style.transform = `translate(${x}px, ${-(done ? hop : bob)}px)`;
+      element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob * (1 - arrive))}px)`;
       // 앞에 있는 마스코트가 위에 보이게 함
       element.style.zIndex = String(Math.round(x));
     }
@@ -304,9 +312,10 @@
     const done = shown >= 1;
     if (done && !finishedAt) {
       finishedAt = time;
-      root.classList.add("ld-done");
       showStartPrompt();
     }
+    // 자리에 다 도착하면 달리기 그림을 멈춰 선 그림으로 바꿈
+    if (done && time - finishedAt >= arriveSec) root.classList.add("ld-done");
     const settle = done ? Math.min(1, (time - finishedAt) * 2) : 0;
     const { width } = fitCanvas();
     drawTrack(time, shown, settle);
