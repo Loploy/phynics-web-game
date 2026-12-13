@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141718">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <title>인터랙티브 BGM 실험실 · PhyNIcS</title>
+  <script defer src="presets.js"></script>
+  <script defer src="bgm-engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="lab">
+    <header class="intro">
+      <p class="brand">PhyNIcS</p>
+      <h1>인터랙티브 BGM 실험실</h1>
+      <p>음악을 재생하고 버튼의 무게와 탄성이 음악을 어떻게 바꾸는지 들어보세요.</p>
+    </header>
+
+    <section class="console" aria-label="음악 재생과 효과 설정">
+      <div class="player">
+        <div class="transport">
+          <button class="play" id="play" type="button"><span id="play-icon" aria-hidden="true">▶</span> <span id="play-label">재생</span></button>
+          <div class="track">
+            <strong id="track-name" dir="auto">기본 루프</strong>
+            <span id="track-status" role="status">재생 대기</span>
+          </div>
+        </div>
+        <div class="scope">
+          <canvas id="wave" width="640" height="108" aria-hidden="true"></canvas>
+          <div class="readouts" aria-label="효과 파라미터">
+            <span>저역 <strong id="low-value">0.0 dB</strong></span>
+            <span>고역 <strong id="high-value">0.0 dB</strong></span>
+            <span>저역통과 <strong id="cutoff-value">열림</strong></span>
+          </div>
+        </div>
+        <div class="source-actions">
+          <label class="file-button">
+            <input id="music-file" type="file" accept="audio/*,.mp3,.wav">
+            내 음원 선택
+          </label>
+          <button class="text-button" id="default-track" type="button" disabled>기본 루프로 돌아가기</button>
+        </div>
+      </div>
+
+      <div class="settings">
+        <fieldset class="mode-group">
+          <legend>비교 모드</legend>
+          <div class="mode-options">
+            <label><input type="radio" name="mode" value="A"><span><strong>A</strong> 원본</span></label>
+            <label><input type="radio" name="mode" value="B" checked><span><strong>B</strong> BGM 변조</span></label>
+            <label><input type="radio" name="mode" value="C"><span><strong>C</strong> 변조 + 보강음</span></label>
+          </div>
+        </fieldset>
+        <label class="slider">
+          <span>음량 <output id="volume-value" for="volume">72%</output></span>
+          <input type="range" id="volume">
+        </label>
+        <label class="slider">
+          <span>효과 강도 <output id="strength-value" for="strength">100%</output></span>
+          <input type="range" id="strength">
+        </label>
+        <label class="slider">
+          <span>효과 지속 시간 <output id="duration-value" for="duration">100%</output></span>
+          <input type="range" id="duration">
+        </label>
+        <label class="toggle"><input type="checkbox" id="vibration"> 버튼 진동</label>
+      </div>
+    </section>
+
+    <section class="interactions" aria-labelledby="effect-heading">
+      <div class="effect-heading">
+        <h2 id="effect-heading">상호작용</h2>
+        <p id="effect-status" role="status">버튼을 눌러보세요</p>
+      </div>
+      <div class="pads">
+        <button class="pad heavy" data-effect="heavy" type="button">
+          <span class="pad-icon" aria-hidden="true"><i></i></span>
+          <span class="pad-label"><strong>묵직한 금속</strong><small>저음이 내려앉음</small></span>
+        </button>
+        <button class="pad light" data-effect="light" type="button">
+          <span class="pad-icon" aria-hidden="true"><i></i></span>
+          <span class="pad-label"><strong>가벼운 버튼</strong><small>고음이 짧게 튐</small></span>
+        </button>
+        <button class="pad elastic" data-effect="elastic" type="button">
+          <span class="pad-icon" aria-hidden="true"><i></i></span>
+          <span class="pad-label"><strong>스프링</strong><small>음정이 흔들리며 복귀</small></span>
+        </button>
+        <button class="pad impact" data-effect="impact" type="button">
+          <span class="pad-icon" aria-hidden="true"><i></i></span>
+          <span class="pad-label"><strong>충격</strong><small>짧은 울림과 왜곡</small></span>
+        </button>
+        <button class="pad glitch" data-effect="glitch" type="button">
+          <span class="pad-icon" aria-hidden="true"><i></i></span>
+          <span class="pad-label"><strong>고장 난 버튼</strong><small>음량이 빠르게 끊김</small></span>
+        </button>
+        <button class="pad pressure" data-effect="pressure" type="button" aria-pressed="false">
+          <span class="pad-icon" aria-hidden="true"><i></i></span>
+          <span class="pad-label"><strong>길게 누르기</strong><small>누르는 동안 점점 먹먹해짐</small></span>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
