@@ -15,7 +15,7 @@
   <title>PhyNIcS</title>
   <link rel="stylesheet" href="src/ui-config.css">
   <link rel="stylesheet" href="src/loading.css?v=loading20">
-  <link rel="stylesheet" href="src/styles.css?v=acquire1">
+  <link rel="stylesheet" href="src/styles.css?v=acquire2">
   <link rel="stylesheet" href="src/acquire.css?v=acquire2">
   <link rel="stylesheet" href="src/mascots.css?v=mascot3">
   <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
@@ -100,7 +100,7 @@
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
   <script src="src/robot-motion.js?v=motion2" defer></script>
-  <script src="src/app.js?v=integrated3" defer></script>
+  <script src="src/app.js?v=integrated4" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
@@ -176,6 +176,7 @@
       <div class="display">
         <button id="inventory" class="inventory" type="button" aria-haspopup="dialog" aria-controls="part-picker"><svg class="float-icon game-only" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear"/></svg><span>부품함</span></button>
         <button id="knee-check" class="inventory knee-check" type="button" hidden>무릎 굽혀 보기</button>
+        <button id="game-rotate" class="inventory float-rotate game-only" type="button" aria-pressed="true"><svg class="float-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"/></svg><span>자동회전</span></button>
         <canvas id="robot" class="robot" tabindex="0" aria-label="3D 로봇. 드래그하거나 방향키로 회전"></canvas>
         <p id="view-status" role="status" hidden></p>
         <p id="game-empty-hint" class="game-empty-hint game-only" hidden>몸통을 골라 로봇을 만들어 보세요</p>

@@ -127,6 +127,14 @@
   });
   const autoRotate = document.querySelector("#auto-rotate");
   autoRotate.addEventListener("change", () => view.setIdleRotation(autoRotate.checked));
+  // 게임 화면의 자동회전 버튼. 모델 테스트 패널의 같은 체크박스를 켜고 끔
+  const rotateButton = document.querySelector("#game-rotate");
+  rotateButton.addEventListener("click", () => {
+    autoRotate.checked = !autoRotate.checked;
+    rotateButton.setAttribute("aria-pressed", String(autoRotate.checked));
+    view.setIdleRotation(autoRotate.checked);
+  });
+  const driveToggle = document.querySelector("#drive-on");
   document.querySelector("#drive-on").addEventListener("change", event => view.setDrive(event.target.checked));
   let returnFocus;
 
@@ -141,6 +149,12 @@
       resetEquipment(mode);
       shownMode = mode;
     }
+    // 게임 화면에는 구동부 회전이 없음. 모델 테스트에서 켜 둔 구동을 끔
+    if (mode === "game" && driveToggle.checked) {
+      driveToggle.checked = false;
+      view?.setDrive(false);
+    }
+    rotateButton.setAttribute("aria-pressed", String(autoRotate.checked));
     start.hidden = true;
     workshop.hidden = false;
     view?.setIdleRotation(autoRotate.checked);

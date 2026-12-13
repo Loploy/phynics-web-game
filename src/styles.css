@@ -295,6 +295,8 @@ body[data-mode="game"] .test-only, body:not([data-mode="game"]) .game-only { dis
 /* 무대 위 떠 있는 버튼과 안내 */
 body[data-mode="game"] .inventory { min-inline-size: 56px; padding: 6px 8px; display: grid; justify-items: center; gap: 1px; font-size: .72rem; border-radius: 14px; }
 .float-icon { inline-size: 22px; block-size: 22px; }
+.float-rotate { inset: 76px 0 auto auto; }
+.float-rotate[aria-pressed="false"] { opacity: .6; }
 body[data-mode="game"] .knee-check { inset: 3px auto auto 0; }
 .game-empty-hint {
   position: absolute; inset: 50% 12% auto; z-index: 1; margin: 0; padding: 12px;
