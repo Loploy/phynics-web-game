@@ -422,3 +422,14 @@ body[data-mode="game"] .game-header { padding-inline-start: 64px; }
 /* #acquire의 개별 padding 규칙보다 우선하도록 id를 포함해 지정함 */
 body[data-mode="game"] #acquire { padding-block-end: 92px; }
 body[data-mode="game"] #acquire .acquire-header { grid-template-columns: minmax(0, 1fr); text-align: center; }
+
+/* 게임 화면에서 글자 선택, 길게 누르기 메뉴, 이미지 끌기, 더블탭 확대를 막음 */
+html, body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+img, canvas, svg { -webkit-user-drag: none; user-drag: none; }
+input:not([type="range"]):not([type="checkbox"]), textarea { -webkit-user-select: text; user-select: text; }
