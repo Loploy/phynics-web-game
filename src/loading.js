@@ -201,28 +201,35 @@
       ctx.lineTo(x, y + 16);
       ctx.stroke();
     }
-    // 안 채운 구간
+    // 도착하면 곧게 가라앉음
+    const calm = 1 - settle;
+    const length = Math.max(1, headX - startX);
+    // 파동 높이: 시작에서 머리까지 진폭이 2→11px로 커지고, 머리 뒤 점선 구간은 11px을 유지해 머리에서 끊기지 않고 이어짐
+    const waveAt = x => {
+      const along = Math.min(1, (x - startX) / length);
+      return Math.sin((x - startX) * 0.085 - time * 7.5) * (2 + 9 * along) * calm;
+    };
+
+    // 안 채운 구간: 채운 구간과 같은 파동을 따라가는 점선
     ctx.setLineDash([6, 7]);
     ctx.strokeStyle = "rgba(201, 224, 201, .4)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(headX, y);
-    ctx.lineTo(endX, y);
+    ctx.moveTo(headX, y + waveAt(headX));
+    for (let x = headX + 3; x < endX; x += 3) ctx.lineTo(x, y + waveAt(x));
+    ctx.lineTo(endX, y + waveAt(endX));
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 채운 구간: 머리 쪽으로 갈수록 진폭이 커지는 사인파. 도착하면 곧게 가라앉음.
-    const calm = 1 - settle;
+    // 채운 구간: 머리 쪽으로 갈수록 진폭이 커지는 사인파
     ctx.shadowColor = "#5ee6ff";
     ctx.shadowBlur = 10;
     ctx.strokeStyle = "#5ee6ff";
     ctx.lineWidth = 4;
     ctx.lineJoin = "round";
     ctx.beginPath();
-    const length = Math.max(1, headX - startX);
     for (let x = startX; x <= headX; x += 3) {
-      const along = (x - startX) / length;
-      const amplitude = (2 + 9 * along) * calm;
-      const wave = Math.sin((x - startX) * 0.085 - time * 7.5) * amplitude;
+      const wave = waveAt(x);
       if (x === startX) ctx.moveTo(x, y + wave);
       else ctx.lineTo(x, y + wave);
     }
@@ -230,7 +237,7 @@
     ctx.shadowBlur = 0;
 
     // 머리: 핵과 그 둘레를 도는 전자 3개
-    const headY = y + Math.sin((headX - startX) * 0.085 - time * 7.5) * (11 * calm);
+    const headY = y + waveAt(headX);
     const glow = ctx.createRadialGradient(headX, headY, 0, headX, headY, 22);
     glow.addColorStop(0, "rgba(94, 230, 255, .75)");
     glow.addColorStop(1, "rgba(94, 230, 255, 0)");
