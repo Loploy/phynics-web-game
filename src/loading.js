@@ -70,10 +70,16 @@
     "마스코트 보기에서 마스코트를 돌려 보고 동작도 골라 볼 수 있다.",
     "내 로봇에서 이름을 바꾸거나 다시 불러올 수 있다. 불러오기는 부품을 쓰지 않는다.",
   ];
+  // 이스터에그 힌트: 이스터에그가 만들어진 뒤에 채움(없는 것을 가리키는 거짓 팁을 막기 위해 비워 둠)
+  const eggTips = [];
   const tips = [
     ...facts.map(text => ({ kind: "fact", text })),
     ...gameTips.map(text => ({ kind: "game", text })),
+    ...eggTips.map(text => ({ kind: "egg", text })),
   ];
+  // 종류별 노출 가중치. 문구 개수와 무관하게 이 비율로 종류를 먼저 정한 뒤 그 안에서 고름.
+  // 문구가 없는 종류는 제외하고 나머지 비율로 다시 계산함. 이스터에그 8%는 사용자와 정한 임시값임.
+  const tipWeights = { fact: 60, game: 32, egg: 8 };
   const formulas = [
     ["F = ma", 8, 26, -6], ["V = IR", 72, 24, 5], ["E = hf", 14, 52, 4], ["v = fλ", 70, 46, -4],
     ["F = −kx", 38, 30, 3], ["p = mv", 6, 78, -3], ["T = 2π√(L/g)", 52, 70, 4],
@@ -212,6 +218,21 @@
     return start + (end - start) * progress;
   }
 
+  /**
+   * 가중치로 종류를 먼저 고르고, 그 종류 안에서 무작위로 팁 번호를 고름
+   * @param {number} previous 직전 팁 번호. 다른 문구가 있으면 같은 문구를 피함
+   * @returns {number} tips 배열의 번호
+   */
+  function pickTipIndex(previous) {
+    const kinds = Object.keys(tipWeights).filter(kind => tips.some(tip => tip.kind === kind));
+    const total = kinds.reduce((sum, kind) => sum + tipWeights[kind], 0);
+    let roll = Math.random() * total;
+    const kind = kinds.find(name => (roll -= tipWeights[name]) < 0) || kinds[0];
+    const pool = tips.map((tip, index) => (tip.kind === kind ? index : -1)).filter(index => index >= 0 && index !== previous);
+    const choices = pool.length ? pool : tips.map((tip, index) => index);
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
   /** 현재 팁의 글과 종류(상식/게임)를 표시함. 종류는 라벨 색을 정함 */
   function showTip() {
     tipText.textContent = tips[tipIndex].text;
@@ -223,9 +244,7 @@
     tipText.classList.add("ld-fade");
     window.setTimeout(() => {
       // 매번 무작위로 고르되 직전과 같은 문구는 피함
-      let next = tipIndex;
-      while (next === tipIndex) next = Math.floor(Math.random() * tips.length);
-      tipIndex = next;
+      tipIndex = pickTipIndex(tipIndex);
       showTip();
       tipText.classList.remove("ld-fade");
     }, 280);
@@ -297,7 +316,7 @@
     realProgress = loaded ? 1 : realProgress;
     shown = 0;
     finishedAt = 0;
-    tipIndex = Math.floor(Math.random() * tips.length);
+    tipIndex = pickTipIndex(-1);
     showTip();
     root.classList.remove("ld-out", "ld-done");
     root.hidden = false;
