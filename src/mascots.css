@@ -24,21 +24,22 @@
 .mascots-picker input:focus-visible + span { outline: 3px solid var(--focus-color); outline-offset: 2px; }
 
 /* 어두운 초록 배경에서 남색 본체가 묻히지 않도록 밝은 원형 받침을 깖 */
-.mascots-stage { display: grid; place-items: center; min-height: 0; }
-.mascots-stage img {
-  width: min(78vw, 46vh, 420px);
-  aspect-ratio: 1;
-  object-fit: contain;
-  box-sizing: border-box;
-  padding: 7%; /* 받침 가장자리에서 발과 궤도가 잘려 보이지 않게 함 */
+.mascots-stage {
+  position: relative; display: grid; place-items: center; min-height: 0;
+  width: min(86vw, 52vh, 460px); aspect-ratio: 1; margin-inline: auto;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #eef6ef 0%, #cfe3d5 58%, rgba(207, 227, 213, 0) 72%);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 46%, #eef6ef 0%, #cfe3d5 60%, rgba(207, 227, 213, 0) 74%);
 }
+.mascots-stage canvas, .mascots-stage img { width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+.mascots-stage canvas:active { cursor: grabbing; }
+.mascots-stage canvas:focus-visible { outline: 3px solid var(--focus-color); border-radius: 50%; }
+.mascots-stage img { object-fit: contain; padding: 7%; box-sizing: border-box; }
+.mascots-stage [hidden] { display: none; }
+.mascots-status { position: absolute; inset-inline: 0; bottom: 4%; margin: 0; text-align: center; color: #3b5a4d; font-size: .85rem; pointer-events: none; }
 
-.mascots-actions { display: flex; justify-content: center; gap: 10px; }
-.mascots-actions button[aria-pressed="true"] { background: #f6f1e1; color: #223a32; }
+.mascots-clips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mascots-clips button { padding: 8px 14px; font-size: .9rem; }
+.mascots-clips button[aria-pressed="true"] { background: #f6f1e1; color: #223a32; }
 
 .mascots-info { display: grid; gap: 6px; }
 .mascots-info h3 { margin: 0; font-size: 1.4rem; text-align: center; letter-spacing: .04em; }
@@ -51,9 +52,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .mascots { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .mascots-header, .mascots-picker { grid-column: 1 / -1; }
-  .mascots-stage { grid-row: 3 / 5; }
-  .mascots-stage img { width: min(40vw, 62vh, 320px); }
+  .mascots-stage { grid-row: 3 / 5; width: min(40vw, 62vh, 320px); }
   .mascots-info { grid-row: 3; align-content: start; }
-  .mascots-actions { grid-row: 4; }
+  .mascots-clips { grid-row: 4; }
 }
-@media (prefers-reduced-motion: reduce) { .mascots-stage img { transition: none; } }

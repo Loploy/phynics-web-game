@@ -1,0 +1,90 @@
+/* 로딩 화면: 모눈종이 배경 위에서 마스코트 4명이 진행선을 따라 달림 */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  color: #fff5db;
+  background:
+    linear-gradient(rgba(131, 165, 146, .16) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(131, 165, 146, .16) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(circle at 50% 38%, #2f5c4d 0%, #1b332c 62%, #12231e 100%);
+  transition: opacity .5s ease;
+}
+.loading[hidden] { display: none; }
+.loading.ld-out { opacity: 0; pointer-events: none; }
+
+.ld-head { padding: max(28px, 7vh) 20px 0; text-align: center; }
+.ld-title { margin: 0; font-size: clamp(2.2rem, 11vw, 3.4rem); font-weight: 900; letter-spacing: .06em; line-height: 1; }
+.ld-title span { color: #5ee6ff; }
+.ld-sub { margin: 10px 0 0; color: #e3f0e0; font-size: 1.05rem; font-weight: 700; letter-spacing: .18em; }
+
+/* 배경에 천천히 떠다니는 물리 공식 */
+.ld-formulas { position: absolute; inset: 0; pointer-events: none; }
+.ld-formulas span {
+  position: absolute; color: rgba(255, 245, 219, .14); font-weight: 800; white-space: nowrap;
+  font-family: "Cambria Math", "Times New Roman", serif;
+  animation: ld-float 9s ease-in-out infinite alternate;
+}
+@keyframes ld-float { from { transform: translateY(0) rotate(var(--tilt, 0deg)); } to { transform: translateY(-14px) rotate(var(--tilt, 0deg)); } }
+
+.ld-stage { position: relative; }
+
+/* 진행선과 마스코트가 놓이는 영역 */
+/* 트랙을 화면 아래쪽 1/3 지점에 둬 위쪽 빈 공간이 덜 비어 보이게 함 */
+.ld-track { position: absolute; inset-inline: 0; bottom: 18%; height: 190px; }
+.ld-track canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ld-mascots { position: absolute; inset: 0; --ld-w: 84px; }
+.ld-bubble { --ld-w: 84px; }
+.ld-mascot {
+  position: absolute; left: 0; bottom: 36px; width: var(--ld-w); height: calc(var(--ld-w) * 192 / 177);
+  will-change: transform;
+}
+.ld-mascot i {
+  display: block; width: 100%; height: 100%;
+  background-repeat: no-repeat; background-size: calc(var(--ld-w) * 8) 100%;
+  animation: ld-run .667s steps(8) infinite;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .28));
+}
+.ld-mascot[data-id="core"] i { background-image: url("../assets/mascots/sprites/core-run.png"); }
+.ld-mascot[data-id="pulse"] i { background-image: url("../assets/mascots/sprites/pulse-run.png"); }
+.ld-mascot[data-id="nutty"] i { background-image: url("../assets/mascots/sprites/nutty-run.png"); }
+.ld-mascot[data-id="spani"] i { background-image: url("../assets/mascots/sprites/spani-run.png"); }
+/* 프레임 8장을 한 칸(--ld-w)씩 밀어 넘김. 퍼센트로 하면 칸이 어긋남 */
+@keyframes ld-run { from { background-position: 0 0; } to { background-position: calc(var(--ld-w) * -8) 0; } }
+/* 도착하면 달리기 대신 가만히 선 그림으로 바꿈 */
+.loading.ld-done .ld-mascot i { animation: none; background-size: 100% 100%; background-position: 0 0; }
+.loading.ld-done .ld-mascot[data-id="core"] i { background-image: url("../assets/mascots/sprites/core-idle.png"); }
+.loading.ld-done .ld-mascot[data-id="pulse"] i { background-image: url("../assets/mascots/sprites/pulse-idle.png"); }
+.loading.ld-done .ld-mascot[data-id="nutty"] i { background-image: url("../assets/mascots/sprites/nutty-idle.png"); }
+.loading.ld-done .ld-mascot[data-id="spani"] i { background-image: url("../assets/mascots/sprites/spani-idle.png"); }
+
+.ld-bubble {
+  position: absolute; left: 0; bottom: calc(36px + var(--ld-w) * 192 / 177 + 8px);
+  max-width: 220px; padding: 7px 12px; border-radius: 14px; background: #f6f1e1; color: #223a32;
+  font-size: .9rem; font-weight: 800; white-space: nowrap; will-change: transform;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25));
+}
+.ld-bubble::after {
+  content: ""; position: absolute; left: 22px; bottom: -7px; width: 14px; height: 14px; background: inherit;
+  transform: rotate(45deg); border-radius: 3px;
+}
+
+.ld-foot { padding: 0 20px max(28px, 6vh); text-align: center; display: grid; gap: 6px; }
+.ld-percent { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #5ee6ff; }
+.ld-tip { margin: 0; min-height: 1.4em; color: #c9e0c9; font-size: .95rem; transition: opacity .3s ease; }
+.ld-tip.ld-fade { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-formulas span { animation: none; }
+  .ld-mascot i { animation: none; background-size: 100% 100%; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .ld-head { padding-top: 12px; }
+  .ld-title { font-size: 1.8rem; }
+  .ld-sub { display: none; }
+  .ld-track { height: 160px; bottom: 0; }
+  .ld-foot { padding-bottom: 10px; grid-template-columns: auto 1fr; align-items: center; text-align: left; }
+}
