@@ -25,8 +25,8 @@
   const minMs = 3400;
   // 도착한 뒤 사라지기까지 마스코트가 뛰며 기뻐하는 시간
   const celebrateMs = 1100;
-  // TIP 문구가 바뀌는 간격. 처음 2.3초가 짧다는 피드백으로 0.4배 늘린 값(2300×1.4)
-  const tipIntervalMs = 3220;
+  // TIP 문구가 바뀌는 간격. 처음 2.3초가 짧다는 피드백으로 사용자가 3초로 정함
+  const tipIntervalMs = 3000;
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
   const margin = 26;
   const gap = 58;
