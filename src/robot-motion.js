@@ -8,49 +8,88 @@
 (() => {
   "use strict";
 
-  const rad = Math.PI * 2;
+  const fullTurn = Math.PI * 2;
+  // 정지 후 중심 자세를 거쳐 다음 동작이 시작되도록 짧은 전환 시간 적용
+  const returnToRestMs = 220;
+  const fadeInMs = 260;
+
+  // 한쪽 다리의 착지 → 지지 → 뒤로 밀기 → 무릎 굽혀 회수 → 앞으로 펴기
+  // 80%의 37°/-76°는 무릎 굽혀 보기와 같은 자세임. 뒤쪽 끝은 보폭이 보이도록 -47°까지 사용함
+  const walkLeg = [
+    [0, 32, -5], [.16, 14, -11], [.52, -47, -6],
+    [.8, 37, -76], [.92, 42, -22], [1, 32, -5],
+  ];
+
+  // 뻗기 → 손 모으기 → 들어 올려 당기기 → 잠시 유지 → 놓기. 각도는 어깨, 팔꿈치, 어깨 수평 회전, 집게 순
+  const grabArms = [
+    [0, 14, 8, 0, 0], [.24, 76, 10, 3, 0], [.4, 79, 10, 28, 29],
+    [.62, 34, 85, 20, 29], [.71, 34, 85, 20, 29],
+    [.83, 37, 65, 6, 0], [1, 14, 8, 0, 0],
+  ];
+
+  /** 자세 사이를 보간할 때 시작과 끝에서 속도를 낮춤. */
+  function ease(progress) {
+    return progress * progress * (3 - 2 * progress);
+  }
+
+  /** 한 주기의 진행률에 맞춰 인접한 자세의 관절 각도를 보간함. */
+  function samplePose(frames, phase) {
+    const next = frames.findIndex(([at]) => phase < at);
+    const [start, ...angles] = frames[next - 1];
+    const [end, ...target] = frames[next];
+    const blend = ease((phase - start) / (end - start));
+    return angles.map((angle, index) => angle + (target[index] - angle) * blend);
+  }
 
   /**
    * 동작 정의. pose(t)는 시간(초)을 받아 [슬롯, 축, 각도] 목록을 돌려줌.
-   * 걷기 보폭은 1.1초, 흔들기는 0.8초 주기임(눈으로 보기 편한 속도로 정한 값).
+   * 걷기는 1.2초에 좌우 한 걸음씩, 손 흔들기는 .7초에 한 왕복으로 설정함.
    */
   const motions = {
     walk: t => {
-      const phase = Math.sin(t * rad / 1.1);
-      // 다리 각도는 양수가 앞, 음수가 뒤. 앞은 30°, 뒤는 55°까지
-      const swing = value => (value > 0 ? value * 30 : value * 55);
-      // 무릎 각도는 음수가 굽힘(무릎 굽혀 보기의 hip +37°, knee -76°와 같은 방향).
-      // 발을 앞으로 내밀 때(다리가 앞에 있는 구간) 그 자세처럼 굽히고, 뒤로 밀 때는 곧게 폄
-      const bend = value => -Math.max(0, value) * 70;
-      // 한쪽 다리가 앞으로 갈 때 반대쪽 팔이 앞으로 가야 자연스러워 보임
+      const phase = t / 1.2 % 1;
+      const [leftHip, leftKnee] = samplePose(walkLeg, phase);
+      const [rightHip, rightKnee] = samplePose(walkLeg, (phase + .5) % 1);
+      // 상체 흔들림이 과하지 않도록 반대쪽 발에 맞춰 팔을 ±21°로 움직임
+      const arm = Math.cos((phase - .04) * fullTurn) * 21;
       return [
-        ["left-hip", "base", swing(phase)], ["right-hip", "base", swing(-phase)],
-        ["left-hip", "tip", bend(phase)], ["right-hip", "tip", bend(-phase)],
-        ["left-shoulder", "base", -phase * 30], ["right-shoulder", "base", phase * 30],
+        ["left-hip", "base", leftHip], ["right-hip", "base", rightHip],
+        ["left-hip", "tip", leftKnee], ["right-hip", "tip", rightKnee],
+        ["left-shoulder", "base", -arm], ["right-shoulder", "base", arm],
       ];
     },
-    // 팔을 머리 옆(약 115°, 머리를 뚫지 않는 높이)까지 옆으로 들어 올린 채 손을 좌우로 흔듦. 옆으로 들기(side) 축을 씀
+    // 위팔은 바깥쪽에 두고 아래팔로 좌우 왕복함. 약간 앞으로 들면 옆에서도 손이 보임
     wave: t => [
-      ["right-shoulder", "side", 115 + Math.sin(t * rad / 0.7) * 20],
-      ["right-shoulder", "tip", 0],
+      ["right-shoulder", "base", 22],
+      ["right-shoulder", "side", -78 + Math.sin(t * fullTurn / .7) * 3],
+      ["right-shoulder", "tipSide", -90 - Math.sin(t * fullTurn / .7) * 22],
     ],
     cheer: t => {
-      const up = 135 + Math.sin(t * rad / 0.7) * 12;
+      // 1.1초 주기로 팔을 들어 올림. 위에서도 머리 양쪽에 여유를 두고 V자 유지
+      const lift = (1 - Math.cos(t * fullTurn / 1.1)) * .5;
+      const spread = -132 - lift * 22;
+      const elbow = 24 - lift * 14;
       return [
-        ["left-shoulder", "base", up], ["right-shoulder", "base", up],
-        ["left-shoulder", "tip", 10], ["right-shoulder", "tip", 10],
+        ["left-shoulder", "base", 10], ["right-shoulder", "base", 10],
+        ["left-shoulder", "side", spread], ["right-shoulder", "side", spread],
+        ["left-shoulder", "tip", elbow], ["right-shoulder", "tip", elbow],
       ];
     },
     grab: t => {
-      // 팔을 뻗었다가 접으며 집게를 오므리는 반복. 집게 축이 없는 부품은 무시됨
-      const phase = (Math.sin(t * rad / 1.6) + 1) / 2;
+      // 뻗기와 놓기가 구분되도록 2초 주기 사용. 집게 축이 없는 부품은 모으는 자세만 적용됨
+      const [shoulder, elbow, reach, grip] = samplePose(grabArms, t / 2 % 1);
       return [
-        ["left-shoulder", "base", 20 + phase * 50], ["right-shoulder", "base", 20 + phase * 50],
-        ["left-shoulder", "tip", phase * 40], ["right-shoulder", "tip", phase * 40],
-        ["left-shoulder", "grip", phase * 30], ["right-shoulder", "grip", phase * 30],
+        ["left-shoulder", "base", shoulder], ["right-shoulder", "base", shoulder],
+        ["left-shoulder", "tip", elbow], ["right-shoulder", "tip", elbow],
+        ["left-shoulder", "yaw", reach], ["right-shoulder", "yaw", reach],
+        ["left-shoulder", "grip", grip], ["right-shoulder", "grip", grip],
       ];
     },
-    turn: t => [["body", "yaw", Math.sin(t * rad / 2.4) * 40]],
+    turn: t => {
+      // 골반 연결부가 다리에서 크게 벗어나지 않게 ±28°로 제한하고 시선은 살짝 남김
+      const waist = Math.sin(t * fullTurn / 2.4) * 28;
+      return [["body", "yaw", waist], ["neck", "yaw", -waist * .25]];
+    },
   };
 
   /**
@@ -61,39 +100,52 @@
    * @returns {{play: Function, stop: Function}}
    */
   function createMotionPlayer(view, equipped) {
-    let frameId = 0;
-    let used = new Set();
+    let frameId;
+    const controlled = new Map();
 
-    /** 이번 동작에서 건드린 관절을 0도로 되돌림 */
-    function reset() {
-      for (const key of used) {
-        const [slot, axis] = key.split("|");
-        view.setJoint(slot, axis, 0);
-      }
-      used = new Set();
-    }
-
+    /** 이번 동작에서 건드린 관절을 서서히 0도로 되돌림. */
     function stop() {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-      reset();
+      play();
     }
 
-    /** 이름의 동작을 재생함. 재생 중인 동작이 있으면 정지하고 바꿈 */
+    /** 현재 자세에서 0도로 복귀한 뒤 다음 동작을 서서히 재생함. */
     function play(name) {
-      stop();
-      const motion = motions[name];
-      if (!motion) return;
+      if (frameId !== undefined) cancelAnimationFrame(frameId);
+      frameId = undefined;
+      const motion = Object.hasOwn(motions, name) ? motions[name] : undefined;
+      const outgoing = [...controlled.values()].map(([slot, axis]) => [slot, axis, view.getJoint(slot, axis)]);
+      if (!motion && !outgoing.length) return;
+      const returnMs = outgoing.some(([, , angle]) => angle !== 0) ? returnToRestMs : 0;
       const start = performance.now();
-      const step = now => {
-        const pose = motion((now - start) / 1000);
-        for (const [slot, axis, angle] of pose) {
+
+      /** 복귀와 진입을 순서대로 계산해 서로 다른 팔 자세가 섞이지 않게 함. */
+      function step(now) {
+        frameId = undefined;
+        const elapsed = Math.max(0, now - start);
+        if (elapsed < returnMs) {
+          const remaining = 1 - ease(elapsed / returnMs);
+          for (const [slot, axis, angle] of outgoing) view.setJoint(slot, axis, angle * remaining);
+          frameId = requestAnimationFrame(step);
+          return;
+        }
+        if (outgoing.length) {
+          for (const [slot, axis] of outgoing) view.setJoint(slot, axis, 0);
+          outgoing.length = 0;
+          controlled.clear();
+        }
+        if (!motion) return;
+        const motionTime = elapsed - returnMs;
+        const blend = ease(Math.min(1, motionTime / fadeInMs));
+        for (const [slot, axis, angle] of motion(motionTime / 1000)) {
           if (!equipped.has(slot)) continue;
-          used.add(slot + "|" + axis);
-          view.setJoint(slot, axis, angle);
+          const key = slot + "|" + axis;
+          if (!controlled.has(key)) controlled.set(key, [slot, axis, view.getJoint(slot, axis)]);
+          const [, , initial] = controlled.get(key);
+          view.setJoint(slot, axis, blend === 1 ? angle : initial + (angle - initial) * blend);
         }
         frameId = requestAnimationFrame(step);
-      };
+      }
+
       frameId = requestAnimationFrame(step);
     }
 

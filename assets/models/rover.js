@@ -74,6 +74,7 @@
           attribute float limb;
           uniform vec2 angles;
           uniform vec2 partMotion;
+          uniform float tipSide;
           uniform vec4 jaw;
           uniform vec3 mountAt;
           uniform vec3 pivot;
@@ -104,7 +105,8 @@
             if (limb > 0.5) p = hinge(p, hip, angles.x);
             surface = point - mountAt;
             p = hinge(p, mountAt + jaw.xyz, jaw.w);
-            p = rotateAxis(p-mountAt-pivot,spinAxis,rotation.x) + pivot + shift;
+            p = rotateAxis(p-mountAt-pivot,vec3(0.0,1.0,0.0),tipSide);
+            p = rotateAxis(p,spinAxis,rotation.x) + pivot + shift;
             p = hinge(p,vec3(0.0),rotation.y);
             p.z *= partMotion.y;
             p = rotateAxis(p,vec3(0.0,1.0,0.0),partMotion.x);
@@ -181,7 +183,7 @@
         gl.enableVertexAttribArray(input);
         gl.vertexAttribPointer(input, count, gl.FLOAT, false, 28, offset);
       }
-      return Object.fromEntries(["right","up","toward","focus","scale","angles","hip","knee","mountAt","pivot","spinAxis","shift","rotation","yawAngles","motif","finishType","partMotion","opacity","jaw"].map(name => [name,gl.getUniformLocation(program,name)]));
+      return Object.fromEntries(["right","up","toward","focus","scale","angles","hip","knee","mountAt","pivot","spinAxis","shift","rotation","yawAngles","motif","finishType","partMotion","tipSide","opacity","jaw"].map(name => [name,gl.getUniformLocation(program,name)]));
     }
 
     /** 팔레트 선택을 전체 조립 메시로 반영함. */
@@ -310,7 +312,9 @@
     /** 부품의 고정 외장과 가동 조각에 각각 회전축과 변위를 지정함. */
     function drawPiece(range) {
       const {part, slotId, group, centerZ, at, center, name} = range;
-      let pivot=[0,0,0], shift=[0,0,0], axis=[1,0,0], spin=0, base=0;
+      const shoulder=slotId.endsWith("-shoulder");
+      const mirrored=slotId.startsWith("left") ? -1 : 1;
+      let pivot=[0,0,0], shift=[0,0,0], axis=[1,0,0], spin=0, base=0, tipSide=0;
       // +Y forward: the lower tread travels toward -Y.
       const distance=-driveTime*12;
       if (part === "solar-pack" && range.joint.length) {
@@ -350,6 +354,8 @@
         if (distal) {
           pivot=range.joint.length ? range.joint : [0,0,hingeZ];
           spin=(angle.tip ?? 0)*Math.PI/180;
+          // 아래팔의 옆굽힘을 팔꿈치 중심과 어깨 회전 이전 좌표에 적용함.
+          if (shoulder) tipSide=(angle.tipSide ?? 0)*Math.PI/180*mirrored;
         }
       } else if (range.joint.length && (part.endsWith("-tail") || part==="rex-head" || part==="brachio-head")) {
         pivot=range.joint;
@@ -360,19 +366,21 @@
       gl.uniform3fv(renderer.shift,shift);
       gl.uniform3fv(renderer.spinAxis,axis);
       gl.uniform2f(renderer.rotation,spin,base);
+      gl.uniform1f(renderer.tipSide,tipSide);
       const jaw = range.jaw;
       if (jaw) gl.uniform4f(renderer.jaw,...jaw,-(joints.get(slotId)?.grip ?? 0)*Math.PI/180);
       else gl.uniform4f(renderer.jaw,0,0,0,0);
       gl.uniform1f(renderer.opacity,range.opacity);
       // 박수 팔은 양쪽 어깨를 반대로 기울이고, 스프링은 골반 축 아래에서 압축함.
       const cycle=(1-Math.cos(driveTime*5))*.5;
-      const clap=part==="clap-arm" ? cycle*.78*(slotId.startsWith("left") ? -1 : 1) : 0;
-      // 어깨의 옆으로 들기(side). 앞을 향한 축으로 돌려 손을 좌우로 흔들 수 있게 함. 왼쪽은 부호를 반대로 해 양쪽이 같은 방향으로 벌어짐
-      const side=(joints.get(slotId)?.side ?? 0)*Math.PI/180*(slotId.startsWith("left") ? -1 : 1);
+      const clap=part==="clap-arm" ? cycle*.78*mirrored : 0;
+      // 앞을 향한 축을 중심으로 회전함. 좌우 부호를 맞추면 음수에서 두 팔이 바깥을 향함.
+      const side=(joints.get(slotId)?.side ?? 0)*Math.PI/180*mirrored;
       gl.uniform2f(renderer.partMotion,clap+side,part==="spring-leg" ? 1-cycle*.18 : 1);
-      const neckYaw = slotId === "neck" ? joints.get("neck")?.yaw ?? 0 : 0;
+      // 목과 어깨를 수평 회전함. 어깨는 양수에서 앞으로 뻗은 두 손이 가까워짐.
+      const localYaw = slotId === "neck" || shoulder ? joints.get(slotId)?.yaw ?? 0 : 0;
       const waistYaw = slotId.endsWith("-hip") ? 0 : joints.get("body")?.yaw ?? 0;
-      gl.uniform2f(renderer.yawAngles,neckYaw*Math.PI/180,waistYaw*Math.PI/180);
+      gl.uniform2f(renderer.yawAngles,localYaw*Math.PI/180*(shoulder ? mirrored : 1),waistYaw*Math.PI/180);
       gl.uniform1f(renderer.finishType,range.finish);
       gl.drawArrays(gl.TRIANGLES,range.first,range.count);
     }
