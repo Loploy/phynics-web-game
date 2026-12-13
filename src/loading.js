@@ -30,6 +30,14 @@
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
   const margin = 26;
   const gap = 58;
+  // 마스코트 달리기 랜덤 설정(로딩을 시작할 때마다 새로 뽑음)
+  const runRandom = {
+    speedSpread: 0.15,       // 기준 속도에서 ±15%
+    minGapPx: 54,            // 서로 이 거리보다 가까워지지 않게 밀어냄(마스코트 폭 84px의 약 65%). 위치 간격 58보다 작아야 도착 때 줄이 흐트러지지 않음
+    burstEverySec: [1.6, 3.2], // 한 명이 잠깐 치고 나가는 간격 범위(초)
+    burstPx: 40,             // 치고 나가는 거리
+    burstSec: 0.9,           // 치고 나가는 데 걸리는 시간
+  };
 
   // 로딩 팁: 로봇·물리 상식과 이 게임의 실제 동작 안내를 섞음. 말투는 "~한다."로 통일함
   // 확률·가격 같은 수치는 아직 확정이 아니므로 넣지 않음
@@ -86,11 +94,37 @@
   ];
   // 마스코트별 앞서거니 뒤서거니 하는 위상과 기본 순서
   const mascots = [
-    { id: "spani", order: 0, phase: 0.0, speed: 1.00 },
-    { id: "pulse", order: 1, phase: 1.9, speed: 0.93 },
-    { id: "core", order: 2, phase: 3.7, speed: 1.07 },
-    { id: "nutty", order: 3, phase: 5.2, speed: 0.89 },
+    { id: "spani", order: 0, phase: 0.0, speed: 1.00, baseSpeed: 1.00 },
+    { id: "pulse", order: 1, phase: 1.9, speed: 0.93, baseSpeed: 0.93 },
+    { id: "core", order: 2, phase: 3.7, speed: 1.07, baseSpeed: 1.07 },
+    { id: "nutty", order: 3, phase: 5.2, speed: 0.89, baseSpeed: 0.89 },
   ];
+  // 현재 진행 중인 치고 나가기(없으면 null)와 다음 치고 나가기 시각
+  let burst = null;
+  let nextBurstAt = 0;
+
+  /** [min, max] 범위의 무작위 수 */
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  /** 로딩 시작 때 순서·위상·속도를 새로 뽑음. 동작 줄이기 설정에서는 기준값 그대로 둠 */
+  function rollMascots() {
+    burst = null;
+    nextBurstAt = randomBetween(...runRandom.burstEverySec);
+    const slots = [0, 1, 2, 3];
+    if (!reducedMotion) {
+      for (let i = slots.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [slots[i], slots[j]] = [slots[j], slots[i]];
+      }
+    }
+    mascots.forEach((mascot, index) => {
+      mascot.order = slots[index];
+      mascot.phase = reducedMotion ? mascot.phase : Math.random() * Math.PI * 2;
+      mascot.speed = reducedMotion ? mascot.baseSpeed : mascot.baseSpeed * (1 + randomBetween(-runRandom.speedSpread, runRandom.speedSpread));
+    });
+  }
 
   let frameId = 0;
   let startTime = 0;
@@ -256,19 +290,33 @@
   /** 마스코트와 말풍선 위치를 갱신함 */
   function placeMascots(time, progress, width, done) {
     const head = leaderX(progress, width);
-    for (const mascot of mascots) {
+    // 가끔 무작위 한 명이 잠깐 앞으로 치고 나감
+    if (!reducedMotion && !done && time >= nextBurstAt) {
+      burst = { id: mascots[Math.floor(Math.random() * mascots.length)].id, start: time };
+      nextBurstAt = time + randomBetween(...runRandom.burstEverySec);
+    }
+    if (burst && (done || time - burst.start > runRandom.burstSec)) burst = null;
+    const spots = mascots.map(mascot => {
       // 기본 간격에 사인파 흔들림을 더해 서로 추월하는 느낌을 냄
       const wobble = reducedMotion || done ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * 0.55;
+      const rush = burst && burst.id === mascot.id ? Math.sin(Math.PI * (time - burst.start) / runRandom.burstSec) * runRandom.burstPx : 0;
       // head는 진행선 끝이므로 맨 앞 마스코트가 그 앞에 걸치도록 몸 너비의 절반쯤 뒤로 당김.
-      // 오른쪽 끝에서 잘리거나 서로 포개지지 않게 화면 안쪽으로 제한함.
-      let x = head - 46 - mascot.order * gap + wobble;
-      x = Math.max(margin - 10, Math.min(width - margin - 74, x));
+      // 시작 때는 줄 뒤쪽이 화면 왼쪽 밖에서 들어오도록 왼쪽 한계를 넉넉히 둠. 오른쪽은 잘리지 않게 제한함.
+      const x = Math.max(-40, Math.min(width - margin - 74, head - 46 - mascot.order * gap + wobble + rush));
+      return { mascot, x };
+    });
+    // 앞에서부터 보며 너무 가까우면 뒤쪽을 밀어냄. 추월은 되지만 완전히 포개지지는 않음
+    spots.sort((a, b) => b.x - a.x);
+    for (let i = 1; i < spots.length; i++) {
+      spots[i].x = Math.min(spots[i].x, spots[i - 1].x - runRandom.minGapPx);
+    }
+    for (const { mascot, x } of spots) {
       const bob = reducedMotion ? 0 : Math.abs(Math.sin(time * 9.4 * mascot.speed + mascot.phase)) * 7;
       const hop = done ? Math.abs(Math.sin((time - finishedAt) * 7 + mascot.phase)) * 26 : 0;
       const element = dom.get(mascot.id);
       element.style.transform = `translate(${x}px, ${-(done ? hop : bob)}px)`;
       // 앞에 있는 마스코트가 위에 보이게 함
-      element.style.zIndex = String(Math.round(x));
+      element.style.zIndex = String(Math.round(x) + 100);
     }
   }
 
@@ -344,6 +392,7 @@
     shown = 0;
     finishedAt = 0;
     waitingTouch = false;
+    rollMascots();
     tipText.classList.remove("ld-start");
     tipIndex = pickTipIndex(-1);
     showTip();
