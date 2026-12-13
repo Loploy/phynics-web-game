@@ -41,6 +41,15 @@
   const minigameTitle = document.querySelector("#minigame-title");
   const dispatchList = document.querySelector("#dispatch-list");
   const dispatchEmpty = document.querySelector("#dispatch-empty");
+  const dispatchDialog = document.querySelector("#dispatch-dialog");
+  const dispatchDialogTitle = document.querySelector("#dispatch-dialog-title");
+  const dispatchNeed = document.querySelector("#dispatch-dialog-need");
+  const dispatchRobots = document.querySelector("#dispatch-robots");
+  const dispatchResult = document.querySelector("#dispatch-result");
+  const bestScores = new Map();
+  const dispatchMissions = document.querySelector("#dispatch-missions");
+  const dispatchOpen = document.querySelector("#dispatch-open");
+  const dispatchCount = document.querySelector("#dispatch-count");
   const tabButtons = [...document.querySelectorAll("#game-tabs button")];
   let robotSerial = 0;
 
@@ -194,12 +203,31 @@
     saveRobots(store.get().robots.map(item => item.id === robot.id ? { ...item, name } : item));
   }
 
-  /** 저장된 로봇을 선택한 미션에 파견해 점수를 보여 줌. 코인 지급은 보상 설계가 정해진 뒤 연결함 */
-  function dispatchSaved(robot, select, result) {
-    const mission = missions[Number(select.value)];
+  /** 선택한 미션에 로봇을 파견해 점수와 항목별 판정을 팝업에 보여 줌. 코인 지급은 보상 설계가 정해진 뒤 연결함 */
+  function dispatchSaved(robot, mission) {
     const { score, detail } = workshop.evaluateRobot(mission, robot.parts);
-    result.hidden = false;
-    result.textContent = [score + "점 / " + missionScoring.maxScore + "점", ...detail].join("\n");
+    // 최고점은 이번 접속 중에만 기억함. 저장·횟수 제한은 방식이 정해진 뒤 추가함
+    bestScores.set(mission, Math.max(score, bestScores.get(mission) ?? 0));
+    dispatchResult.hidden = false;
+    dispatchResult.textContent = [robot.name + " · " + score + "점 / " + missionScoring.maxScore + "점", ...detail].join("\n");
+    renderDispatchList();
+  }
+
+  /** 미션 카드를 눌렀을 때 로봇 선택 팝업을 엶 */
+  function openDispatchDialog(mission) {
+    const robots = store.get().robots;
+    dispatchDialogTitle.textContent = mission.title;
+    dispatchNeed.textContent = "필요: " + mission.checks.map(check => check.label).join(" · ");
+    dispatchResult.hidden = true;
+    dispatchEmpty.hidden = robots.length > 0;
+    dispatchRobots.replaceChildren(...robots.map(robot => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = robot.name;
+      button.addEventListener("click", () => dispatchSaved(robot, mission));
+      return button;
+    }));
+    dispatchDialog.showModal();
   }
 
   /** 로봇 한 줄을 만듦: 이름·부품 요약·불러오기·이름 변경·삭제 (파견은 미니게임 탭에서 함) */
@@ -237,30 +265,30 @@
     return entry;
   }
 
-  /** 미니게임 탭의 파견 목록을 그림: 로봇마다 미션 선택과 파견 버튼, 점수 결과 */
+  /** 미니게임 탭의 파견 카드를 눌러 미션 목록을 엶 */
+  function openDispatchMissions() {
+    renderDispatchList();
+    dispatchMissions.showModal();
+  }
+
+  /** 파견 미션 카드 목록을 그림: 카드마다 미션 이름, 필요한 능력, 이번 접속 최고점 */
   function renderDispatchList() {
-    const robots = store.get().robots;
-    dispatchEmpty.hidden = robots.length > 0;
-    dispatchList.replaceChildren(...robots.map(robot => {
-      const entry = document.createElement("div");
-      const name = document.createElement("strong");
-      const row = document.createElement("div");
-      const result = document.createElement("output");
-      const select = document.createElement("select");
-      const send = document.createElement("button");
-      entry.className = "robot-entry";
-      row.className = "robot-entry-row";
-      result.className = "robot-dispatch-result";
-      result.hidden = true;
-      name.textContent = robot.name;
-      select.setAttribute("aria-label", "파견할 미션");
-      missions.forEach((mission, index) => select.append(new Option(mission.title, String(index))));
-      send.type = "button";
-      send.textContent = "파견";
-      send.addEventListener("click", () => dispatchSaved(robot, select, result));
-      row.append(select, send);
-      entry.append(name, row, result);
-      return entry;
+    dispatchCount.textContent = "미션 " + missions.length + "개";
+    dispatchList.replaceChildren(...missions.map(mission => {
+      const card = document.createElement("button");
+      const title = document.createElement("strong");
+      const need = document.createElement("small");
+      const best = document.createElement("span");
+      card.type = "button";
+      card.className = "dispatch-card";
+      card.setAttribute("aria-haspopup", "dialog");
+      title.textContent = mission.title;
+      need.textContent = mission.checks.map(check => check.label).join(" · ");
+      best.className = "dispatch-best";
+      best.textContent = bestScores.has(mission) ? "최고 " + bestScores.get(mission) + "점" : "미도전";
+      card.append(title, need, best);
+      card.addEventListener("click", () => openDispatchDialog(mission));
+      return card;
     }));
   }
 
@@ -310,6 +338,8 @@
   poseButton.addEventListener("click", () => document.querySelector("#pose-open").click());
   robotsButton.addEventListener("click", openRobotList);
   robotList.addEventListener("close", () => robotsButton.focus());
+  dispatchOpen.addEventListener("click", openDispatchMissions);
+  dispatchMissions.addEventListener("close", () => dispatchOpen.focus());
   // 장착이 바뀌면 부품 선택 팝업이 닫히므로 그때 제작 버튼 상태를 갱신함.
   document.querySelector("#part-picker").addEventListener("close", refreshActions);
 })();

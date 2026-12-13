@@ -351,13 +351,17 @@
   </section>
   <section id="minigame" class="minigame" aria-labelledby="minigame-title" hidden>
     <h2 id="minigame-title" tabindex="-1">미니게임</h2>
-    <section class="dispatch-panel" aria-labelledby="dispatch-title">
-      <h3 id="dispatch-title">파견</h3>
-      <p>만든 로봇을 미션에 보내 점수를 받습니다.</p>
-      <div id="dispatch-list" class="dispatch-list"></div>
-      <p id="dispatch-empty" class="dispatch-empty">아직 제작한 로봇이 없습니다. 조립 탭에서 로봇을 만들어 보세요.</p>
-    </section>
-    <p class="minigame-soon">다른 미니게임은 준비 중</p>
+    <div class="minigame-cards">
+      <button id="dispatch-open" class="minigame-card is-main" type="button" aria-haspopup="dialog" aria-controls="dispatch-missions">
+        <strong>파견</strong>
+        <small>만든 로봇을 미션에 보내 점수를 받습니다.</small>
+        <span id="dispatch-count" class="dispatch-best"></span>
+      </button>
+      <div class="minigame-card is-soon" aria-disabled="true">
+        <strong>다른 미니게임</strong>
+        <small>준비 중</small>
+      </div>
+    </div>
   </section>
   <button id="game-menu" class="game-menu-float game-only" type="button">메뉴</button>
   <nav id="game-tabs" class="game-tabs game-only" aria-label="게임 화면">
@@ -375,6 +379,20 @@
         <button id="craft-ok" class="dispatch" type="submit" value="ok">제작</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="dispatch-missions" aria-labelledby="dispatch-missions-title">
+    <h2 id="dispatch-missions-title">파견 미션</h2>
+    <div id="dispatch-list" class="dispatch-list"></div>
+    <form method="dialog"><button class="close" type="submit">닫기</button></form>
+  </dialog>
+  <dialog id="dispatch-dialog" class="dispatch-dialog" aria-labelledby="dispatch-dialog-title">
+    <h2 id="dispatch-dialog-title">파견</h2>
+    <p id="dispatch-dialog-need" class="dispatch-need"></p>
+    <p>보낼 로봇을 고르세요.</p>
+    <div id="dispatch-robots" class="part-options"></div>
+    <p id="dispatch-empty" class="dispatch-empty">아직 제작한 로봇이 없습니다. 조립 탭에서 로봇을 만들어 보세요.</p>
+    <output id="dispatch-result" class="robot-dispatch-result" hidden></output>
+    <form method="dialog"><button class="close" type="submit">닫기</button></form>
   </dialog>
   <dialog id="robot-list" aria-labelledby="robot-list-title">
     <h2 id="robot-list-title">내 로봇</h2>
