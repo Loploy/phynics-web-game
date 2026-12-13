@@ -14,7 +14,6 @@
   if (!root) return;
   const canvas = root.querySelector("#loading-canvas");
   const mascotBox = root.querySelector("#loading-mascots");
-  const bubble = root.querySelector("#loading-bubble");
   const percentText = root.querySelector("#loading-percent");
   const tipText = root.querySelector("#loading-tip");
   // 진행 상태는 로딩 화면 루트(role=progressbar)에 표시함
@@ -29,23 +28,49 @@
   const margin = 26;
   const gap = 58;
 
+  // 로딩 팁: 로봇·물리 상식과 이 게임의 실제 동작 안내를 섞음. 말투는 "~한다."로 통일함
+  // 확률·가격 같은 수치는 아직 확정이 아니므로 넣지 않음
   const tips = [
-    "용수철은 늘수록 더 세게 튐", "급정거하면 몸은 앞으로", "회로가 끊기면 전류도 멈춰",
-    "소리는 공기 타고 가는 파동", "중력 특기, 아래로 당기기", "보통 나사는 오른쪽으로 조여",
-    "긴 진자는 천천히 왔다 갔다", "같은 힘이면 가벼운 게 빨리 가속", "전압 같고 저항 작으면 전류 큼",
-    "마찰이 크면 잘 안 미끄러져", "모터는 전기로 빙글 돌아", "빛은 물속에서 공기보다 느려",
+    // 로봇·물리 상식
+    "용수철은 많이 늘릴수록 더 세게 튀어 오른다.",
+    "급정거하면 몸은 계속 앞으로 가려 한다. 이것이 관성이다.",
+    "회로가 끊기면 전류도 함께 멈춘다.",
+    "소리는 공기를 타고 가는 파동이다.",
+    "같은 힘이라면 가벼운 물체가 더 빨리 가속한다.",
+    "마찰이 크면 물체는 잘 미끄러지지 않는다.",
+    "모터는 전기가 만드는 자석의 힘으로 돈다.",
+    "긴 진자일수록 천천히 왔다 갔다 한다.",
+    "전압이 같다면 저항이 작을수록 전류는 커진다.",
+    "무게중심이 낮은 로봇은 잘 넘어지지 않는다.",
+    "바퀴가 크면 한 바퀴에 더 멀리 간다.",
+    "물체는 힘을 받지 않으면 하던 운동을 계속한다.",
+    "무거운 물체를 움직이려면 더 큰 힘이 필요하다.",
+    "배터리를 직렬로 이으면 전압이 더해진다.",
+    "센서는 로봇의 눈과 귀 역할을 한다.",
+    "기어가 맞물리면 서로 반대 방향으로 돈다.",
+    "작은 기어가 큰 기어를 돌리면 힘은 커지고 속도는 느려진다.",
+    "공기의 저항은 빨리 움직일수록 커진다.",
+    "자석은 같은 극끼리 밀어내고 다른 극끼리 끌어당긴다.",
+    "로봇의 관절이 많을수록 더 다양한 동작을 할 수 있다.",
+    "물체를 던지면 위로 올라가다가 중력 때문에 다시 떨어진다.",
+    "소리가 높을수록 진동수는 커진다.",
+    "빛은 거울에 부딪히면 들어온 각도와 같은 각도로 튕겨 나간다.",
+    "전기는 저항이 작은 길로 더 많이 흐른다.",
+    // 이 게임 안내(실제 동작만)
+    "상자는 실험실에서 용수철, 배터리, 풍선으로 모은다.",
+    "강화 단계가 높을수록 더 좋은 등급이 나온다.",
+    "풍선이 터지면 모아 둔 상자를 모두 잃는다. 적당할 때 묶는다.",
+    "조립 탭에서는 몸통을 먼저 골라야 나머지 칸이 열린다.",
+    "만든 로봇은 미니게임 탭에서 파견을 보낼 수 있다.",
+    "시작 메뉴의 마스코트 보기에서 마스코트를 돌려 볼 수 있다.",
+    "만든 로봇은 내 로봇에서 이름을 바꿀 수 있다.",
+    "내 로봇의 불러오기는 부품을 소비하지 않는다.",
+    "용수철은 단계가 오를수록 더 좋은 등급의 공이 나온다.",
+    "마스코트는 동작을 골라 보면서 확대하고 돌려 볼 수 있다.",
   ];
   const formulas = [
     ["F = ma", 8, 26, -6], ["V = IR", 72, 24, 5], ["E = hf", 14, 52, 4], ["v = fλ", 70, 46, -4],
     ["F = −kx", 38, 30, 3], ["p = mv", 6, 78, -3], ["T = 2π√(L/g)", 52, 70, 4],
-  ];
-  // 진행 구간별 말풍선: 구간 끝(비율), 말하는 마스코트, 대사
-  const lines = [
-    [0.25, "core", "궤도에 올라타. 출발."],
-    [0.5, "pulse", "신호가 달리는 중이야!"],
-    [0.75, "spani", "이 속도론 내가 이겨!"],
-    [0.995, "nutty", "마지막 나사만 조이면 돼"],
-    [2, "core", "도착. 이제 조립하자."],
   ];
   // 마스코트별 앞서거니 뒤서거니 하는 위상과 기본 순서
   const mascots = [
@@ -181,16 +206,14 @@
     return start + (end - start) * progress;
   }
 
-  /** 진행 구간에 맞는 말풍선 줄을 고름 */
-  function lineFor(progress) {
-    return lines.find(line => progress < line[0]) || lines.at(-1);
-  }
-
   /** 문구를 부드럽게 바꿈 */
   function nextTip() {
     tipText.classList.add("ld-fade");
     window.setTimeout(() => {
-      tipIndex = (tipIndex + 1) % tips.length;
+      // 매번 무작위로 고르되 직전과 같은 문구는 피함
+      let next = tipIndex;
+      while (next === tipIndex) next = Math.floor(Math.random() * tips.length);
+      tipIndex = next;
       tipText.textContent = tips[tipIndex];
       tipText.classList.remove("ld-fade");
     }, 280);
@@ -199,8 +222,6 @@
   /** 마스코트와 말풍선 위치를 갱신함 */
   function placeMascots(time, progress, width, done) {
     const head = leaderX(progress, width);
-    const line = lineFor(done ? 2 : progress);
-    const spots = [];
     for (const mascot of mascots) {
       // 기본 간격에 사인파 흔들림을 더해 서로 추월하는 느낌을 냄
       const wobble = reducedMotion || done ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * 0.55;
@@ -214,13 +235,7 @@
       element.style.transform = `translate(${x}px, ${-(done ? hop : bob)}px)`;
       // 앞에 있는 마스코트가 위에 보이게 함
       element.style.zIndex = String(Math.round(x));
-      spots.push([mascot.id, x]);
     }
-    const speaker = spots.find(spot => spot[0] === line[1]);
-    bubble.textContent = line[2];
-    const bubbleWidth = bubble.offsetWidth || 150;
-    const left = Math.max(8, Math.min(width - bubbleWidth - 8, speaker[1] - 10));
-    bubble.style.transform = `translateX(${left}px)`;
   }
 
   /** 한 프레임 진행. 시간·실제 진행률로 표시 진행률을 정하고 그림 */
