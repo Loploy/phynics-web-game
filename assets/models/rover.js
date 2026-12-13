@@ -367,7 +367,9 @@
       // 박수 팔은 양쪽 어깨를 반대로 기울이고, 스프링은 골반 축 아래에서 압축함.
       const cycle=(1-Math.cos(driveTime*5))*.5;
       const clap=part==="clap-arm" ? cycle*.78*(slotId.startsWith("left") ? -1 : 1) : 0;
-      gl.uniform2f(renderer.partMotion,clap,part==="spring-leg" ? 1-cycle*.18 : 1);
+      // 어깨의 옆으로 들기(side). 앞을 향한 축으로 돌려 손을 좌우로 흔들 수 있게 함. 왼쪽은 부호를 반대로 해 양쪽이 같은 방향으로 벌어짐
+      const side=(joints.get(slotId)?.side ?? 0)*Math.PI/180*(slotId.startsWith("left") ? -1 : 1);
+      gl.uniform2f(renderer.partMotion,clap+side,part==="spring-leg" ? 1-cycle*.18 : 1);
       const neckYaw = slotId === "neck" ? joints.get("neck")?.yaw ?? 0 : 0;
       const waistYaw = slotId.endsWith("-hip") ? 0 : joints.get("body")?.yaw ?? 0;
       gl.uniform2f(renderer.yawAngles,neckYaw*Math.PI/180,waistYaw*Math.PI/180);

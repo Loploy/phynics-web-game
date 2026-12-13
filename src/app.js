@@ -92,7 +92,7 @@
         : part.endsWith("-tail") ? [["tip","꼬리"]]
         : part === "solar-pack" ? [["fold","태양광판 접기",0,90]]
         : part === "loader-arm" ? [["base",side+" 어깨"],["tip",side+" 팔꿈치"],["grip","집게 오므리기",0,35]]
-        : arm ? [["base", side + " 어깨"], ["tip", side + " 팔꿈치"]]
+        : arm ? [["base", side + " 어깨"], ["side", side + " 어깨 옆으로", -30, 150], ["tip", side + " 팔꿈치"]]
         : leg ? [["base", side + " 골반"], ["tip", side + " 무릎"]]
         : [];
       for (const [axis, label, min = -180, max = 180] of controls) {

@@ -17,16 +17,19 @@
   const motions = {
     walk: t => {
       const phase = Math.sin(t * rad / 1.1);
-      // 한쪽 다리가 앞으로 갈 때 반대쪽 팔이 앞으로 가야 자연스러워 보임. 무릎은 다리가 앞으로 나올 때만 굽힘
+      // 다리 각도는 양수가 앞, 음수가 뒤. 앞은 25°, 뒤는 45°까지 보내 뒤로 차 내는 폭을 크게 함
+      const swing = value => (value > 0 ? value * 25 : value * 45);
+      // 한쪽 다리가 앞으로 갈 때 반대쪽 팔이 앞으로 가야 자연스러워 보임. 무릎은 다리가 뒤로 갈 때 굽힘
       return [
-        ["left-hip", "base", phase * 28], ["right-hip", "base", -phase * 28],
-        ["left-hip", "tip", Math.max(0, -phase) * 40], ["right-hip", "tip", Math.max(0, phase) * 40],
-        ["left-shoulder", "base", -phase * 22], ["right-shoulder", "base", phase * 22],
+        ["left-hip", "base", swing(phase)], ["right-hip", "base", swing(-phase)],
+        ["left-hip", "tip", Math.max(0, -phase) * 50], ["right-hip", "tip", Math.max(0, phase) * 50],
+        ["left-shoulder", "base", -phase * 30], ["right-shoulder", "base", phase * 30],
       ];
     },
+    // 팔을 옆으로 들어 올린 채 손을 좌우로 흔듦. 옆으로 들기(side) 축을 씀
     wave: t => [
-      ["right-shoulder", "base", 140],
-      ["right-shoulder", "tip", Math.sin(t * rad / 0.8) * 35],
+      ["right-shoulder", "side", 105 + Math.sin(t * rad / 0.7) * 22],
+      ["right-shoulder", "tip", 0],
     ],
     cheer: t => {
       const up = 135 + Math.sin(t * rad / 0.7) * 12;
