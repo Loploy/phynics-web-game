@@ -25,15 +25,15 @@
   const minMs = 3400;
   // 도착한 뒤 사라지기까지 마스코트가 뛰며 기뻐하는 시간
   const celebrateMs = 1100;
-  // TIP 문구가 바뀌는 간격. 한 문장을 읽기에 2.3초는 짧다는 피드백으로 늘림
-  const tipIntervalMs = 4200;
+  // TIP 문구가 바뀌는 간격. 처음 2.3초가 짧다는 피드백으로 0.4배 늘린 값(2300×1.4)
+  const tipIntervalMs = 3220;
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
   const margin = 26;
   const gap = 58;
 
   // 로딩 팁: 로봇·물리 상식과 이 게임의 실제 동작 안내를 섞음. 말투는 "~한다."로 통일함
   // 확률·가격 같은 수치는 아직 확정이 아니므로 넣지 않음
-  // kind: fact=로봇·물리 상식, game=이 게임 안내. 화면의 TIP 라벨 색과 이름이 달라짐
+  // kind: fact=로봇·물리 상식, game=이 게임 안내. 라벨은 둘 다 TIP이고 색만 달라짐
   const facts = [
     "용수철은 많이 늘릴수록 더 세게 튀어 오른다.",
     "급정거하면 몸은 계속 앞으로 가려 한다. 이것이 관성이다.",
@@ -214,7 +214,7 @@
     return start + (end - start) * progress;
   }
 
-  /** 현재 팁의 글과 종류(상식/게임)를 표시함. 종류는 라벨 이름과 색을 정함 */
+  /** 현재 팁의 글과 종류(상식/게임)를 표시함. 종류는 라벨 색을 정함 */
   function showTip() {
     tipText.textContent = tips[tipIndex].text;
     tipText.dataset.kind = tips[tipIndex].kind;
