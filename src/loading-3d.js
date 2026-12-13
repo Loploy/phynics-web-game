@@ -210,7 +210,8 @@
         const style = getComputedStyle(canvas);
         const spriteScale = parseFloat(style.getPropertyValue("--ld-w")) / cropWidth;
         const floor = height - parseFloat(style.getPropertyValue("--ld-floor")) - originAboveBottom * spriteScale;
-        positions.sort((a, b) => a.x - b.x || a.order - b.order);
+        // 앞 순서(order가 작음)를 마지막에 그려 항상 위에 보이게 함. 추월해도 앞뒤가 바뀌지 않음
+        positions.sort((a, b) => b.order - a.order);
         for (const [index, frame] of positions.entries()) {
           const scene = scenes.get(frame.id);
           const liftOff = arriveSec + frame.order * hopDelaySec;

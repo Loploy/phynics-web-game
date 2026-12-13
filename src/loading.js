@@ -1,7 +1,7 @@
 /**
  * 로딩 화면
  *
- * 마스코트 4명이 파동 모양 진행선을 따라 달리며 서로 앞서거니 뒤서거니 함.
+ * 마스코트 4명이 파동 모양 진행선을 따라 달림. 순서는 시작할 때 무작위로 정해 끝까지 유지함(추월해도 앞뒤가 바뀌지 않음).
  * 진행률은 스크립트·GLB의 다운로드 진행과 시간 진행 중 느린 쪽을 따름.
  * 시간 진행을 섞은 이유: 캐시가 있으면 로딩이 순식간에 끝나 마스코트를 볼 수 없기 때문임.
  * 한 탭에서 처음 열 때만 자동으로 보이고, 이후에는 시작 메뉴의 `로딩 화면 보기`나 주소의 ?loading으로 다시 봄.
@@ -33,6 +33,10 @@
   // 100%가 된 뒤 흔들림을 줄이며 자기 자리로 달려 들어가는 시간(초). 이 시간이 끝나면 멈춰 서서 점프함
   // 바로 0으로 바꾸면 자리로 순간이동하듯 끊겨 보임
   const arriveSec = 0.7;
+  // true면 100%가 돼도 멈추거나 점프하지 않고 터치할 때까지 계속 달림(사용자 요청). false면 도착 연출(arriveSec·점프)을 재생함
+  const keepRunning = true;
+  // 좌우 흔들림 폭(간격 대비 비율). 인접한 두 명이 반대로 흔들려도 서로 앞뒤가 바뀌지 않도록 0.5 미만으로 둠
+  const wobbleRatio = 0.4;
   // 기존 점프의 최고 높이(px), 사인 위상 속도(rad/s), 주자별 시작 간격(초)
   const hopHeight = 26;
   const hopRate = 7;
@@ -115,6 +119,15 @@
 
   /** 로딩 시작 때 기준값에서 조금씩 흔들어 매번 추월 타이밍이 달라지게 함. 동작 줄이기 설정은 기준값 그대로 */
   function rollMascots() {
+    // 달리는 순서를 무작위로 섞음. 이후 끝까지 이 순서를 유지함. 동작 줄이기 설정은 기본 순서 그대로
+    const orders = mascots.map((_, index) => index);
+    if (!reducedMotion) {
+      for (let i = orders.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orders[i], orders[j]] = [orders[j], orders[i]];
+      }
+    }
+    mascots.forEach((mascot, index) => { mascot.order = orders[index]; });
     for (const mascot of mascots) {
       mascot.phase = reducedMotion ? mascot.basePhase : mascot.basePhase + randomBetween(-runJitter.phaseSpread, runJitter.phaseSpread);
       mascot.speed = reducedMotion ? mascot.baseSpeed : mascot.baseSpeed * (1 + randomBetween(-runJitter.speedSpread, runJitter.speedSpread));
@@ -286,14 +299,15 @@
     const { width } = dimensions;
     const head = leaderX(progress, width);
     // 도착 뒤 0→1로 부드럽게 올라가는 값(smoothstep). 흔들림을 이만큼 줄여 자리로 걸어 들어가게 함
-    const t = done ? Math.min(1, Math.max(0, (time - finishedAt) / arriveSec)) : 0;
+    const arriving = done && !keepRunning;
+    const t = arriving ? Math.min(1, Math.max(0, (time - finishedAt) / arriveSec)) : 0;
     const arrive = t * t * (3 - 2 * t);
-    const afterArrival = done ? time - finishedAt : -1;
+    const afterArrival = arriving ? time - finishedAt : -1;
     const hopTime = afterArrival - arriveSec;
     const positions = [];
     for (const mascot of mascots) {
       // 기본 간격에 사인파 흔들림을 더해 서로 추월하는 느낌을 냄
-      const wobble = reducedMotion ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * 0.55 * (1 - arrive);
+      const wobble = reducedMotion ? 0 : Math.sin(time * 1.3 * mascot.speed + mascot.phase) * gap * wobbleRatio * (1 - arrive);
       // head는 진행선 끝이므로 맨 앞 마스코트가 그 앞에 걸치도록 몸 너비의 절반쯤 뒤로 당김.
       // 오른쪽 끝에서 잘리거나 서로 포개지지 않게 화면 안쪽으로 제한함.
       let x = head - 46 - mascot.order * gap + wobble;
@@ -309,8 +323,8 @@
       const scaleY = 1 + (0.88 + 0.2 * height - 1) * blend;
       const scaleX = 1 + (1.1 - 0.14 * height - 1) * blend;
       element.style.transform = `translate(${x}px, ${-(hopTime > 0 ? hop : bob)}px) scale(${scaleX}, ${scaleY})`;
-      // 앞에 있는 마스코트가 위에 보이게 함
-      element.style.zIndex = String(Math.round(x));
+      // 앞 순서(order가 작음)가 항상 위에 보이게 함. 위치로 정하면 추월할 때 앞뒤가 뒤집혀 보임
+      element.style.zIndex = String(mascots.length - mascot.order);
       if (renderer) positions.push({ id: mascot.id, order: mascot.order, speed: mascot.speed, x, bob, spriteHop: hop });
     }
     return renderer?.render(positions, time, afterArrival, dimensions, reducedMotion);
@@ -335,7 +349,7 @@
       showStartPrompt();
     }
     // 기존 스프라이트는 입장 중간부터 멈춰 선 그림으로 전환함
-    if (done && time - finishedAt >= arriveSec * 0.5) root.classList.add("ld-done");
+    if (done && !keepRunning && time - finishedAt >= arriveSec * 0.5) root.classList.add("ld-done");
     const settle = done ? Math.min(1, (time - finishedAt) * 2) : 0;
     const dimensions = fitCanvas();
     drawTrack(time, shown, settle, dimensions);
