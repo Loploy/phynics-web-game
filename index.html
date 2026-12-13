@@ -15,7 +15,7 @@
   <title>PhyNIcS</title>
   <link rel="stylesheet" href="src/ui-config.css">
   <link rel="stylesheet" href="src/loading.css?v=loading20">
-  <link rel="stylesheet" href="src/styles.css?v=acquire2">
+  <link rel="stylesheet" href="src/styles.css?v=acquire3">
   <link rel="stylesheet" href="src/acquire.css?v=acquire2">
   <link rel="stylesheet" href="src/mascots.css?v=mascot3">
   <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
@@ -99,8 +99,8 @@
   <script src="src/themes/spring.js?v=acquire1" defer></script>
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
-  <script src="src/robot-motion.js?v=motion3" defer></script>
-  <script src="src/app.js?v=integrated4" defer></script>
+  <script src="src/robot-motion.js?v=motion4" defer></script>
+  <script src="src/app.js?v=integrated5" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
@@ -157,6 +157,7 @@
     </section>
     <section id="workshop" class="workshop" aria-labelledby="workshop-title" hidden>
       <header class="game-header">
+        <button id="model-back" class="game-menu-float test-only" type="button">메뉴</button>
         <div class="game-bar">
           <h1 id="workshop-title" tabindex="-1">PhyNIcS</h1>
           <p class="coin-balance test-only"><span>코인</span> <strong id="coins">0</strong></p>
@@ -184,7 +185,6 @@
       </div>
       <section class="controls" aria-label="로봇 조립과 파견">
         <div class="assembly-tools">
-          <button id="model-back" class="close test-back test-only" type="button">테스트 목록으로</button>
           <button id="pose-open" class="test-only" type="button" aria-haspopup="dialog">자세 · 구동</button>
         <label class="skin-picker">스킨 <select id="skin"></select></label>
         </div>

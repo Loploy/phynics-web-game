@@ -19,10 +19,14 @@
       const phase = Math.sin(t * rad / 1.1);
       // 다리 각도는 양수가 앞, 음수가 뒤. 앞은 30°, 뒤는 55°까지 보내 뒤로 차 내는 폭을 크게 함
       const swing = value => (value > 0 ? value * 30 : value * 55);
-      // 한쪽 다리가 앞으로 갈 때 반대쪽 팔이 앞으로 가야 자연스러워 보임. 무릎은 다리가 뒤로 갈 때 굽힘
+      // 무릎 각도는 음수가 굽힘(무릎 굽혀 보기의 -76°와 같은 방향). 다리가 앞으로 나아가는 구간(cos > 0)에서만 굽혀
+      // 발이 땅에 끌리지 않게 하고, 뒤로 밀 때는 곧게 폄
+      const lift = Math.cos(t * rad / 1.1);
+      const bend = value => -Math.max(0, value) * 65;
+      // 한쪽 다리가 앞으로 갈 때 반대쪽 팔이 앞으로 가야 자연스러워 보임
       return [
         ["left-hip", "base", swing(phase)], ["right-hip", "base", swing(-phase)],
-        ["left-hip", "tip", Math.max(0, -phase) * 50], ["right-hip", "tip", Math.max(0, phase) * 50],
+        ["left-hip", "tip", bend(lift)], ["right-hip", "tip", bend(-lift)],
         ["left-shoulder", "base", -phase * 30], ["right-shoulder", "base", phase * 30],
       ];
     },

@@ -31,7 +31,6 @@ button:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 4p
 .title { font-size: clamp(2.7rem, 10vw, 4.25rem); font-weight: 850; letter-spacing: -.06em; }
 .test-choices { display: grid; gap: 12px; inline-size: min(100%, 25rem); margin-block-end: clamp(12px, 8vh, 60px); }
 .test-choices button { margin: 0; min-block-size: 48px; }
-.test-back { margin: 0; }
 .acquire-screen { max-inline-size: 34rem; margin-inline: auto; }
 .acquire-screen details { margin-block-start: 24px; }
 .acquire-screen h2 { margin-block: 24px 10px; }
@@ -412,6 +411,8 @@ body[data-mode="game"] :is(.workshop, .acquire-screen, .minigame) { padding-bloc
 body[data-mode="game"] #acquire-back { display: none; }
 body[data-mode="game"] .acquire-header { justify-content: center; }
 body[data-mode="game"] .game-header { padding-inline-start: 64px; }
+/* 모델 테스트도 왼쪽 위 메뉴 버튼과 겹치지 않게 제목을 오른쪽으로 비움 */
+body:not([data-mode="game"]) .game-header { padding-inline-start: 64px; }
 .game-nav { grid-template-columns: 1fr 1.35fr 1fr; }
 .minigame {
   min-block-size: 100svh; display: grid; align-content: start; justify-items: center; gap: 12px;
