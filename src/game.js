@@ -39,6 +39,8 @@
   const acquireScreen = document.querySelector("#acquire");
   const minigame = document.querySelector("#minigame");
   const minigameTitle = document.querySelector("#minigame-title");
+  const dispatchList = document.querySelector("#dispatch-list");
+  const dispatchEmpty = document.querySelector("#dispatch-empty");
   const tabButtons = [...document.querySelectorAll("#game-tabs button")];
   let robotSerial = 0;
 
@@ -93,6 +95,7 @@
       window.PhynicsAcquireScreen.enter(() => {}, "");
     } else {
       minigame.hidden = false;
+      renderDispatchList();
       minigameTitle.focus({ preventScroll: true });
     }
     for (const button of tabButtons) {
@@ -199,22 +202,17 @@
     result.textContent = [score + "점 / " + missionScoring.maxScore + "점", ...detail].join("\n");
   }
 
-  /** 로봇 한 줄을 만듦: 이름·부품 요약·불러오기·이름 변경·삭제·파견 */
+  /** 로봇 한 줄을 만듦: 이름·부품 요약·불러오기·이름 변경·삭제 (파견은 미니게임 탭에서 함) */
   function robotEntry(robot) {
     const entry = document.createElement("div");
     const name = document.createElement("strong");
     const summary = document.createElement("small");
     const row = document.createElement("div");
-    const dispatchRow = document.createElement("div");
-    const result = document.createElement("output");
     entry.className = "robot-entry";
     row.className = "robot-entry-row";
-    dispatchRow.className = "robot-entry-row";
     name.textContent = robot.name;
     summary.textContent = robot.parts.map(([, id]) => byId.get(id).label)
       .filter((label, index, labels) => labels.indexOf(label) === index).join(", ");
-    result.hidden = true;
-    result.className = "robot-dispatch-result";
 
     const button = (label, onClick) => {
       const node = document.createElement("button");
@@ -234,14 +232,36 @@
       if (!window.confirm(robot.name + "을 삭제할까요? 소비한 부품은 돌아오지 않습니다.")) return;
       saveRobots(store.get().robots.filter(item => item.id !== robot.id));
     });
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", "파견할 미션");
-    missions.forEach((mission, index) => select.append(new Option(mission.title, String(index))));
-    const send = button("파견", () => dispatchSaved(robot, select, result));
     row.append(load, rename, remove);
-    dispatchRow.append(select, send);
-    entry.append(name, summary, row, dispatchRow, result);
+    entry.append(name, summary, row);
     return entry;
+  }
+
+  /** 미니게임 탭의 파견 목록을 그림: 로봇마다 미션 선택과 파견 버튼, 점수 결과 */
+  function renderDispatchList() {
+    const robots = store.get().robots;
+    dispatchEmpty.hidden = robots.length > 0;
+    dispatchList.replaceChildren(...robots.map(robot => {
+      const entry = document.createElement("div");
+      const name = document.createElement("strong");
+      const row = document.createElement("div");
+      const result = document.createElement("output");
+      const select = document.createElement("select");
+      const send = document.createElement("button");
+      entry.className = "robot-entry";
+      row.className = "robot-entry-row";
+      result.className = "robot-dispatch-result";
+      result.hidden = true;
+      name.textContent = robot.name;
+      select.setAttribute("aria-label", "파견할 미션");
+      missions.forEach((mission, index) => select.append(new Option(mission.title, String(index))));
+      send.type = "button";
+      send.textContent = "파견";
+      send.addEventListener("click", () => dispatchSaved(robot, select, result));
+      row.append(select, send);
+      entry.append(name, row, result);
+      return entry;
+    }));
   }
 
   /** 내 로봇 목록을 다시 그림 */

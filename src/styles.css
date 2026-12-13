@@ -413,9 +413,14 @@ body[data-mode="game"] .acquire-header { justify-content: center; }
 body[data-mode="game"] .game-header { padding-inline-start: 64px; }
 .game-nav { grid-template-columns: 1fr 1.35fr 1fr; }
 .minigame {
-  min-block-size: 100svh; display: grid; align-content: center; justify-items: center; gap: 8px;
+  min-block-size: 100svh; display: grid; align-content: start; justify-items: center; gap: 12px;
   padding: 24px; text-align: center; color: var(--muted);
 }
+.dispatch-panel { inline-size: 100%; max-inline-size: 520px; display: grid; gap: 8px; text-align: start; }
+.dispatch-panel h3 { margin: 0; color: var(--ink); font-size: 1.15rem; }
+.dispatch-panel p { margin: 0; }
+.dispatch-list { display: grid; gap: 8px; }
+.dispatch-empty { padding: 12px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
 .minigame h2 { margin: 0; color: inherit; font-size: 1.5rem; }
 .minigame p { margin: 0; }
 .minigame-soon { padding: 6px 16px; border: 1px dashed var(--border); border-radius: 20px; }
