@@ -69,12 +69,23 @@
     else motionPlayer.play(name);
   });
   const skinPicker = document.querySelector("#skin");
-  skinPalettes.forEach(({ label }, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = label;
-    skinPicker.append(option);
-  });
+  // 통합 게임에서 보유한 스킨 번호. 스킨을 얻는 방법이 아직 없어서 비어 있음(스킨 획득 요소가 생기면 채움)
+  const ownedSkins = new Set();
+  /** 스킨 선택 목록을 모드에 맞게 채움. 테스트는 전체, 통합 게임은 보유한 스킨만(없으면 "스킨 없음") */
+  function fillSkinPicker(mode) {
+    skinPicker.replaceChildren();
+    const available = skinPalettes.map(({ label }, index) => ({ label, index }))
+      .filter(({ index }) => mode !== "game" || ownedSkins.has(index));
+    for (const { label, index } of available) skinPicker.append(new Option(label, String(index)));
+    if (!available.length) {
+      const none = new Option("스킨 없음", "0");
+      none.disabled = true;
+      skinPicker.append(none);
+    }
+    skinPicker.disabled = !available.length;
+    if (!available.length) skinPicker.value = "0";
+    view?.setSkin(Number(skinPicker.value));
+  }
   skinPicker.addEventListener("change", () => view.setSkin(Number(skinPicker.value)));
   const posePanel = document.querySelector("#pose-panel");
   const jointPanel = document.querySelector("#joint-controls");
@@ -126,6 +137,7 @@
   function enterWorkshop(mode) {
     document.body.dataset.mode = mode;
     if (mode !== shownMode) {
+      fillSkinPicker(mode);
       resetEquipment(mode);
       shownMode = mode;
     }

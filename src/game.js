@@ -21,7 +21,6 @@
   const menuButton = document.querySelector("#game-menu");
   const message = document.querySelector("#game-message");
   const resetButton = document.querySelector("#game-reset");
-  const poseButton = document.querySelector("#game-pose");
   const emptyHint = document.querySelector("#game-empty-hint");
   const hud = {
     crates: document.querySelector("#hud-crates"),
@@ -335,7 +334,6 @@
     message.textContent = "작업대를 비웠습니다.";
     refreshActions();
   });
-  poseButton.addEventListener("click", () => document.querySelector("#pose-open").click());
   robotsButton.addEventListener("click", openRobotList);
   robotList.addEventListener("close", () => robotsButton.focus());
   dispatchOpen.addEventListener("click", openDispatchMissions);
