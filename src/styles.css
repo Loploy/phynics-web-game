@@ -411,6 +411,12 @@ body[data-mode="game"] :is(.workshop, .acquire-screen, .minigame) { padding-bloc
 body[data-mode="game"] #acquire-back { display: none; }
 body[data-mode="game"] .acquire-header { justify-content: center; }
 body[data-mode="game"] .game-header { padding-inline-start: 64px; }
+/* 모델 테스트의 뒤로 가기: 마스코트·부품 얻기 화면과 같은 ← 버튼을 왼쪽 위에 고정함 */
+.model-back {
+  position: fixed; inset: max(10px, env(safe-area-inset-top)) auto auto 12px; z-index: 5;
+  display: grid; place-items: center;
+  margin: 0; padding: 0; inline-size: 44px; min-block-size: 44px; font-size: 1.35rem; line-height: 1;
+}
 /* 모델 테스트도 왼쪽 위 메뉴 버튼과 겹치지 않게 제목을 오른쪽으로 비움 */
 body:not([data-mode="game"]) .game-header { padding-inline-start: 64px; }
 .game-nav { grid-template-columns: 1fr 1.35fr 1fr; }
