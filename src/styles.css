@@ -438,3 +438,6 @@ html, body {
 }
 img, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 input:not([type="range"]):not([type="checkbox"]), textarea { -webkit-user-select: text; user-select: text; }
+
+/* 보류 중인 메뉴는 취소선과 흐린 색으로 막힌 느낌을 줌 */
+.test-choices button:disabled { opacity: .5; text-decoration: line-through; text-decoration-thickness: 2px; cursor: not-allowed; }
