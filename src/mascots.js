@@ -338,7 +338,7 @@
   let fitRadius = 3;
 
   /** 셰이더를 컴파일함 */
-  function compile(type, source) {
+  function compile(gl, type, source) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
@@ -346,24 +346,30 @@
     return shader;
   }
 
+  /** 캔버스마다 독립된 WebGL 컨텍스트와 셰이더를 준비함 */
+  function createGl(target) {
+    const gl = target.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!gl) throw new Error("WebGL 없음");
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertexShader));
+    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragmentShader));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    const locations = {
+      position: gl.getAttribLocation(program, "aPosition"), normal: gl.getAttribLocation(program, "aNormal"),
+      model: gl.getUniformLocation(program, "uModel"), view: gl.getUniformLocation(program, "uView"),
+      projection: gl.getUniformLocation(program, "uProjection"), color: gl.getUniformLocation(program, "uColor"),
+    };
+    gl.enable(gl.DEPTH_TEST);
+    return { gl, program, locations };
+  }
+
   /** WebGL을 준비함. 실패하면 false */
   function initGl() {
     if (gl) return true;
     if (glFailed) return false;
     try {
-      gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
-      if (!gl) throw new Error("WebGL 없음");
-      program = gl.createProgram();
-      gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexShader));
-      gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentShader));
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-      locations = {
-        position: gl.getAttribLocation(program, "aPosition"), normal: gl.getAttribLocation(program, "aNormal"),
-        model: gl.getUniformLocation(program, "uModel"), view: gl.getUniformLocation(program, "uView"),
-        projection: gl.getUniformLocation(program, "uProjection"), color: gl.getUniformLocation(program, "uColor"),
-      };
-      gl.enable(gl.DEPTH_TEST);
+      ({ gl, program, locations } = createGl(canvas));
       return true;
     } catch (error) {
       glFailed = true;
@@ -373,32 +379,37 @@
   }
 
   /** 모델의 primitive마다 GPU 버퍼를 만듦. 이전 캐릭터의 버퍼는 먼저 지움 */
-  function buildDrawables(parsed) {
-    for (const old of drawables) {
-      gl.deleteBuffer(old.position);
-      gl.deleteBuffer(old.normal);
-      gl.deleteBuffer(old.index);
+  function buildDrawables(parsed, context, previous) {
+    for (const old of previous) {
+      context.deleteBuffer(old.position);
+      context.deleteBuffer(old.normal);
+      context.deleteBuffer(old.index);
     }
     return parsed.primitives.map(primitive => {
-      const position = gl.createBuffer();
-      const normal = gl.createBuffer();
-      const index = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, primitive.indices, gl.STATIC_DRAW);
+      const position = context.createBuffer();
+      const normal = context.createBuffer();
+      const index = context.createBuffer();
+      context.bindBuffer(context.ELEMENT_ARRAY_BUFFER, index);
+      context.bufferData(context.ELEMENT_ARRAY_BUFFER, primitive.indices, context.STATIC_DRAW);
       return { primitive, position, normal, index, count: primitive.indices.length };
     });
   }
 
-  /** 지금 시간의 포즈로 정점을 갱신해 GPU 버퍼에 올림 */
+  /** 전달받은 포즈로 정점을 갱신해 해당 캔버스의 GPU 버퍼에 올림 */
+  function uploadPose(context, parsed, buffers, pose) {
+    parsed.meshWorld = skinModel(parsed, pose);
+    for (const drawable of buffers) {
+      context.bindBuffer(context.ARRAY_BUFFER, drawable.position);
+      context.bufferData(context.ARRAY_BUFFER, drawable.primitive.positions, context.DYNAMIC_DRAW);
+      context.bindBuffer(context.ARRAY_BUFFER, drawable.normal);
+      context.bufferData(context.ARRAY_BUFFER, drawable.primitive.normals, context.DYNAMIC_DRAW);
+    }
+  }
+
+  /** 마스코트 보기의 현재 클립을 샘플링함 */
   function updatePose() {
     const clip = model.clips.find(item => item.name === clipName);
-    model.meshWorld = skinModel(model, poseAt(model, clip, clipTime));
-    for (const drawable of drawables) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, drawable.position);
-      gl.bufferData(gl.ARRAY_BUFFER, drawable.primitive.positions, gl.DYNAMIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, drawable.normal);
-      gl.bufferData(gl.ARRAY_BUFFER, drawable.primitive.normals, gl.DYNAMIC_DRAW);
-    }
+    uploadPose(gl, model, drawables, poseAt(model, clip, clipTime));
   }
 
   /** 투영 행렬 */
@@ -408,7 +419,7 @@
   }
 
   /** 대상(0, centerY, 0)을 yaw/pitch/거리로 바라보는 뷰 행렬 */
-  function viewMatrix(distance) {
+  function viewMatrix(distance, camera, centerY) {
     const cy = Math.cos(camera.yaw), sy = Math.sin(camera.yaw), cp = Math.cos(camera.pitch), sp = Math.sin(camera.pitch);
     const eye = [distance * sy * cp, centerY + distance * sp, distance * cy * cp];
     const zAxis = [eye[0], eye[1] - centerY, eye[2]].map(v => v / distance);
@@ -421,7 +432,7 @@
   }
 
   /** 캔버스 크기를 화면 크기와 화면 배율에 맞춤 */
-  function resizeCanvas() {
+  function resizeCanvas(canvas) {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
@@ -432,8 +443,8 @@
   }
 
   /** 한 프레임을 그림 */
-  function draw() {
-    resizeCanvas();
+  function draw(canvas, { gl, program, locations }, model, drawables, { camera, centerY, fitRadius }) {
+    resizeCanvas(canvas);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -441,7 +452,7 @@
     gl.useProgram(program);
     const distance = fitRadius * camera.zoom;
     gl.uniformMatrix4fv(locations.projection, false, perspective(0.6, canvas.width / canvas.height, 0.1, 100));
-    gl.uniformMatrix4fv(locations.view, false, viewMatrix(distance));
+    gl.uniformMatrix4fv(locations.view, false, viewMatrix(distance, camera, centerY));
     gl.uniformMatrix4fv(locations.model, false, model.meshWorld);
     for (const drawable of drawables) {
       gl.bindBuffer(gl.ARRAY_BUFFER, drawable.position);
@@ -472,7 +483,7 @@
       }
     }
     updatePose();
-    draw();
+    draw(canvas, { gl, program, locations }, model, drawables, { camera, centerY, fitRadius });
   }
 
   /** 그리기 반복을 시작함. 이미 돌고 있으면 그대로 둠 */
@@ -523,13 +534,16 @@
     renderClipButtons();
   }
 
-  /** 모델 크기에 맞춰 카메라를 처음 상태로 맞춤 */
-  function fitCamera() {
-    const { min, max } = model.bounds;
-    centerY = (min[1] + max[1]) / 2;
+  /** 모델 크기에 맞춰 카메라 중심과 거리를 구함 */
+  function getCameraFit({ min, max }) {
     const radius = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
     // 동작 중 점프·팔 벌림 여유로 1.35배. 세로 시야각 0.6rad의 절반(0.3)으로 거리를 구함.
-    fitRadius = (radius * 1.35) / Math.tan(0.3);
+    return { centerY: (min[1] + max[1]) / 2, fitRadius: (radius * 1.35) / Math.tan(0.3) };
+  }
+
+  /** 마스코트 보기 카메라를 처음 상태로 맞춤 */
+  function fitCamera() {
+    ({ centerY, fitRadius } = getCameraFit(model.bounds));
     camera.yaw = 0.5;
     camera.pitch = 0.12;
     camera.zoom = 1;
@@ -547,7 +561,7 @@
       }
       if (token !== loadToken) return;
       model = modelCache.get(character.id);
-      drawables = buildDrawables(model);
+      drawables = buildDrawables(model, gl, drawables);
       clipName = "idle";
       clipTime = 0;
       fitCamera();
@@ -676,6 +690,11 @@
     menu.hidden = false;
     openButton.focus();
   }
+
+  // 별도 캔버스에서 모델과 포즈를 그릴 수 있도록 공용 엔진을 노출함.
+  window.PhynicsMascotEngine = {
+    parseGlb, poseAt, slerp, createGl, buildDrawables, uploadPose, draw, getCameraFit,
+  };
 
   buildPicker();
   openButton.addEventListener("click", enter);

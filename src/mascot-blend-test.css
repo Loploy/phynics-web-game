@@ -1,0 +1,106 @@
+.mascot-blend {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-inline-size: 60rem;
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  padding: 16px 16px 24px;
+}
+
+.mascot-blend .close { margin: 0; }
+.mascot-blend .mascots-header h2 {
+  padding-inline-end: 0;
+  text-align: left;
+  font-size: clamp(1.12rem, 4.6vw, 1.5rem);
+}
+
+.mascot-blend-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.mascot-blend-controls p { margin: 0; font-size: .85rem; }
+.mascot-blend-controls button:disabled { opacity: .55; }
+.mascot-blend-range {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.mascot-blend-range input { grid-column: 1 / -1; margin: 0; accent-color: var(--focus-color); }
+.mascot-blend-range output { font-variant-numeric: tabular-nums; }
+.mascot-blend-controls .mascot-blend-phase { color: #9aeaff; font-weight: 700; }
+
+.mascot-blend-panels { display: grid; gap: 12px; }
+.mascot-blend-panel {
+  min-inline-size: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--floor);
+}
+.mascot-blend-panel h3 { margin: 0 0 8px; font-size: 1rem; }
+.mascot-blend-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 156px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at center, #9abca9, #4a7263 82%);
+}
+.mascot-blend-stage canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.mascot-blend-status {
+  z-index: 1;
+  max-inline-size: 90%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--page-background);
+  text-align: center;
+  font-size: .85rem;
+}
+
+/* 로딩 화면의 배경 이미지, 8프레임 애니메이션, 0.3초 교차 페이드를 사용함 */
+.mascot-blend .mascot-blend-sprite {
+  --ld-w: 112px;
+  left: calc(50% - var(--ld-w) / 2);
+  bottom: 12px;
+}
+.mascot-blend .mascot-blend-sprite i { display: block; animation-play-state: paused; }
+.mascot-blend .mascot-blend-sprite b { opacity: 0; }
+.mascot-blend .mascot-blend-sprite.is-fading i { opacity: 0; }
+.mascot-blend .mascot-blend-sprite.is-fading b { opacity: 1; }
+.mascot-blend .mascot-blend-sprite:not(.is-fading) :is(i, b) { transition: none; }
+
+/* C: 달리기 8프레임 시트와 전환 18프레임 시트를 JS로 프레임 단위 교체함 */
+.mascot-blend-baked {
+  --bw: 112px;
+  position: absolute;
+  left: calc(50% - var(--bw) / 2);
+  bottom: 12px;
+  inline-size: var(--bw);
+  block-size: calc(var(--bw) * 192 / 177);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .28));
+}
+
+.mascot-blend-metrics {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  font-size: .8rem;
+}
+.mascot-blend-metrics dt { color: var(--muted); }
+.mascot-blend-metrics dt span { font-size: .72rem; }
+.mascot-blend-metrics dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 640px) {
+  .mascot-blend-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="src/styles.css?v=acquire1">
   <link rel="stylesheet" href="src/acquire.css?v=acquire2">
   <link rel="stylesheet" href="src/mascots.css?v=mascot2">
+  <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
@@ -101,7 +102,8 @@
   <script src="src/app.js?v=integrated1" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
-  <script src="src/mascots.js?v=mascot2" defer></script>
+  <script src="src/mascots.js?v=mascot3" defer></script>
+  <script src="src/mascot-blend-test.js?v=blend2" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -145,6 +147,7 @@
         <button id="acquire-open" class="close" type="button">부품 얻기 테스트</button>
         <button id="mascot-open" class="close" type="button">마스코트 보기</button>
         <button id="loading-open" class="close" type="button" data-loading-open>로딩 화면 보기</button>
+        <button id="mascot-blend-open" class="close" type="button">마스코트 전환 비교</button>
         <button id="bgm-open" class="close" type="button" disabled title="보류 중. lab/interactive-bgm/index.html로 직접 접속 가능" onclick="location.href='lab/interactive-bgm/index.html'">BGM 실험실</button>
         <button id="game-data-reset" class="close" type="button">게임 데이터 초기화</button>
       </div>
@@ -290,6 +293,58 @@
         <dt>역할</dt><dd id="mascots-role"></dd>
         <dt>나오는 곳</dt><dd id="mascots-where"></dd>
       </dl>
+    </div>
+  </section>
+  <section id="mascot-blend" class="mascot-blend" aria-labelledby="mascot-blend-title" hidden>
+    <header class="mascots-header">
+      <button id="mascot-blend-back" class="close" type="button"><span aria-hidden="true">←</span><span class="visually-hidden">메뉴로</span></button>
+      <h2 id="mascot-blend-title" tabindex="-1">마스코트 전환 비교</h2>
+    </header>
+    <div class="mascot-blend-controls">
+      <p>CORE · 달리기 2.5초 → 도착 → 점프</p>
+      <button id="mascot-blend-replay" class="close" type="button" disabled>다시 재생</button>
+      <div class="mascot-blend-range">
+        <label for="mascot-blend-duration">B 블렌드 시간 (다음 재생)</label>
+        <output id="mascot-blend-duration-value" for="mascot-blend-duration" aria-live="off">0.30초</output>
+        <input id="mascot-blend-duration" type="range" min="0" max="0.6" step="0.05" value="0.3">
+      </div>
+      <p id="mascot-blend-phase" class="mascot-blend-phase" role="status">준비 중</p>
+    </div>
+    <div class="mascot-blend-panels">
+      <article class="mascot-blend-panel" aria-labelledby="mascot-blend-a">
+        <h3 id="mascot-blend-a">A · 스프라이트 교차 페이드</h3>
+        <div class="mascot-blend-stage">
+          <div id="mascot-blend-sprite" class="ld-mascot mascot-blend-sprite" data-id="core" role="img" aria-label="스프라이트 CORE" hidden>
+            <i></i><b></b>
+          </div>
+          <p id="mascot-blend-sprite-status" class="mascot-blend-status" role="status" hidden></p>
+        </div>
+        <dl class="mascot-blend-metrics">
+          <dt>달리기 스프라이트 시트</dt><dd id="mascot-blend-sheet-size">—</dd>
+        </dl>
+      </article>
+      <article class="mascot-blend-panel" aria-labelledby="mascot-blend-b">
+        <h3 id="mascot-blend-b">B · 3D 관절 블렌드</h3>
+        <div class="mascot-blend-stage">
+          <canvas id="mascot-blend-canvas" aria-label="3D CORE" hidden></canvas>
+          <p id="mascot-blend-gl-status" class="mascot-blend-status" role="status" hidden></p>
+        </div>
+        <dl class="mascot-blend-metrics">
+          <dt>GLB 크기 <span>(A 시트 대비)</span></dt><dd id="mascot-blend-glb-size">—</dd>
+          <dt>GLB 로드 시간 <span>(준비 포함)</span></dt><dd id="mascot-blend-load-ms">—</dd>
+          <dt>최근 프레임당 JS 평균</dt><dd id="mascot-blend-frame-ms">—</dd>
+        </dl>
+      </article>
+      <article class="mascot-blend-panel" aria-labelledby="mascot-blend-c">
+        <h3 id="mascot-blend-c">C · 구운 전환 스프라이트</h3>
+        <div class="mascot-blend-stage">
+          <div id="mascot-blend-baked" class="mascot-blend-baked" role="img" aria-label="구운 전환 CORE" hidden></div>
+          <p id="mascot-blend-baked-status" class="mascot-blend-status" role="status" hidden></p>
+        </div>
+        <dl class="mascot-blend-metrics">
+          <dt>달리기 + 전환 시트 <span>(A 시트 대비)</span></dt><dd id="mascot-blend-baked-size">—</dd>
+        </dl>
+      </article>
     </div>
   </section>
   <section id="minigame" class="minigame" aria-labelledby="minigame-title" hidden>
