@@ -80,6 +80,19 @@
 
   const engineReady = waitForEngine();
 
+  /** 점프 한 번의 진행(0~1)을 cheer의 도약·착지 시각으로 옮김. 반복 점프에서 착지가 다음 준비로 끊기지 않게 끝 구간에서 준비 자세로 되돌림 */
+  function loopCheerPose(engine, scene, progress) {
+    const time = progress < 0.5
+      ? lerp(crouchSec, apexSec, progress * 2)
+      : lerp(apexSec, landSec, progress * 2 - 1);
+    const pose = sampleCheer(engine, scene, time);
+    // 마지막 15%는 착지 자세에서 다음 점프의 웅크린 준비 자세로 부드럽게 이어 붙임
+    const returnStart = 0.85;
+    if (progress <= returnStart) return pose;
+    const ready = sampleCheer(engine, scene, crouchSec);
+    return blendPoses(engine, pose, ready, smooth((progress - returnStart) / (1 - returnStart)));
+  }
+
   /** 로딩의 첫 점프 시각을 cheer의 준비·도약·착지 시각으로 옮김 */
   function cheerTime(afterArrival, liftOff, hopSec) {
     if (afterArrival < liftOff) return crouchSec * (afterArrival / liftOff);
@@ -113,17 +126,14 @@
     const { model, run, idle, cheer } = scene;
     const runTime = runStartSec + (time * frame.speed) % runLoopSec;
     if (afterArrival < 0) return engine.poseAt(model, run, runTime);
-    const afterLand = afterArrival - liftOff - hopSec;
-    if (afterLand < 0) {
-      const jump = sampleCheer(engine, scene, cheerTime(afterArrival, liftOff, hopSec));
-      if (afterArrival >= blendSec) return jump;
-      const running = engine.poseAt(model, run, runTime);
-      return blendPoses(engine, running, jump, smooth(afterArrival / blendSec));
-    }
-    const resting = engine.poseAt(model, idle, afterLand % idle.duration);
-    if (afterLand >= blendSec) return resting;
-    const landing = sampleCheer(engine, scene, lerp(landSec, cheer.duration, afterLand / blendSec));
-    return blendPoses(engine, landing, resting, smooth(afterLand / blendSec));
+    // 도착 뒤에는 점프를 멈추지 않고 반복함(터치로 시작할 때까지)
+    const sinceLiftOff = afterArrival - liftOff;
+    const jump = sinceLiftOff < 0
+      ? sampleCheer(engine, scene, cheerTime(afterArrival, liftOff, hopSec))
+      : loopCheerPose(engine, scene, (sinceLiftOff % hopSec) / hopSec);
+    if (afterArrival >= blendSec) return jump;
+    const running = engine.poseAt(model, run, runTime);
+    return blendPoses(engine, running, jump, smooth(afterArrival / blendSec));
   }
 
   /** 로딩 화면이 공유하는 WebGL 리소스와 다운로드 상태를 만듦 */
@@ -216,7 +226,7 @@
           const scene = scenes.get(frame.id);
           const liftOff = arriveSec + frame.order * hopDelaySec;
           const hopTime = afterArrival - liftOff;
-          const hop = hopTime > 0 && hopTime < hopSec ? Math.sin(hopTime * hopRate) * hopHeight : 0;
+          const hop = hopTime > 0 ? Math.abs(Math.sin(hopTime * hopRate)) * hopHeight : 0;
           if (!reducedMotion || !scene.resting) {
             const pose = reducedMotion
               ? engine.poseAt(scene.model, scene.idle, 0)

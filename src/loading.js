@@ -30,11 +30,9 @@
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
   const margin = 26;
   const gap = 58;
-  // 100%가 된 뒤 흔들림을 줄이며 자기 자리로 달려 들어가는 시간(초). 이 시간이 끝나면 멈춰 서서 점프함
+  // 100%가 된 뒤 흔들림을 줄이며 자기 자리로 달려 들어가는 시간(초). 이 시간이 끝나면 멈춰 서서 터치할 때까지 계속 점프함
   // 바로 0으로 바꾸면 자리로 순간이동하듯 끊겨 보임
   const arriveSec = 0.7;
-  // true면 100%가 돼도 멈추거나 점프하지 않고 터치할 때까지 계속 달림(사용자 요청). false면 도착 연출(arriveSec·점프)을 재생함
-  const keepRunning = true;
   // 좌우 흔들림 폭(간격 대비 비율). 인접한 두 명이 반대로 흔들려도 서로 앞뒤가 바뀌지 않도록 0.5 미만으로 둠
   const wobbleRatio = 0.4;
   // 기존 점프의 최고 높이(px), 사인 위상 속도(rad/s), 주자별 시작 간격(초)
@@ -299,10 +297,9 @@
     const { width } = dimensions;
     const head = leaderX(progress, width);
     // 도착 뒤 0→1로 부드럽게 올라가는 값(smoothstep). 흔들림을 이만큼 줄여 자리로 걸어 들어가게 함
-    const arriving = done && !keepRunning;
-    const t = arriving ? Math.min(1, Math.max(0, (time - finishedAt) / arriveSec)) : 0;
+    const t = done ? Math.min(1, Math.max(0, (time - finishedAt) / arriveSec)) : 0;
     const arrive = t * t * (3 - 2 * t);
-    const afterArrival = arriving ? time - finishedAt : -1;
+    const afterArrival = done ? time - finishedAt : -1;
     const hopTime = afterArrival - arriveSec;
     const positions = [];
     for (const mascot of mascots) {
@@ -349,7 +346,7 @@
       showStartPrompt();
     }
     // 기존 스프라이트는 입장 중간부터 멈춰 선 그림으로 전환함
-    if (done && !keepRunning && time - finishedAt >= arriveSec * 0.5) root.classList.add("ld-done");
+    if (done && time - finishedAt >= arriveSec * 0.5) root.classList.add("ld-done");
     const settle = done ? Math.min(1, (time - finishedAt) * 2) : 0;
     const dimensions = fitCanvas();
     drawTrack(time, shown, settle, dimensions);
