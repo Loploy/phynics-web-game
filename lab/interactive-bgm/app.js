@@ -175,12 +175,25 @@ function tapPad(event) {
   triggerPad(event.currentTarget);
 }
 
+/** 누르는 순간(pointerdown)에 바로 한 번 반응시킴. 손을 뗄 때까지 기다리면 눌렀다는 느낌이 늦음. */
+function tapPadDown(event) {
+  if (event.button !== 0 || !event.isPrimary) return;
+  tapPad(event);
+}
+
+/** 포인터 없이 전달된 클릭(키보드, 보조 기술)만 처리해 터치 입력이 두 번 적용되지 않게 함. */
+function tapPadClick(event) {
+  if (event.detail === 0) tapPad(event);
+}
+
 /** 포인터, 키 또는 보조 기술의 Pressure 입력을 하나의 홀드로 관리함. */
 function beginPressure(input) {
   if (hold) return false;
   hold = { ...input, duration: settings.duration };
   pressureButton.setAttribute("aria-pressed", "true");
   triggerPad(pressureButton, true);
+  // 계속 누르고 있어도 효과는 한 번만 나가고 스스로 복귀함(사용자 요청: 누른 순간만 적용)
+  hold.timer = setTimeout(finishPressure, presets.pressure.durationMs * settings.duration);
   return true;
 }
 
@@ -229,6 +242,7 @@ function pressureKeyUp(event) {
 /** 포인터 다운 없이 전달된 보조 기술의 클릭은 짧은 홀드로 처리함. */
 function pressureClick(event) {
   if (event.detail !== 0 || !beginPressure({})) return;
+  clearTimeout(hold.timer);
   hold.timer = setTimeout(finishPressure, ui.accessibleHoldMs);
 }
 
@@ -288,7 +302,11 @@ function renderFrame(now) {
 
 for (const [name, control] of Object.entries(controls)) setupSlider(name, control);
 for (const radio of document.querySelectorAll('[name="mode"]')) radio.addEventListener("change", changeMode);
-for (const pad of pads) if (pad !== pressureButton) pad.addEventListener("click", tapPad);
+for (const pad of pads) {
+  if (pad === pressureButton) continue;
+  pad.addEventListener("pointerdown", tapPadDown);
+  pad.addEventListener("click", tapPadClick);
+}
 playButton.addEventListener("click", togglePlayback);
 fileInput.addEventListener("change", selectMusic);
 defaultButton.addEventListener("click", selectDefault);
