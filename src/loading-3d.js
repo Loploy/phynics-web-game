@@ -122,22 +122,23 @@
   }
 
   /** 주자별 속도로 달리기를 샘플링하고 도착 후 cheer와 idle로 이어 줌 */
-  function samplePose(engine, scene, frame, time, afterArrival, liftOff, hopSec) {
-    const { model, run, idle, cheer } = scene;
+  function samplePose(engine, scene, frame, time, afterArrival, liftOff, hopSec, restSec) {
+    const { model, run } = scene;
     const runTime = runStartSec + (time * frame.speed) % runLoopSec;
     if (afterArrival < 0) return engine.poseAt(model, run, runTime);
     // 도착 뒤에는 점프를 멈추지 않고 반복함(터치로 시작할 때까지)
     const sinceLiftOff = afterArrival - liftOff;
     const jump = sinceLiftOff < 0
       ? sampleCheer(engine, scene, cheerTime(afterArrival, liftOff, hopSec))
-      : loopCheerPose(engine, scene, (sinceLiftOff % hopSec) / hopSec);
+      // 점프 한 번 뒤 쉬는 시간에는 다음 점프의 준비 자세(progress 1)를 유지함
+      : loopCheerPose(engine, scene, Math.min(1, ((sinceLiftOff % (hopSec + restSec)) / hopSec)));
     if (afterArrival >= blendSec) return jump;
     const running = engine.poseAt(model, run, runTime);
     return blendPoses(engine, running, jump, smooth(afterArrival / blendSec));
   }
 
   /** 로딩 화면이 공유하는 WebGL 리소스와 다운로드 상태를 만듦 */
-  function createRenderer(root, mascots, { arriveSec, hopRate, hopHeight, hopDelaySec, forceGl }) {
+  function createRenderer(root, mascots, { arriveSec, hopRate, hopRestSec, hopHeight, hopDelaySec, forceGl }) {
     const canvas = root.querySelector("#loading-mascots-gl");
     const downloads = Object.fromEntries(mascots.map(({ id }) => [id, 0]));
     const totalBytes = Object.values(glbSizes).reduce((sum, bytes) => sum + bytes, 0);
@@ -226,11 +227,12 @@
           const scene = scenes.get(frame.id);
           const liftOff = arriveSec + frame.order * hopDelaySec;
           const hopTime = afterArrival - liftOff;
-          const hop = hopTime > 0 ? Math.abs(Math.sin(hopTime * hopRate)) * hopHeight : 0;
+          const hopPhase = hopTime % (hopSec + hopRestSec);
+          const hop = hopTime > 0 && hopPhase < hopSec ? Math.sin(hopPhase * hopRate) * hopHeight : 0;
           if (!reducedMotion || !scene.resting) {
             const pose = reducedMotion
               ? engine.poseAt(scene.model, scene.idle, 0)
-              : samplePose(engine, scene, frame, time, afterArrival, liftOff, hopSec);
+              : samplePose(engine, scene, frame, time, afterArrival, liftOff, hopSec, hopRestSec);
             engine.uploadPose(gl, scene.model, scene.buffers, pose);
             scene.resting = reducedMotion;
           }

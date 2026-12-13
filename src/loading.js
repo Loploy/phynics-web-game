@@ -37,7 +37,10 @@
   const wobbleRatio = 0.4;
   // 기존 점프의 최고 높이(px), 사인 위상 속도(rad/s), 주자별 시작 간격(초)
   const hopHeight = 26;
-  const hopRate = 7;
+  // 점프 속도를 7→4.5로 낮춰 천천히 뜀(한 번 약 0.7초). 7이면 착지하자마자 바로 다시 뛰어 정신없어 보였음
+  const hopRate = 4.5;
+  // 착지한 뒤 다음 점프 전까지 쉬는 시간(초)
+  const hopRestSec = 0.35;
   const hopDelaySec = 0.08;
   // 로딩을 시작할 때마다 기준값에서 조금씩만 흔드는 랜덤 범위. 크게 흔들면 두 명이 계속 나란히 달려 가려지므로 작게 둠
   const runJitter = {
@@ -107,7 +110,7 @@
   ];
   const query = new URLSearchParams(location.search);
   const renderer = query.has("sprite") ? null : window.PhynicsLoading3D?.(root, mascots, {
-    arriveSec, hopHeight, hopRate, hopDelaySec, forceGl: query.has("gl"),
+    arriveSec, hopHeight, hopRate, hopRestSec, hopDelaySec, forceGl: query.has("gl"),
   });
 
   /** [min, max] 범위의 무작위 수 */
@@ -311,7 +314,9 @@
       x = Math.max(margin - 10, Math.min(width - margin - 74, x));
       const bob = reducedMotion ? 0 : Math.abs(Math.sin(time * 9.4 * mascot.speed + mascot.phase)) * 7 * (1 - arrive);
       // 자리에 도착한 뒤에만 점프하고, 한 명씩 조금씩 늦게 시작해 동시에 튀지 않게 함. 0에서 시작해 끊기지 않음
-      const hop = hopTime > 0 ? Math.abs(Math.sin(Math.max(0, hopTime - mascot.order * hopDelaySec) * hopRate)) * hopHeight : 0;
+      const hopLength = Math.PI / hopRate;
+      const hopPhase = Math.max(0, hopTime - mascot.order * hopDelaySec) % (hopLength + hopRestSec);
+      const hop = hopTime > 0 && hopPhase < hopLength ? Math.sin(hopPhase * hopRate) * hopHeight : 0;
       const element = dom.get(mascot.id);
       // 점프는 바닥에서 눌렸다가(가로로 넓게) 올라가며 늘어나고(세로로 길게) 다시 눌리며 착지함
       // 점프 시작 직후 0.15초에 걸쳐 서서히 적용해 걷기에서 점프로 넘어가는 순간이 끊기지 않게 함
