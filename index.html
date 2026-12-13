@@ -99,7 +99,8 @@
   <script src="src/themes/spring.js?v=acquire1" defer></script>
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
-  <script src="src/app.js?v=integrated1" defer></script>
+  <script src="src/robot-motion.js?v=motion1" defer></script>
+  <script src="src/app.js?v=integrated2" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
   <script src="src/mascots.js?v=loading19" defer></script>
@@ -186,6 +187,14 @@
           <button id="model-back" class="close test-back test-only" type="button">테스트 목록으로</button>
           <button id="pose-open" class="test-only" type="button" aria-haspopup="dialog">자세 · 구동</button>
         <label class="skin-picker">스킨 <select id="skin"></select></label>
+        </div>
+        <div id="motion-bar" class="motion-bar test-only" role="group" aria-label="동작 테스트">
+          <button type="button" data-motion="walk">걷기</button>
+          <button type="button" data-motion="wave">손 흔들기</button>
+          <button type="button" data-motion="cheer">만세</button>
+          <button type="button" data-motion="grab">집기</button>
+          <button type="button" data-motion="turn">허리 돌리기</button>
+          <button type="button" data-motion="stop">정지</button>
         </div>
         <div id="slots" class="part-slots" role="group" aria-label="장착 부품"></div>
         <button id="dispatch" class="dispatch test-only" type="button">파견하기</button>

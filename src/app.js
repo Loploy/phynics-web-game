@@ -25,11 +25,13 @@
   let dispatched = false;
 
   let view;
+  let motionPlayer;
   // 통합 게임에서 부품 목록을 보유 수량으로 제한할 때 사용하는 규칙. 테스트 화면은 null이라 전체 부품을 씀.
   let partRule = null;
   const modelOpen = document.querySelector("#model-open");
   modelOpen.addEventListener("click", () => enterWorkshop("test"));
   document.querySelector("#model-back").addEventListener("click", () => {
+    motionPlayer?.stop();
     view?.setIdleRotation(false);
     workshop.hidden = true;
     start.hidden = false;
@@ -58,6 +60,14 @@
     equipped,
   );
   kneeCheck.addEventListener("click", () => view.playKneeCheck());
+  // 모델 테스트의 동작 버튼. 선택한 동작을 장착된 부품의 관절로 재생함
+  motionPlayer = window.PhynicsRobotMotion.createMotionPlayer(view, equipped);
+  document.querySelector("#motion-bar").addEventListener("click", event => {
+    const name = event.target.closest("button[data-motion]")?.dataset.motion;
+    if (!name) return;
+    if (name === "stop") motionPlayer.stop();
+    else motionPlayer.play(name);
+  });
   const skinPicker = document.querySelector("#skin");
   skinPalettes.forEach(({ label }, index) => {
     const option = document.createElement("option");

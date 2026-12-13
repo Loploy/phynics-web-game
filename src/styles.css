@@ -444,6 +444,9 @@ body[data-mode="game"] .game-header { padding-inline-start: 64px; }
 .minigame-card strong { font-size: 1.25rem; }
 .minigame-card small { color: var(--muted); }
 .minigame-card.is-main { border-color: var(--focus-color); }
+/* 모델 테스트의 동작 버튼 줄: 한 줄에 넘치면 줄바꿈함 */
+.motion-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.motion-bar button { min-block-size: 40px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--floor); }
 .minigame-card.is-soon { border-style: dashed; opacity: .6; }
 .dispatch-empty { padding: 12px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
 .minigame h2 { margin: 0; color: inherit; font-size: 1.5rem; }
