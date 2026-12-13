@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="src/ui-config.css">
   <link rel="stylesheet" href="src/styles.css?v=acquire1">
   <link rel="stylesheet" href="src/acquire.css?v=acquire2">
+  <link rel="stylesheet" href="src/mascots.css?v=mascot1">
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
@@ -91,6 +92,7 @@
   <script src="src/app.js?v=integrated1" defer></script>
   <script src="src/acquire.js?v=acquire1" defer></script>
   <script src="src/game.js?v=acquire1" defer></script>
+  <script src="src/mascots.js?v=mascot1" defer></script>
 </head>
 <body data-mode="test">
   <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -114,6 +116,7 @@
         <button id="game-open" class="dispatch" type="button">게임</button>
         <button id="model-open" class="close" type="button">모델 테스트</button>
         <button id="acquire-open" class="close" type="button">부품 얻기 테스트</button>
+        <button id="mascot-open" class="close" type="button">마스코트 보기</button>
         <button id="game-data-reset" class="close" type="button">게임 데이터 초기화</button>
       </div>
     </section>
@@ -237,6 +240,27 @@
       <button id="acquire-open-all" class="dispatch" type="button">모두 열기</button>
     </form>
   </dialog>
+  <section id="mascots" class="mascots" aria-labelledby="mascots-title" hidden>
+    <header class="mascots-header">
+      <button id="mascots-back" class="close" type="button"><span aria-hidden="true">←</span><span class="visually-hidden">메뉴로</span></button>
+      <h2 id="mascots-title" tabindex="-1">마스코트</h2>
+    </header>
+    <div id="mascots-picker" class="mascots-picker" role="radiogroup" aria-label="마스코트 선택"></div>
+    <div class="mascots-stage"><img id="mascots-image" alt=""></div>
+    <div class="mascots-actions" role="group" aria-label="동작">
+      <button id="mascots-idle" class="close" type="button" aria-pressed="true">가만히</button>
+      <button id="mascots-run" class="close" type="button" aria-pressed="false">달리기</button>
+    </div>
+    <div class="mascots-info">
+      <h3 id="mascots-name"></h3>
+      <p id="mascots-tagline" class="mascots-tagline"></p>
+      <dl>
+        <dt>성격</dt><dd id="mascots-personality"></dd>
+        <dt>역할</dt><dd id="mascots-role"></dd>
+        <dt>나오는 곳</dt><dd id="mascots-where"></dd>
+      </dl>
+    </div>
+  </section>
   <section id="minigame" class="minigame" aria-labelledby="minigame-title" hidden>
     <h2 id="minigame-title" tabindex="-1">미니게임</h2>
     <p>만든 로봇과 장비로 즐기는 간단한 게임이 이곳에 들어옵니다.</p>

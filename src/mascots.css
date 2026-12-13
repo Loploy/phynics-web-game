@@ -1,0 +1,59 @@
+/* 마스코트 보기 화면 */
+.mascots {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 16px 16px 24px;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+.mascots[hidden] { display: none; }
+.mascots-header { display: flex; align-items: center; gap: 12px; }
+.mascots-header h2 { margin: 0; flex: 1; text-align: center; font-size: 1.5rem; padding-inline-end: 56px; }
+
+.mascots-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; border-radius: 999px; background: #f6f1e1; }
+.mascots-picker label { position: relative; display: block; }
+.mascots-picker input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.mascots-picker span {
+  display: block; padding: 10px 4px; border-radius: 999px; text-align: center;
+  color: #3b5a4d; font-weight: 800; font-size: .85rem; letter-spacing: .02em;
+}
+.mascots-picker input:checked + span { background: #223a32; color: #fff5db; }
+.mascots-picker input:focus-visible + span { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+
+/* 어두운 초록 배경에서 남색 본체가 묻히지 않도록 밝은 원형 받침을 깖 */
+.mascots-stage { display: grid; place-items: center; min-height: 0; }
+.mascots-stage img {
+  width: min(78vw, 46vh, 420px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  box-sizing: border-box;
+  padding: 7%; /* 받침 가장자리에서 발과 궤도가 잘려 보이지 않게 함 */
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #eef6ef 0%, #cfe3d5 58%, rgba(207, 227, 213, 0) 72%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascots-actions { display: flex; justify-content: center; gap: 10px; }
+.mascots-actions button[aria-pressed="true"] { background: #f6f1e1; color: #223a32; }
+
+.mascots-info { display: grid; gap: 6px; }
+.mascots-info h3 { margin: 0; font-size: 1.4rem; text-align: center; letter-spacing: .04em; }
+.mascots-tagline { margin: 0; text-align: center; color: var(--muted); }
+.mascots-info dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .95rem; }
+.mascots-info dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.mascots-info dd { margin: 0; }
+
+/* 가로 화면에서는 그림과 설명을 나란히 둠 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mascots { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .mascots-header, .mascots-picker { grid-column: 1 / -1; }
+  .mascots-stage { grid-row: 3 / 5; }
+  .mascots-stage img { width: min(40vw, 62vh, 320px); }
+  .mascots-info { grid-row: 3; align-content: start; }
+  .mascots-actions { grid-row: 4; }
+}
+@media (prefers-reduced-motion: reduce) { .mascots-stage img { transition: none; } }
