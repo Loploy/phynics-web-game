@@ -50,7 +50,9 @@
   const slots = [
     { id: "body", label: "몸통", fits: "body", mounts: ["body"] },
     { id: "neck", label: "머리", fits: "neck", mounts: ["neck"] },
-    { id: "arms", label: "팔", fits: "shoulder", mounts: ["right-shoulder", "left-shoulder"] },
+    // 팔은 양쪽을 따로 장착함. 서로 다른 팔·장치를 자유롭게 달 수 있음
+    { id: "right-arm", label: "오른쪽 팔", fits: "shoulder", mounts: ["right-shoulder"] },
+    { id: "left-arm", label: "왼쪽 팔", fits: "shoulder", mounts: ["left-shoulder"] },
     { id: "drive", label: "이동 장치", fits: "hip", mounts: ["left-hip", "right-hip"] },
     { id: "back", label: "보조장비", fits: "back", mounts: ["back"] },
     { id: "ornament", label: "장식", fits: "ornament", mounts: ["ornament"] },
@@ -234,17 +236,9 @@
     return row;
   }
 
-  /** 센서와 도구는 오른쪽 장비와 왼쪽 기본 팔을 한 조합으로 장착함. */
-  function usesSupportArm(part) {
-    return part.fits === "shoulder" && !part.paired && !["arm", "robot-arm"].includes(part.id);
-  }
-
-  /** 슬롯 묶음과 보조 팔 규칙을 현재 화면의 장착 상태에 적용함. */
+  /** 슬롯의 장착점에 부품을 끼움. 팔은 슬롯이 어깨 하나씩이라 고른 쪽에만 장착됨. */
   function attachToSlot(equipment, slot, part) {
-    for (const mount of slot.mounts) {
-      const supportArm = usesSupportArm(part) && mount === "left-shoulder";
-      equipment.set(mount, supportArm ? "arm" : part.id);
-    }
+    for (const mount of slot.mounts) equipment.set(mount, part.id);
   }
 
   /** 지정 슬롯에 해당 부품을 장착하고 선택창을 닫음. */
@@ -283,7 +277,7 @@
       // 보유 수량이 남지 않은 부품은 현재 장착 중인 것을 제외하고 선택할 수 없음.
       const selectable = !rule || rule.left > 0 || part.id === current;
       const detail = [part.id === current ? "장착 중" : selectable ? "장착" : "수량 부족",
-        rule?.text, usesSupportArm(part) ? "왼쪽 기본 팔" : ""].filter(Boolean).join(" · ");
+        rule?.text].filter(Boolean).join(" · ");
       const row = addPartRow(part, detail, selectable ? () => equipPart(slot, part) : undefined);
       if (part.id === current) active = row;
     }

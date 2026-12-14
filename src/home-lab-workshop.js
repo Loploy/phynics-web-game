@@ -43,9 +43,10 @@
     overview: { yaw: -.26, zoom: 1, focus: assembly.focus },
     body: { yaw: -.26, zoom: 1.35, focus: [0, 0, 12] },
     neck: { yaw: -.3, zoom: 2.1, focus: [0, 0, 29] },
-    arms: { yaw: -.26, zoom: 1.5, focus: [0, 0, 21] },
     "left-shoulder": { yaw: -.95, zoom: 2, focus: [-20.5, 0, 21] },
     "right-shoulder": { yaw: .95, zoom: 2, focus: [20.5, 0, 21] },
+    "left-arm": { yaw: -.95, zoom: 2, focus: [-20.5, 0, 21] },
+    "right-arm": { yaw: .95, zoom: 2, focus: [20.5, 0, 21] },
     drive: { yaw: -.26, zoom: 1.5, focus: [0, 0, 3] },
     "left-hip": { yaw: -.85, zoom: 1.9, focus: [-9, 0, 3] },
     "right-hip": { yaw: .85, zoom: 1.9, focus: [9, 0, 3] },
@@ -171,7 +172,8 @@
       cards.push(...skinPalettes.map(skinCard));
     } else {
       for (const part of parts) {
-        const slot = workshop.slots.find(item => item.fits === part.fits);
+        // 팔처럼 같은 규격 슬롯이 여럿이면 선택한 슬롯을 쓰고, 선택이 없으면 첫 슬롯에 장착함
+        const slot = selected?.fits === part.fits ? selected : workshop.slots.find(item => item.fits === part.fits);
         if (!slot || (selected && selected !== slot)) continue;
         const equipped = equipment.get(slot.mounts[0]) === part.id;
         const free = gameBalance.freePartIds.includes(part.id);
