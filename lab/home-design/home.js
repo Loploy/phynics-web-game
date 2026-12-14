@@ -118,7 +118,7 @@
     button.type = "button";
     button.className = "building depth-item";
     button.dataset.building = building.id;
-    const art = icon(`buildings.svg?v=robot3#${building.id}`, "0 0 132 112");
+    const art = icon(`buildings.svg?v=robot4#${building.id}`, "0 0 132 112");
     art.classList.add("building-art");
     const label = document.createElement("span");
     label.className = "building-label";
@@ -190,7 +190,7 @@
     element.className = "robot depth-item";
     element.setAttribute("aria-hidden", "true");
     element.dataset.render = "silhouette";
-    const sprite = icon("buildings.svg?v=robot3#robot", "0 0 40 44");
+    const sprite = icon("buildings.svg?v=robot4#robot", "0 0 40 44");
     sprite.classList.add("robot-sprite");
     const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
     sprite.style.setProperty("--fallback-paint", `#${paint}`);
@@ -251,7 +251,7 @@
     };
     const symbol = id => {
       const use = document.createElementNS(svgNamespace, "use");
-      use.setAttribute("href", "buildings.svg?v=robot3#" + id);
+      use.setAttribute("href", "buildings.svg?v=robot4#" + id);
       return use;
     };
     const shutterGroup = document.createElementNS(svgNamespace, "g");
