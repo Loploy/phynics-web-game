@@ -122,10 +122,13 @@
     button.append(graphic, label);
     button.addEventListener("click", () => {
       if (pendingPart && mountSlots.get(id)?.fits === pendingPart.fits) {
+        // 칸 선택 단계에서는 부품 목록으로 가지 않고 장착만 한 뒤 전체 보기로 돌아감
         const part = pendingPart;
-        mount = id;
         showingSkins = false;
         equipPart(part, mountSlots.get(id));
+        mount = undefined;
+        renderSelection();
+        flyTo(views.overview);
         return;
       }
       setPending();
