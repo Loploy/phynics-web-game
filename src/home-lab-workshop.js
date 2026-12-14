@@ -50,6 +50,9 @@
   let replaceMode = false;
   // 상세 팝업의 해제 버튼이 비울 슬롯
   let detachTarget;
+  // 상세 팝업을 열기 직전의 작업대 카메라. 팝업은 같은 카메라를 빌려 쓰므로 닫을 때 그대로 되돌림.
+  let savedCamera;
+  let detailOpen = false;
   let detailPart;
 
   // 미리보기 시점. yaw 0은 정면, ±π/2는 옆, π는 뒤. focus는 장착점 좌표(catalog assembly 기준)
@@ -294,7 +297,7 @@
     const replaced = equipment.has(slot.mounts[0]);
     workshop.attachToSlot(equipment, slot, part);
     save(slot.label + " · " + part.label + (replaced ? " 교체" : " 장착"));
-    showMount(mount ?? slot.id);
+    // 카메라는 움직이지 않음. 기존 부품은 그대로 두고 새로 끼운 부품만 떨어지게 하기 위함임.
     return true;
   }
 
@@ -337,6 +340,8 @@
   /** 부품 상세 팝업을 열고 3D 모델·설명·장착 버튼을 채움. 팝업 동안 미리보기 캔버스를 빌려 씀. */
   function openPartDetail(part, slot) {
     detailPart = part;
+    savedCamera = workshop.previewCamera.get();
+    detailOpen = true;
     const candidates = slotsFor(part);
     const owned = store.get().counts[part.id] ?? 0;
     const free = gameBalance.freePartIds.includes(part.id);
@@ -372,11 +377,24 @@
     partDialog.showModal();
   }
 
+  /**
+   * 상세 팝업을 닫고 작업대 미리보기와 카메라를 열기 전 상태로 즉시 되돌림.
+   * 카메라를 애니메이션으로 되돌리면 로봇 전체가 줌 아웃되며 움직여 보이므로 즉시 복원함.
+   * 장착 상태를 바꾸기 전에 호출해야 새로 끼운 부품만 떨어지는 연출이 정확히 나옴.
+   */
+  function closePartDialog() {
+    if (partDialog.open) partDialog.close();
+    if (!detailOpen) return;
+    detailOpen = false;
+    renderRobot();
+    if (savedCamera) workshop.previewCamera.set(savedCamera);
+  }
+
   /** 팝업의 장착·교체 버튼. 들어갈 칸이 여럿이면 칸을 고르도록 안내하고, 하나면 바로 장착함. */
   function applyDetail() {
     const part = detailPart;
     const candidates = slotsFor(part);
-    partDialog.close();
+    closePartDialog();
     if (candidates.length === 1 && equipment.get(candidates[0].mounts[0]) === part.id) {
       // 교체: 그 칸을 고른 상태로 부품 목록을 보여 주고, 다음에 누르는 부품으로 바로 바꿈
       mount = candidates[0].mounts[0];
@@ -580,15 +598,12 @@
   resetButton.addEventListener("click", resetBench);
   partDetach.addEventListener("click", () => {
     const slot = detachTarget;
-    partDialog.close();
+    closePartDialog();
     if (slot) detach(slot);
   });
   document.querySelector("#camp-part-close").addEventListener("click", () => partDialog.close());
   // 팝업을 닫으면 작업대 미리보기와 시점을 되돌림
-  partDialog.addEventListener("close", () => {
-    renderRobot();
-    showMount(mount ?? "overview");
-  });
+  partDialog.addEventListener("close", closePartDialog);
   // 상세 3D 모델을 손가락으로 돌려 볼 수 있게 함
   let partDrag;
   partCanvas.addEventListener("pointerdown", event => {
