@@ -9,6 +9,7 @@
   const partsButton = document.querySelector("#camp-workshop-parts");
   const skinsButton = document.querySelector("#camp-workshop-skins");
   const detachButton = document.querySelector("#camp-workshop-detach");
+  const resetButton = document.querySelector("#camp-workshop-reset");
   const dismantleButton = document.querySelector("#camp-workshop-dismantle");
   const status = document.querySelector("#camp-workshop-status");
   const dismantleDialog = document.querySelector("#camp-dismantle-dialog");
@@ -115,6 +116,7 @@
     const graphic = document.createElement("span");
     button.type = "button";
     button.dataset.mount = id;
+    if (id === "back" || id === "ornament") button.dataset.optional = "";
     graphic.className = "camp-slot-graphic";
     label.textContent = id === "left-hip" ? "이동 장치" : mountLabels[id];
     button.append(graphic, label);
@@ -251,6 +253,7 @@
     const ready = workshop.preview(canvas, equipment, skin);
     canvas.hidden = !hasBody || !ready;
     craftButton.disabled = !hasBody;
+    resetButton.disabled = equipment.size === 0 && skin === 0;
     stage.dataset.preview = hasBody ? (ready ? "ready" : "unavailable") : "empty";
   }
 
@@ -316,7 +319,9 @@
     partMeta.textContent = [gradeLabels[grade], candidates.length > 1 ? "팔" : slot.label, free ? "기본 부품" : "보유 ×" + owned].filter(Boolean).join(" · ");
     partDesc.textContent = window.PhynicsPartInfo?.[part.id] ?? part.description ?? "";
     partAction.disabled = equippedAt.length === candidates.length;
-    partAction.textContent = partAction.disabled ? "장착 중" : occupied ? "교체" : "장착";
+    const empty = candidates.filter(item => !equipment.has(item.mounts[0])).length;
+    // 빈 칸이 있으면 장착, 찬 칸만 있으면 교체, 둘 다 있으면 장착/교체로 표시함
+    partAction.textContent = partAction.disabled ? "장착 중" : !occupied ? "장착" : empty ? "장착/교체" : "교체";
     const shown = new Map();
     // 팔은 한쪽씩 장착하므로 한 개만, 이동 장치는 좌우 한 쌍으로 보여 줌
     const mounts = part.fits === "shoulder" ? ["right-shoulder"] : candidates[0].mounts;
@@ -343,6 +348,18 @@
       return;
     }
     equipPart(part, candidates[0]);
+  }
+
+  /** 작업대를 아무것도 없는 처음 상태로 되돌림. 보유 부품과 완성 로봇은 건드리지 않음. */
+  function resetBench() {
+    equipment = new Map();
+    skin = 0;
+    benchName = undefined;
+    mount = undefined;
+    showingSkins = false;
+    setPending();
+    save("작업대를 초기화했어요. 몸통부터 장착해 보세요.");
+    flyTo(views.overview, true);
   }
 
   /** 현재 부품이 장착된 칸이면 분리함. */
@@ -513,6 +530,7 @@
   // 이동 장치는 부품 1개가 좌우 한 쌍이라 칸을 하나만 둠. 왼쪽 골반 칸이 한 쌍 전체를 대표함
   for (const id of Object.keys(mountLabels)) if (id !== "right-hip") createSlotButton(id);
   partAction.addEventListener("click", applyDetail);
+  resetButton.addEventListener("click", resetBench);
   document.querySelector("#camp-part-close").addEventListener("click", () => partDialog.close());
   // 팝업을 닫으면 작업대 미리보기와 시점을 되돌림
   partDialog.addEventListener("close", () => {

@@ -172,6 +172,12 @@
   pointer-events: auto;
 }
 
+/* 장식·보조장비는 필수가 아니라 선택 칸임을 작은 표시로 알림 */
+#camp-workshop-slots button[data-optional] { position: relative; }
+#camp-workshop-slots button[data-optional]::after {
+  content: "선택"; position: absolute; top: 3px; right: 3px; padding: 1px 4px;
+  border-radius: 4px; background: #0e1a16cc; color: #bfd0c4; font-size: 9px; line-height: 1.2;
+}
 #camp-workshop-slots button[data-mount="back"] { grid-area: back; }
 #camp-workshop-slots button[data-mount="neck"] { grid-area: neck; align-self: start; }
 #camp-workshop-slots button[data-mount="ornament"] { grid-area: ornament; }
@@ -210,7 +216,9 @@
 }
 
 #camp-workshop-detach { margin-inline-start: auto; border-color: #b68f69; color: #ffce9f; }
-#camp-workshop-dismantle { margin-inline-start: auto; border-color: #b68f69; color: #ffce9f; }
+#camp-workshop-reset:disabled { opacity: .6; cursor: default; }
+#camp-workshop-reset { margin-inline-start: auto; }
+#camp-workshop-dismantle { margin-inline-start: 0; border-color: #b68f69; color: #ffce9f; }
 #camp-workshop-dismantle:disabled { opacity: .6; cursor: default; }
 
 #camp-workshop-inventory {
