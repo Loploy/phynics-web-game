@@ -34,9 +34,6 @@
   const byId = new Map(parts.map(part => [part.id, part]));
   const mountSlots = new Map(workshop.slots.flatMap(slot => slot.mounts.map(mount => [mount, slot])));
   const slotButtons = new Map();
-  // 몸통 없이 부품을 바닥에 흩어 보여 주고 몸통이 붙을 때 연출하는 기능. 일단 꺼 둠(true로 바꾸면 다시 켜짐).
-  // 꺼져 있으면 몸통이 없을 때 로봇 그림 없이 슬롯만 보이고, 몸통을 달면 바로 조립된 모습이 나옴.
-  const SCATTER_PARTS = false;
   let equipment;
   let skin;
   let benchName;
@@ -81,7 +78,7 @@
     cancelAnimationFrame(cameraFrame);
     const from = workshop.previewCamera.get();
     // 몸통 없이 부품만 바닥에 흩어진 상태면 위에서 내려다보고 조금 멀리서 봄
-    const scattered = SCATTER_PARTS && equipment.size > 0 && !equipment.has("body");
+    const scattered = equipment.size > 0 && !equipment.has("body");
     const to = scattered
       ? { yaw: -.15, pitch: 1.0, zoom: baseZoom() * .85, focus: [0, -4, -8] }
       : { yaw: view.yaw, pitch: roverMotion.frontPitch, zoom: baseZoom() * view.zoom, focus: view.focus };
@@ -134,7 +131,11 @@
         // 칸 선택 단계에서는 부품 목록으로 가지 않고 장착만 한 뒤 전체 보기로 돌아감
         const part = pendingPart;
         showingSkins = false;
-        equipPart(part, mountSlots.get(id));
+        const done = equipPart(part, mountSlots.get(id));
+        if (!done) return;
+        mount = undefined;
+        renderSelection();
+        flyTo(views.overview);
         return;
       }
       setPending();
@@ -173,7 +174,11 @@
     button.addEventListener("click", () => {
       // 빈 칸(+)을 골라 둔 상태에서는 상세 팝업 없이 바로 그 칸에 장착하고 전체 보기로 돌아감
       if (mount && !equipped && (replaceMode || !equipment.has(mount)) && mountSlots.get(mount) === slot) {
-        equipPart(part, slot);
+        if (equipPart(part, slot)) {
+          mount = undefined;
+          renderSelection();
+          flyTo(views.overview);
+        }
         return;
       }
       openPartDetail(part, slot);
@@ -256,9 +261,9 @@
       graphic.replaceChildren(part ? thumbnail(part.id) : "+");
     }
     const hasBody = equipment.has("body");
-    const ready = workshop.preview(canvas, equipment, skin, SCATTER_PARTS);
+    const ready = workshop.preview(canvas, equipment, skin);
     // 몸통이 없어도 장착한 부품이 있으면 바닥에 흩어 놓아 보여 줌
-    const hasParts = SCATTER_PARTS ? equipment.size > 0 : hasBody;
+    const hasParts = equipment.size > 0;
     canvas.hidden = !hasParts || !ready;
     craftButton.disabled = !hasBody;
     resetButton.disabled = equipment.size === 0 && skin === 0;
@@ -286,10 +291,7 @@
     const replaced = equipment.has(slot.mounts[0]);
     workshop.attachToSlot(equipment, slot, part);
     save(slot.label + " · " + part.label + (replaced ? " 교체" : " 장착"));
-    // 장착 경로(빈 칸 선택, 부품 목록 팝업, 칸 고르기)와 상관없이 같은 동작: 선택을 풀고 전체 보기로 돌아감
-    mount = undefined;
-    renderSelection();
-    flyTo(views.overview);
+    showMount(mount ?? slot.id);
     return true;
   }
 
