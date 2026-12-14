@@ -75,7 +75,11 @@
   function flyTo(view, immediate = false) {
     cancelAnimationFrame(cameraFrame);
     const from = workshop.previewCamera.get();
-    const to = { yaw: view.yaw, pitch: roverMotion.frontPitch, zoom: baseZoom() * view.zoom, focus: view.focus };
+    // 몸통 없이 부품만 바닥에 흩어진 상태면 위에서 내려다보고 조금 멀리서 봄
+    const scattered = equipment.size > 0 && !equipment.has("body");
+    const to = scattered
+      ? { yaw: -.15, pitch: 1.0, zoom: baseZoom() * .85, focus: [0, -4, -8] }
+      : { yaw: view.yaw, pitch: roverMotion.frontPitch, zoom: baseZoom() * view.zoom, focus: view.focus };
     // 가까운 방향으로 돌도록 각도 차이를 -π~π로 맞춤
     const turn = ((to.yaw - from.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
     const duration = immediate || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520;
@@ -319,7 +323,7 @@
     body: { zoom: 1.5, focus: [0, 0, 12] },
     neck: { zoom: 2.4, focus: [0, 0, 29] },
     shoulder: { zoom: 2.2, focus: [20.5, 0, 21] },
-    hip: { zoom: 1.7, focus: [0, 0, 3] },
+    hip: { zoom: 2.6, focus: [0, 0, 0] },
     back: { zoom: 2.1, focus: [0, -9, 16] },
     ornament: { zoom: 2, focus: [0, -10, 9] }
   };

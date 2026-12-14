@@ -263,10 +263,13 @@
     /** 장착점과 스킨을 적용한 메시를 만듦. 캠프에서는 같은 조립에 반복 사용함. */
     // 몸통이 없을 때 부품이 놓이는 바닥 위치. 붙는 위치와 이 위치 사이를 spread(0~1)로 보간함.
     // [x, y, 바닥에서 돌린 각도(rad)]. 부품은 옆으로 눕혀 바닥에 던져 놓은 것처럼 놓음.
+    // [x, y, 바닥에서 돌린 각도(rad), 옆으로 구르는 각도(rad)]
     const scatterSpots = {
-      neck: [0, 20, .5], "right-shoulder": [32, 10, -.7], "left-shoulder": [-32, 6, .9],
-      "right-hip": [16, -6, .35], "left-hip": [-16, -10, -.5], back: [-26, -22, 1.1], ornament: [26, -22, -.4]
+      neck: [4, 24, .5, .5], "right-shoulder": [38, 8, -.7, -.35], "left-shoulder": [-36, 14, .9, .3],
+      "right-hip": [22, -10, .35, .25], "left-hip": [-20, -18, -.5, -.3], back: [-34, -30, 1.1, .4], ornament: [34, -28, -.4, -.5]
     };
+    // 바퀴·궤도처럼 원반 모양이라 서 있다가 옆으로 넘어지는 부품
+    const fallingParts = ["wheel", "terrain", "quiet", "mono-wheel", "wide-track", "underwater", "propeller"];
     // 눕힌 부품이 닿는 바닥 높이(붙은 로봇의 발바닥 근처)
     const scatterFloor = -13;
 
@@ -297,18 +300,23 @@
      * 방금 만든 부품 메시를 눕혀 바닥 위치로 옮김. amount 0이면 붙은 자세, 1이면 바닥에 누운 자세.
      * 눕히는 각도와 위치를 같은 비율로 보간하므로 몸통이 붙을 때 일어서며 제자리로 돌아감.
      */
-    function scatterPart(next, firstVertex, firstRange, at, spot, amount) {
-      const tilt = -Math.PI / 2 * amount, yaw = spot[2] * amount;
-      const ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(yaw), sy = Math.sin(yaw);
+    function scatterPart(next, firstVertex, firstRange, at, spot, amount, falling) {
+      // 막대형은 뒤로 눕히고, 바퀴형은 바퀴 축이 위를 향하도록 옆으로 넘어뜨림
+      const tilt = (falling ? 0 : -Math.PI / 2 + spot[3] * .5) * amount;
+      const roll = (falling ? Math.PI / 2 - .12 * Math.sign(spot[0]) : spot[3]) * Math.sign(spot[0] || 1) * amount;
+      const yaw = spot[2] * amount;
+      const ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const v = next.vertices;
       let minZ = Infinity;
       for (let i = firstVertex; i < v.length; i += 7) {
         const x = v[i] - at[0], y = v[i + 1] - at[1], z = v[i + 2] - at[2];
         const y2 = y * ct - z * st, z2 = y * st + z * ct;
-        v[i] = x * cy - y2 * sy;
-        v[i + 1] = x * sy + y2 * cy;
-        v[i + 2] = z2;
-        minZ = Math.min(minZ, z2);
+        const x3 = x * cr + z2 * sr, z3 = -x * sr + z2 * cr;
+        v[i] = x3 * cy - y2 * sy;
+        v[i + 1] = x3 * sy + y2 * cy;
+        v[i + 2] = z3;
+        minZ = Math.min(minZ, z3);
       }
       const goal = [spot[0], spot[1], scatterFloor - minZ];
       const placed = at.map((value, index) => value + (goal[index] - value) * amount);
@@ -339,7 +347,7 @@
         const firstVertex = next.vertices.length;
         const firstRange = [next.ranges.length, next.transparentRanges.length];
         mountMesh(next, model, slot.id, at, part.id, palette);
-        if (spreadAmount && spot) scatterPart(next, firstVertex, firstRange, at, spot, spreadAmount);
+        if (spreadAmount && spot) scatterPart(next, firstVertex, firstRange, at, spot, spreadAmount, fallingParts.includes(part.id));
       }
       next.vertices = new Float32Array(next.vertices);
       return next;
