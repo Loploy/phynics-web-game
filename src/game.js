@@ -217,7 +217,12 @@
   function openDispatchDialog(mission) {
     const robots = store.get().robots;
     dispatchDialogTitle.textContent = mission.title;
-    dispatchNeed.textContent = "필요: " + mission.checks.map(check => check.label).join(" · ");
+    // 상세 설명과 최대 코인은 balance-config.js의 missionDescriptions, missionCoinRewards에서 가져옴
+    const description = document.querySelector("#dispatch-dialog-desc");
+    description.textContent = missionDescriptions[mission.title] ?? "";
+    description.hidden = !description.textContent;
+    dispatchNeed.textContent = "필요: " + mission.checks.map(check => check.label).join(" · ") +
+      "\n최대 보상: " + (missionCoinRewards[mission.title] ?? 0) + "코인";
     dispatchResult.hidden = true;
     dispatchEmpty.hidden = robots.length > 0;
     dispatchRobots.replaceChildren(...robots.map(robot => {

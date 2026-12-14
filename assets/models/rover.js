@@ -721,7 +721,19 @@
     }
     document.addEventListener("visibilitychange", resetIdleRotation);
     reducedMotion.addEventListener("change", resetIdleRotation);
-    return { assemble, setPreview, setPreviewCamera, getPreviewCamera, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint, buildGeometry, drawSnapshot,
+    /** 현재 미리보기 메시의 모델 좌표 범위. 로봇이 화면에 다 들어오도록 확대를 맞출 때 씀. */
+    function getBounds() {
+      const v = geometry?.vertices;
+      if (!v?.length) return undefined;
+      const b = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+      for (let i = 0; i < v.length; i += 7) {
+        b.minX = Math.min(b.minX, v[i]); b.maxX = Math.max(b.maxX, v[i]);
+        b.minZ = Math.min(b.minZ, v[i + 2]); b.maxZ = Math.max(b.maxZ, v[i + 2]);
+      }
+      return b;
+    }
+
+    return { assemble, getBounds, setPreview, setPreviewCamera, getPreviewCamera, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint, buildGeometry, drawSnapshot,
       getJoint: (slot,axis) => joints.get(slot)?.[axis] ?? 0 };
   }
 

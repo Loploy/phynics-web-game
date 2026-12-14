@@ -127,8 +127,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  /* 확대해도 잘리지 않게 작업대 전체를 쓰고, 로봇이 슬롯 버튼보다 위에 그려짐. 끌기는 작업대가 받음 */
-  z-index: 2;
+  /* 확대해도 잘리지 않게 작업대 전체를 씀. 슬롯 버튼이 로봇 위에 그려지고, 끌기는 작업대가 받음 */
+  z-index: 0;
   pointer-events: none;
   filter: drop-shadow(0 8px 8px #171b17aa);
 }

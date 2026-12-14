@@ -440,7 +440,9 @@ body:not([data-mode="game"]) .game-header { padding-inline-start: 64px; }
   justify-self: end; padding: 2px 10px; border-radius: 10px; background: var(--page-background);
   font-size: .8rem; font-variant-numeric: tabular-nums;
 }
-.dispatch-need { color: var(--muted); }
+.dispatch-need { color: var(--muted); white-space: pre-line; }
+.dispatch-desc { margin: 0 0 8px; line-height: 1.5; }
+.dispatch-desc[hidden] { display: none; }
 .dispatch-dialog .robot-dispatch-result { margin-block-start: 12px; }
 /* 미니게임 탭의 큰 카드: 맨 위 파견, 아래에 미니게임들을 같은 모양으로 나열함 */
 .minigame-cards { inline-size: 100%; max-inline-size: 520px; display: grid; gap: 12px; }

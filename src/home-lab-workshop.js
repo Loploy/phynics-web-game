@@ -88,6 +88,12 @@
     const to = scattered
       ? { yaw: -.15, pitch: 1.0, zoom: baseZoom() * .85, focus: [0, -4, -8] }
       : { yaw: view.yaw, pitch: roverMotion.frontPitch, zoom: baseZoom() * view.zoom, focus: view.focus };
+    // 전체 보기에서는 로봇이 커서 화면 밖으로 잘리면 그만큼 줄여 한눈에 다 보이게 함
+    if (!scattered && view === views.overview) {
+      const fit = fitOverview();
+      to.zoom *= fit.scale;
+      to.focus = [view.focus[0], view.focus[1], view.focus[2] + fit.shiftZ];
+    }
     // 가까운 방향으로 돌도록 각도 차이를 -π~π로 맞춤
     const turn = ((to.yaw - from.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
     const duration = immediate || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520;
@@ -105,6 +111,23 @@
       if (t < 1) cameraFrame = requestAnimationFrame(step);
     }
     step(start);
+  }
+
+  /**
+   * 전체 보기에서 로봇이 화면에 다 들어오게 하는 보정값.
+   * 기준 로봇(휴머노이드 기본형)의 키보다 크면 그 비율만큼 줄이고, 키가 달라진 만큼 중심을 위아래로 옮김.
+   * 기준보다 작아도 확대하지는 않음(scale 최대 1).
+   */
+  function fitOverview() {
+    const bounds = workshop.bounds?.();
+    if (!bounds) return { scale: 1, shiftZ: 0 };
+    const referenceHeight = 62;   // 기본 로봇이 화면에 여유 있게 들어가는 높이(모델 좌표)
+    const referenceCenterZ = 16;  // 기본 로봇의 높이 중심
+    const height = bounds.maxZ - bounds.minZ;
+    return {
+      scale: Math.min(1, referenceHeight / Math.max(height, 1)),
+      shiftZ: (bounds.minZ + bounds.maxZ) / 2 - referenceCenterZ
+    };
   }
 
   /** 선택·장착·해제한 슬롯 쪽으로 카메라를 돌려 무엇이 바뀌는지 보여줌. */
@@ -297,7 +320,9 @@
     const replaced = equipment.has(slot.mounts[0]);
     workshop.attachToSlot(equipment, slot, part);
     save(slot.label + " · " + part.label + (replaced ? " 교체" : " 장착"));
-    // 카메라는 움직이지 않음. 기존 부품은 그대로 두고 새로 끼운 부품만 떨어지게 하기 위함임.
+    // 장착 뒤 로봇이 커졌으면 전체 보기를 다시 맞춤. 키가 같으면 카메라는 움직이지 않아
+    // 기존 부품은 그대로 두고 새로 끼운 부품만 떨어지게 보임.
+    if (!mount) flyTo(views.overview);
     return true;
   }
 
