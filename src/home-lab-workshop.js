@@ -48,6 +48,8 @@
   let drag;
   // 상세 팝업에서 장착을 누른 뒤 칸을 고르는 중인 부품. 팔처럼 들어갈 칸이 둘 이상일 때만 사용함.
   let pendingPart;
+  // 장착 중인 부품의 교체 버튼을 누른 상태. 그 칸의 부품 목록에서 다른 부품을 누르면 바로 교체됨.
+  let replaceMode = false;
   let detailPart;
 
   // 미리보기 시점. yaw 0은 정면, ±π/2는 옆, π는 뒤. focus는 장착점 좌표(catalog assembly 기준)
@@ -170,7 +172,7 @@
     button.append(thumbnail(part.id), name, count);
     button.addEventListener("click", () => {
       // 빈 칸(+)을 골라 둔 상태에서는 상세 팝업 없이 바로 그 칸에 장착하고 전체 보기로 돌아감
-      if (mount && !equipped && !equipment.has(mount) && mountSlots.get(mount) === slot) {
+      if (mount && !equipped && (replaceMode || !equipment.has(mount)) && mountSlots.get(mount) === slot) {
         equipPart(part, slot);
         return;
       }
@@ -304,6 +306,7 @@
   /** 장착 대기 상태를 바꾸고 들어갈 수 있는 칸을 강조함. 인자가 없으면 해제. */
   function setPending(part) {
     pendingPart = part;
+    if (!part) replaceMode = false;
     for (const [id, { button }] of slotButtons) {
       button.classList.toggle("can-equip", Boolean(part) && mountSlots.get(id)?.fits === part.fits);
     }
@@ -336,14 +339,18 @@
     const occupied = candidates.some(item => equipment.has(item.mounts[0]));
     const grade = partGrades[part.id];
     partTitle.textContent = part.label;
-    partMeta.textContent = [gradeLabels[grade], candidates.length > 1 ? "팔" : slot.label, free ? "기본 부품" : "보유 ×" + owned].filter(Boolean).join(" · ");
+    // 장착 중이라는 표시는 버튼이 아니라 설명 줄에 보여 줌
+    partMeta.textContent = [equippedAt.length ? "장착 중" : "", gradeLabels[grade], candidates.length > 1 ? "팔" : slot.label,
+      free ? "기본 부품" : "보유 ×" + owned].filter(Boolean).join(" · ");
     partDesc.textContent = window.PhynicsPartInfo?.[part.id] ?? part.description ?? "";
     // 이 부품을 더 끼울 수 있는 칸이 하나도 없으면(이미 다 쓴 경우) 버튼을 막음
     const usable = candidates.some(item => equipment.get(item.mounts[0]) === part.id ? false : remaining(part, item) > 0);
-    partAction.disabled = !usable;
+    // 이미 그 칸에 끼워진 부품이면 버튼은 '교체'. 누르면 그 칸의 다른 부품을 고르는 목록으로 감
+    const replaceable = candidates.length === 1 && equippedAt.length === 1;
+    partAction.disabled = !usable && !replaceable;
     const empty = candidates.filter(item => !equipment.has(item.mounts[0])).length;
     // 빈 칸이 있으면 장착, 찬 칸만 있으면 교체, 둘 다 있으면 장착/교체로 표시함
-    partAction.textContent = partAction.disabled ? (equippedAt.length ? "장착 중" : "모두 사용 중") : !occupied ? "장착" : empty ? "장착/교체" : "교체";
+    partAction.textContent = replaceable ? "교체" : partAction.disabled ? (equippedAt.length ? "장착 중" : "모두 사용 중") : !occupied ? "장착" : empty ? "장착/교체" : "교체";
     const shown = new Map();
     // 팔은 한쪽씩 장착하므로 한 개만, 이동 장치는 좌우 한 쌍으로 보여 줌
     const mounts = part.fits === "shoulder" ? ["right-shoulder"] : candidates[0].mounts;
@@ -362,6 +369,16 @@
     const part = detailPart;
     const candidates = slotsFor(part);
     partDialog.close();
+    if (candidates.length === 1 && equipment.get(candidates[0].mounts[0]) === part.id) {
+      // 교체: 그 칸을 고른 상태로 부품 목록을 보여 주고, 다음에 누르는 부품으로 바로 바꿈
+      mount = candidates[0].mounts[0];
+      showingSkins = false;
+      replaceMode = true;
+      renderSelection();
+      showMount(mount);
+      status.textContent = candidates[0].label + " · 바꿀 부품을 누르세요.";
+      return;
+    }
     if (candidates.length > 1) {
       setPending(part);
       const replacing = candidates.every(item => equipment.has(item.mounts[0]));
@@ -576,6 +593,7 @@
   document.querySelector("#camp-craft-confirm").addEventListener("click", confirmCraft);
   overviewButton.addEventListener("click", () => {
     mount = undefined;
+    replaceMode = false;
     renderSelection();
     flyTo(views.overview);
   });
