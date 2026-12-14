@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
-  <link rel="stylesheet" href="src/home-lab.css?v=camp-activities1">
+  <link rel="stylesheet" href="src/home-lab.css?v=camp-acquire-scene1">
   <link rel="stylesheet" href="src/home-lab-workshop.css?v=home-buildings1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
@@ -105,14 +105,14 @@
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
   <script src="src/robot-motion.js?v=motion7" defer></script>
   <script src="src/app.js?v=integrated6" defer></script>
-  <script src="src/acquire.js?v=camp-activities1" defer></script>
+  <script src="src/acquire.js?v=camp-acquire-scene1" defer></script>
   <script src="src/game.js?v=camp-activities1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=home-buildings1" defer></script>
   <script src="src/home-lab-workshop.js?v=home-buildings1" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
-  <script src="src/home-lab.js?v=camp-activities1" defer></script>
+  <script src="src/home-lab.js?v=camp-acquire-scene1" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -167,7 +167,7 @@
     </section>
     <section id="home-lab" aria-label="로봇 캠프 시안" hidden>
       <div id="camp-activities" class="camp-building-view" hidden>
-        <section id="camp-acquire" class="camp-activity" data-lab-title="부품 획득" aria-labelledby="camp-acquire-title" hidden>
+        <section id="camp-acquire" class="camp-activity camp-acquire-scene" data-lab-title="부품 획득" aria-labelledby="camp-acquire-title" hidden>
           <header class="camp-building-header">
             <button id="camp-acquire-back" type="button">
               <span aria-hidden="true">←</span>
@@ -188,7 +188,13 @@
             </div>
             <div id="camp-acquire-play" class="camp-acquire-play" hidden>
               <div id="camp-acquire-stage" class="acquire-stage" aria-hidden="true"></div>
-              <output id="camp-acquire-info" class="acquire-info" aria-live="polite"></output>
+              <div class="camp-acquire-readout">
+                <div class="camp-acquire-details">
+                  <output id="camp-acquire-info" class="acquire-info" aria-live="polite"></output>
+                  <p id="camp-acquire-status" class="acquire-status" role="status"></p>
+                </div>
+                <output id="camp-acquire-chances" class="camp-acquire-chances" aria-live="polite"></output>
+              </div>
             </div>
             <section id="camp-acquire-inventory-view" class="acquire-inventory-view" aria-label="보관함" hidden>
               <label class="acquire-filter">부위
@@ -199,7 +205,6 @@
             </section>
           </div>
           <footer id="camp-acquire-footer" class="acquire-footer">
-            <p id="camp-acquire-status" class="acquire-status" role="status"></p>
             <div id="camp-acquire-actions" class="acquire-actions" hidden>
               <button id="camp-acquire-step" class="camp-primary" type="button">당기기</button>
               <button id="camp-acquire-collect" type="button">놓기</button>

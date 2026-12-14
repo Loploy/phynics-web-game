@@ -13,7 +13,7 @@
   const robotsView = window.PhynicsHomeRobots;
   const sale = window.PhynicsHomeSale;
   const activities = document.querySelector("#camp-activities");
-  const acquire = window.PhynicsAcquireScreen.create("camp-acquire");
+  const acquire = window.PhynicsAcquireScreen.create("camp-acquire", { scene: true });
   const game = document.querySelector("#camp-game");
   const gameTitle = document.querySelector("#camp-game-title");
   const dispatch = document.querySelector("#camp-dispatch-open");

@@ -9,9 +9,10 @@
  * 사용처: 부품 얻기 테스트, 통합 게임의 실험실, 숨김 홈의 부품 획득
  */
 /** 화면별 DOM과 진행 연출을 독립적으로 연결함 */
-window.PhynicsAcquireScreen = (function createAcquireScreen(prefix) {
+window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   "use strict";
 
+  const scene = options?.scene;
   const rules = window.PhynicsAcquire;
   const grades = window.PhynicsGrades;
   const store = window.PhynicsStore;
@@ -44,6 +45,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix) {
   const play = find("play");
   const stage = find("stage");
   const info = find("info");
+  const chances = find("chances");
   const stepButton = find("step");
   const collectButton = find("collect");
   const footer = find("footer");
@@ -142,24 +144,53 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix) {
     stage.replaceChildren(text);
   }
 
-  /** 진행 상태를 한 줄 글자로 설명함. 그래픽이 없을 때와 화면 읽기용으로 사용함 */
+  /** 진행 상태를 글자로 설명함. 캠프에서는 보상 정보를 다음 줄에 표시함. */
   function describeRun(run) {
+    const rewardSeparator = scene ? "\n" : " · ";
     if (run.theme === "spring") {
       // 칸이 늘어도 한 줄에 들어가도록 등급별 개수로 요약함
       const balls = grades.gradeIds.filter(id => run.balls.includes(id))
         .map(id => grades.gradeLabels[id] + " " + run.balls.filter(grade => grade === id).length).join(" · ");
-      return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개" + (balls ? " (" + balls + ")" : "");
+      return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개"
+        + (balls ? (scene ? "\n" + balls : " (" + balls + ")") : "");
     }
-    if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade] + " · 사용하면 상자 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
-    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개 · 다음 성공 시 상자 확률 " + rules.acquireChance(run.clicks + 1, acquireBalance) + "%";
+    if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade]
+      + rewardSeparator + "사용하면 상자 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
+    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개"
+      + rewardSeparator + "다음 성공 시 상자 확률 " + rules.acquireChance(run.clicks + 1, acquireBalance) + "%";
   }
 
   /** 다음 단계의 위험 안내 글. 최대 단계면 멈추라고 알림 */
-  function describeNext(run) {
-    const outcome = rules.nextOutcome(run, acquireBalance);
+  function describeNext(run, outcome) {
     if (!outcome) return "더 이상 진행할 수 없어요. " + themeInfo[run.theme].collect + "로 마무리하세요.";
     return "다음 " + themeInfo[run.theme].step + " 성공 " + outcome.success + "% · 유지 " + outcome.keep
       + "% · 파괴 " + outcome.destroy + "%";
+  }
+
+  /** 캠프에서는 진행 설명 옆에 다음 단계의 결과별 확률을 한 줄씩 표시함. */
+  function renderSceneChances(outcome) {
+    chances.replaceChildren();
+    if (!outcome) return;
+
+    const heading = document.createElement("span");
+    heading.className = "camp-acquire-chance-heading";
+    heading.textContent = "다음 단계";
+    chances.append(heading);
+    const items = [
+      ["success", "성공", outcome.success],
+      ["keep", "유지", outcome.keep],
+      ["destroy", "파괴", outcome.destroy],
+    ];
+    for (const [kind, name, percent] of items) {
+      if (kind === "destroy" && percent === 0) continue;
+      const row = document.createElement("span");
+      const value = document.createElement("strong");
+      row.className = "camp-acquire-chance";
+      row.dataset.outcome = kind;
+      value.textContent = percent + "%";
+      row.append(name + " ", value);
+      chances.append(row);
+    }
   }
 
   /** 획득 결과와 보관함에서 같은 썸네일 경로와 부품 카드 구조를 사용함 */
@@ -239,6 +270,11 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix) {
     const busy = Boolean(endingRun);
     const active = activeRun();
     const run = active ?? endingRun ?? (game ? previewRun() : null);
+    // 소재별 배경은 캠프 실험대가 보일 때만 적용함.
+    if (scene) {
+      if (run && !viewingInventory) screen.dataset.material = run.theme;
+      else delete screen.dataset.material;
+    }
     labControls.hidden = !game || viewingInventory;
     if (choice) choice.hidden = game || Boolean(run) || choosingBalloonSlot || viewingInventory;
     if (balloonChoice) balloonChoice.hidden = game || !choosingBalloonSlot || viewingInventory;
@@ -262,11 +298,13 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix) {
       stepButton.disabled = busy || !rules.canStep(run, acquireBalance);
       collectButton.disabled = busy || !rules.canCollect(run);
       const lines = [describeRun(run)];
-      if (!busy) lines.push(describeNext(run));
+      const outcome = busy ? undefined : rules.nextOutcome(run, acquireBalance);
+      if (!busy && (!scene || !outcome)) lines.push(describeNext(run, outcome));
       if (game && active && rules.canStep(run, acquireBalance)) {
         lines.push("‘" + collect + "’로 마무리하면 소재를 바꿀 수 있어요.");
       }
       info.textContent = lines.join("\n");
+      if (scene) renderSceneChances(outcome);
       info.scrollTop = 0;
     }
     status.textContent = message;
