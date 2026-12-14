@@ -62,6 +62,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   const inventoryStatus = find("inventory-status");
   const cratePicker = find("crate-picker");
   const crateOptions = find("crate-options");
+  const crateTitle = find("crate-title");
   const crateClose = find("crate-close");
   const openAll = find("open-all");
   const reward = find("reward");
@@ -393,7 +394,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
       message = crates.length ? "풍선을 묶었어요. 부품 " + crates.length + "개를 얻었어요." : "풍선을 묶었지만 얻은 부품이 없어요.";
     }
     commit({ ...state, run: null, crates: [...state.crates, ...crates] });
-    finish(run, "collected", usesMaterialsBar() ? () => startReveal(run, crates) : showCratePicker);
+    // 용수철은 탱탱볼을 팝업에서 열고, 풍선·배터리는 무대에서 엶
+    finish(run, "collected", usesMaterialsBar() && run.theme !== "spring" ? () => startReveal(run, crates) : showCratePicker);
   }
 
   /** 연출 중에는 상자와 모두 열기 입력을 잠금. 닫기는 언제든 가능함 */
@@ -458,11 +460,13 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     crateButtons = new Map();
     opening = false;
     crateOptions.replaceChildren();
+    // 용수철에서 얻은 것만 있으면 상자 대신 탱탱볼로 표시함
+    crateTitle.textContent = state.crates.length && state.crates.every(crate => crate.src === "spring") ? "탱탱볼 열기" : "상자 열기";
     for (const crate of state.crates) {
       const button = document.createElement("button");
       button.type = "button";
       const grade = crate.id ? grades.partGrades[crate.id] : crate.grade;
-      button.className = "acquire-crate" + (grade ? " grade-" + grade : "");
+      button.className = "acquire-crate" + (crate.src === "spring" ? " is-ball" : "") + (grade ? " grade-" + grade : "");
       button.textContent = crateLabel(crate);
       // 실제로 누른 상자만 열고 그 칸을 교체함.
       button.addEventListener("click", () => openCrates([button]));
@@ -524,7 +528,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
 
   /**
    * 마무리한 결과를 무대에 소재별 물체로 띄움
-   * 용수철은 탱탱볼마다, 풍선은 크기에 맞는 풍선 하나, 배터리는 배터리 하나가 상자 묶음임
+   * 풍선은 크기에 맞는 풍선 하나, 배터리는 배터리 하나가 상자 묶음임. 용수철은 팝업으로 엶
    * 눌러서 열면 안에서 부품이 나옴
    */
   function startReveal(lastRun, crates) {
@@ -533,9 +537,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     const root = document.createElement("div");
     root.className = "acquire-reveal";
     root.dataset.theme = lastRun.theme;
-    const items = lastRun.theme === "spring" ? crates.map(crate => [crate]) : [crates];
     reveal = { root, items: [] };
-    for (const group of items) {
+    for (const group of [crates]) {
       const button = document.createElement("button");
       button.type = "button";
       const first = group[0];
@@ -730,6 +733,12 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   openCrate.addEventListener("click", showCratePicker);
   // 팝업에서 현재 남은 상자를 위에서부터 전부 엶.
   openAll.addEventListener("click", () => openCrates([...crateButtons.keys()]));
+  // 게임·캠프에는 보관함이 없으므로 팝업을 닫을 때 안 연 탱탱볼은 자동으로 엶
+  cratePicker.addEventListener("close", () => {
+    if (!usesMaterialsBar() || !state.crates.length) return;
+    openLeftoverCrates();
+    render();
+  });
   showInventory.addEventListener("click", showInventoryView);
   inventoryFilter.addEventListener("change", renderInventory);
   reset?.addEventListener("click", resetInventory);

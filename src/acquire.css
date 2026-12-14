@@ -146,6 +146,17 @@
     linear-gradient(#f9e0a5, #f9e0a5) center / 8px 11px no-repeat,
     linear-gradient(#b58a4c 45%, #76502e 45% 55%, #9b713d 55%);
 }
+/* 용수철에서 얻은 것은 상자 대신 등급 색 탱탱볼로 표시함 */
+:is(#acquire-crate-options, #camp-acquire-crate-options) .acquire-crate.is-ball::before {
+  inline-size: 38px;
+  block-size: 38px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #fffc 0 12%, #fff0 38%),
+    radial-gradient(circle at 50% 50%, var(--acquire-grade) 55%, color-mix(in srgb, var(--acquire-grade), #000 28%));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--acquire-grade) 70%, transparent);
+}
 :is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-common { --acquire-grade: var(--grade-common); }
 :is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-fine { --acquire-grade: var(--grade-fine); }
 :is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-rare { --acquire-grade: var(--grade-rare); }
@@ -326,22 +337,6 @@ body[data-mode="game"] #acquire .acquire-actions button { min-block-size: 48px; 
   60% { transform: translateY(6px) scale(1.06); opacity: 1; }
   100% { transform: none; opacity: 1; }
 }
-
-/* 용수철: 등급 색 탱탱볼 */
-.acquire-reveal[data-theme="spring"] .acquire-reveal-item {
-  inline-size: 54px;
-  block-size: 54px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, #fffc 0 12%, #fff0 38%),
-    radial-gradient(circle at 50% 50%, var(--acquire-grade) 55%, color-mix(in srgb, var(--acquire-grade), #000 28%));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--acquire-grade) 70%, transparent);
-  animation-name: acquire-reveal-in, acquire-reveal-bob;
-  animation-duration: 520ms, 1800ms;
-  animation-delay: 0s, 600ms;
-  animation-iteration-count: 1, infinite;
-}
-@keyframes acquire-reveal-bob { 50% { transform: translateY(-5px); } }
 
 /* 풍선: 크기(0~20)에 맞는 풍선 하나 */
 .acquire-reveal[data-theme="balloon"] .acquire-reveal-item {

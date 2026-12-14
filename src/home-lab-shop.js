@@ -7,6 +7,7 @@
   const list = document.querySelector("#camp-shop-parts");
   const wallet = document.querySelector("#camp-shop-coins");
   const notice = document.querySelector("#camp-shop-notice");
+  const tabs = document.querySelector(".camp-shop-tabs");
   const store = window.PhynicsStore;
   const { thumbnail } = window.PhynicsHomeRobots;
   const { slotIds, slotLabels, partGrades, gradeLabels } = window.PhynicsGrades;
@@ -80,6 +81,7 @@
   /** 캠프 위에 부품 구매 팝업을 엶. */
   function open() {
     notice.hidden = true;
+    tabs.querySelector("#camp-shop-tab-parts").click();
     element.showModal();
     renderParts();
   }
@@ -90,7 +92,22 @@
         (event.key === "phynics-excavation-v1" || event.key === null)) refreshWallet(store.sync());
   }
 
+  /**
+   * 상점 탭을 전환함
+   * 오프라인 매장은 내용 미정이라 자리만 있음
+   */
+  function selectTab(event) {
+    const tab = event.target.closest("[role=tab]");
+    if (!tab) return;
+    for (const other of tabs.querySelectorAll("[role=tab]")) {
+      const selected = other === tab;
+      other.setAttribute("aria-selected", String(selected));
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
+    }
+  }
+
   slot.addEventListener("change", renderParts);
+  tabs.addEventListener("click", selectTab);
   list.addEventListener("click", buy);
   window.addEventListener("storage", refreshOtherTab);
   window.PhynicsHomeShop = { element, open };

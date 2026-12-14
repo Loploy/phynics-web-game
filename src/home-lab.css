@@ -237,6 +237,11 @@
 #camp-shop-title { margin: 0; }
 .camp-shop-panel { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .camp-shop-panel h3 { margin: 0; font-size: 15px; }
+.camp-shop-panel[hidden] { display: none; }
+.camp-shop-tabs { display: flex; gap: 6px; }
+.camp-shop-tabs button { flex: 1; min-height: 40px; padding: 0 10px; border: 2px solid var(--camp-line); border-radius: 12px; background: transparent; color: var(--camp-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.camp-shop-tabs button[aria-selected="true"] { background: var(--camp-grid); border-color: var(--camp-orange); }
+.camp-shop-empty { margin: 24px 0; text-align: center; opacity: .7; }
 #camp-shop-slot { margin: 0; }
 #camp-shop-parts .acquire-part-card { height: 100%; background: var(--camp-grid); }
 #camp-shop-parts .camp-pair-thumb { width: 80px; height: 48px; }

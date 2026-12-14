@@ -32,7 +32,10 @@
   const walkParts = new Set(["leg", "spider", "rex-leg", "brachio-leg", "spring-leg"]);
   // 기존 구동 렌더러의 바퀴 반지름과 궤도 한 바퀴 길이(모델 단위).
   const rollLengths = { wheel: 10 * fullTurn, terrain: 10 * fullTurn, quiet: 8 * fullTurn,
-    "mono-wheel": 10 * fullTurn, "wide-track": 32 + 6.2 * fullTurn };
+    "mono-wheel": 10 * fullTurn, "wide-track": 32 + 6.2 * fullTurn,
+    // 프로펠러는 날개가 한 주기(poseSteps 샘플) 동안 4바퀴 돎. 렌더러가 driveTime*10 rad로 돌리므로 8π*12/10만큼 이동하면 한 주기임.
+    // 날개가 2장이라 π마다 같은 모양이어서 주기 끝에서 끊기지 않고, 샘플 간격은 45°라 거꾸로 도는 것처럼 보이지 않음
+    propeller: 9.6 * Math.PI };
   // 기본 다리의 무릎·발목 길이, 발목 높이, 중심에서 앞/뒤 착지점까지 거리(모델 단위).
   const thigh = 13, shin = 19, stanceHeight = 28, halfStep = 12;
 
