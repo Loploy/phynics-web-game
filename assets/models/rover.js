@@ -262,10 +262,13 @@
 
     /** 장착점과 스킨을 적용한 메시를 만듦. 캠프에서는 같은 조립에 반복 사용함. */
     // 몸통이 없을 때 부품이 놓이는 바닥 위치. 붙는 위치와 이 위치 사이를 spread(0~1)로 보간함.
+    // [x, y, 바닥에서 돌린 각도(rad)]. 부품은 옆으로 눕혀 바닥에 던져 놓은 것처럼 놓음.
     const scatterSpots = {
-      neck: [0, 17, -2], "right-shoulder": [30, 8, -4], "left-shoulder": [-30, 8, -4],
-      "right-hip": [14, -8, -10], "left-hip": [-14, -8, -10], back: [-12, -22, -2], ornament: [14, -22, -2]
+      neck: [0, 20, .5], "right-shoulder": [32, 10, -.7], "left-shoulder": [-32, 6, .9],
+      "right-hip": [16, -6, .35], "left-hip": [-16, -10, -.5], back: [-26, -22, 1.1], ornament: [26, -22, -.4]
     };
+    // 눕힌 부품이 닿는 바닥 높이(붙은 로봇의 발바닥 근처)
+    const scatterFloor = -13;
 
     /** 몸통이 없는 작업대 미리보기면 1(흩어짐), 아니면 0(붙음). */
     function scatterTarget() {
@@ -290,6 +293,31 @@
       step(start);
     }
 
+    /**
+     * 방금 만든 부품 메시를 눕혀 바닥 위치로 옮김. amount 0이면 붙은 자세, 1이면 바닥에 누운 자세.
+     * 눕히는 각도와 위치를 같은 비율로 보간하므로 몸통이 붙을 때 일어서며 제자리로 돌아감.
+     */
+    function scatterPart(next, firstVertex, firstRange, at, spot, amount) {
+      const tilt = -Math.PI / 2 * amount, yaw = spot[2] * amount;
+      const ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const v = next.vertices;
+      let minZ = Infinity;
+      for (let i = firstVertex; i < v.length; i += 7) {
+        const x = v[i] - at[0], y = v[i + 1] - at[1], z = v[i + 2] - at[2];
+        const y2 = y * ct - z * st, z2 = y * st + z * ct;
+        v[i] = x * cy - y2 * sy;
+        v[i + 1] = x * sy + y2 * cy;
+        v[i + 2] = z2;
+        minZ = Math.min(minZ, z2);
+      }
+      const goal = [spot[0], spot[1], scatterFloor - minZ];
+      const placed = at.map((value, index) => value + (goal[index] - value) * amount);
+      for (let i = firstVertex; i < v.length; i += 7) {
+        v[i] += placed[0]; v[i + 1] += placed[1]; v[i + 2] += placed[2];
+      }
+      next.ranges.slice(firstRange[0]).concat(next.transparentRanges.slice(firstRange[1])).forEach(range => { range.at = placed; });
+    }
+
     function buildGeometry(equipment, skin, spreadAmount = 0) {
       const palette = skinPalettes[skin].colors;
       const next = { skin, ranges: [], transparentRanges: [], vertices: [] };
@@ -307,9 +335,11 @@
           at = accessoryMount(slot.id, part.id, equipment.get("body"));
         }
         const spot = scatterSpots[slot.id];
-        if (spreadAmount && spot) at = at.map((value, index) => value + (spot[index] - value) * spreadAmount);
         const model = globalThis.partModels[part.id];
+        const firstVertex = next.vertices.length;
+        const firstRange = [next.ranges.length, next.transparentRanges.length];
         mountMesh(next, model, slot.id, at, part.id, palette);
+        if (spreadAmount && spot) scatterPart(next, firstVertex, firstRange, at, spot, spreadAmount);
       }
       next.vertices = new Float32Array(next.vertices);
       return next;
