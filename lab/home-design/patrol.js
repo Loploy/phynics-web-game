@@ -11,10 +11,10 @@
     headings: 32, // 한 바퀴의 시점 샘플 수
     poseSteps: 32, // 걸음 또는 바퀴 한 주기의 자세 샘플 수
     spriteSizePx: 64,
-    cachedFramesPerModel: 80, // 모델당 64×64 RGBA 스프라이트 약 1.25 MiB
+    cachedFramesPerModel: 140, // 모델당 64×64 RGBA 스프라이트 약 2.2 MiB. 동작이 여러 종류라 늘림
     capturesPerFrame: 3, // 캐시가 비었을 때 한 화면 갱신에서 수행할 합성 횟수
     pauseAfterSeconds: [5, 12],
-    waveSeconds: 1.4 // 기존 왼팔 손 흔들기 두 왕복
+    waveSeconds: 1.4 // 터치 후 정지해 동작을 기다리는 기본 시간. 실제 동작 길이는 동작마다 다름(robot-motion.js touchActions)
   };
 
   // camp.svg의 360×600 좌표. 건물 입구를 피해 길과 충전대 바깥을 한 방향으로 순환함.
@@ -71,7 +71,7 @@
   }
 
   /** 표시할 로봇의 각도와 발걸음에 맞춰 렌더할 자세를 정함. */
-  function samplePose(model, phase, weight, wave) {
+  function samplePose(model, phase, weight, wave, action) {
     const pose = [];
     for (const [index, slot] of hipSlots.entries()) {
       const part = model.parts.get(slot);
@@ -82,8 +82,8 @@
         [slot, "tip", rest[1] + (knee - rest[1]) * weight]);
     }
     if (wave !== null) {
-      const blend = ease(Math.min(1, wave / .22, (settings.waveSeconds - wave) / .22));
-      for (const [slot, axis, angle] of window.PhynicsRobotMotion.sampleWave(wave)) {
+      const blend = ease(Math.min(1, wave / .22, (action.seconds - wave) / .22));
+      for (const [slot, axis, angle] of window.PhynicsRobotMotion.sampleMotion(action.name, wave, model.parts)) {
         pose.push([slot, axis, angle * blend]);
       }
     } else if (model.walking) {
@@ -163,7 +163,7 @@
       const walk = weight && model.walking ? Math.floor(actor.phase * settings.poseSteps) : 0;
       const roll = model.rollLength ? Math.floor(actor.roll * settings.poseSteps) : 0;
       const wave = actor.wave === null || reducedMotion.matches ? -1 : Math.floor(actor.wave * 20);
-      const key = [heading, weight, walk, roll, wave].join("/");
+      const key = [heading, weight, walk, roll, wave, wave < 0 ? "" : actor.action.name].join("/");
       if (model.frames.has(key)) return model.frames.get(key);
       if (!capturesLeft) return null;
       capturesLeft--;
@@ -173,7 +173,7 @@
         yaw: heading * fullTurn / settings.headings,
         pitch: settings.pitch,
         focus: [0, 0, model.ground + 24], // 64px 이미지 안에서 지면 기준점을 아래로 내림.
-        joints: samplePose(model, walk / settings.poseSteps, weight, wave < 0 ? null : wave / 20),
+        joints: samplePose(model, walk / settings.poseSteps, weight, wave < 0 ? null : wave / 20, actor.action),
         driveTime: roll / settings.poseSteps * model.rollLength / 12
       });
       const sprite = document.createElement("canvas");
@@ -276,7 +276,7 @@
       const ahead = at(actor.distance + 3);
       const direction = Math.atan2(behind.x - ahead.x, (ahead.y - behind.y) / Math.sin(settings.pitch));
       const waveTime = actor.waveRequested && actor.speed < 1 && actor.wait > 0;
-      actor.wave = waveTime ? Math.min(settings.waveSeconds, (actor.wave ?? 0) + dt) : null;
+      actor.wave = waveTime ? Math.min(actor.action.seconds, (actor.wave ?? 0) + dt) : null;
       if (!actor.wait) actor.waveRequested = false;
       // 정지 중에는 정면을 향해 인사하거나 길 주변을 잠시 살핌.
       const look = waveTime ? 0 : direction + (actor.wait ? Math.sin(actor.wait * 5) * .35 : 0);
@@ -361,10 +361,13 @@
       const actor = {
         id: robot.id, element, canvas, distance, heading: 0, model: loadModel(robot),
         speed: 0, cruise: settings.speedPxPerSecond * (.82 + Math.random() * .36),
-        phase: Math.random(), roll: 0, strideWeight: 0, pauseIn: nextPause(), wait: 0, wave: null
+        phase: Math.random(), roll: 0, strideWeight: 0, pauseIn: nextPause(), wait: 0, wave: null,
+        action: window.PhynicsRobotMotion.touchActions[0]
       };
       element.addEventListener("click", () => {
-        actor.wait = settings.waveSeconds + .55; // 가벼운 제동을 마친 뒤 손을 흔들 시간 확보
+        // 터치할 때마다 동작을 새로 고름(손 흔들기·만세·몸 돌리기). 팔이 없으면 팔 동작은 제외됨
+        actor.action = window.PhynicsRobotMotion.pickTouchAction(actor.model.parts);
+        actor.wait = actor.action.seconds + .55; // 가벼운 제동을 마친 뒤 동작할 시간 확보
         actor.wave = null;
         actor.waveRequested = true;
         actor.pauseIn = nextPause();
