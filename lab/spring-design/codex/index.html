@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>용수철 당기기</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      --common: #cfd6d0;
+      --fine: #99d08e;
+      --rare: #8cb8f5;
+      --legend: #f2c96a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #0a1022;
+      color: #f3f5ff;
+    }
+
+    /* 모바일에서는 프레임 하나씩, 넓은 화면에서는 세 상태를 함께 표시함. */
+    .gallery {
+      display: flex;
+      width: 100%;
+      min-height: 100svh;
+      align-items: center;
+      gap: 24px;
+      padding: 24px max(24px, calc((100% - 1218px) / 2));
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 24px;
+    }
+
+    .screen {
+      --signal: #99ffd2;
+      --status-red: #ffab9e;
+      display: grid;
+      flex: 0 0 390px;
+      width: 390px;
+      height: 844px;
+      grid-template-rows: 48px 488px 74px 34px 64px 46px;
+      gap: 10px;
+      padding: 20px;
+      border-radius: 26px;
+      box-shadow: inset 0 0 0 1px #354168, 0 18px 28px #02071a80;
+      background: linear-gradient(159deg, #262f55, #182141 42%, #121b35);
+      scroll-snap-align: start;
+    }
+
+    .screen--danger { --signal: #ff957b; }
+
+    .screen-header {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      text-align: center;
+    }
+
+    h2, p, dl, dd { margin: 0; }
+
+    .screen-header h2 {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -.045em;
+      line-height: 1.25;
+    }
+
+    button {
+      display: inline-flex;
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      font-weight: 800;
+    }
+
+    button:focus-visible { outline: 2px solid #dcf8ff; outline-offset: 3px; }
+
+    .back {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #52638b;
+      border-radius: 13px;
+      background: #151e3b;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .stage { display: block; width: 100%; height: 100%; }
+    .signal { fill: var(--signal); }
+    .rail-ticks { fill: none; stroke: #7d91bd; stroke-width: 1.3; }
+    .rail-numbers {
+      fill: #e1eaff;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-anchor: middle;
+    }
+
+    .coil {
+      fill: none;
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .coil-shadow { stroke: #040d21; stroke-width: 10; }
+    .coil-metal { stroke: url(#steel); }
+    .screen--danger .coil-metal { stroke: url(#hot-steel); }
+    .coil-glint { stroke: #f5ffff; stroke-width: 1.4; opacity: .46; }
+
+    .spring-ball { stroke: #121c39; stroke-width: 1.4; }
+    .ball-common { fill: url(#ball-common); }
+    .ball-fine { fill: url(#ball-fine); }
+    .ball-rare { fill: url(#ball-rare); }
+    .ball-legend { fill: url(#ball-legend); }
+
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-content: center;
+      border: 1px solid #465a83;
+      border-radius: 14px;
+      background: #101a34;
+    }
+
+    .grade { text-align: center; }
+    .grade + .grade { border-inline-start: 1px solid #36476a; }
+    .grade dt {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      color: #e9eeff;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 20px;
+    }
+
+    .grade dt::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--grade);
+    }
+
+    .grade dd {
+      margin-top: 2px;
+      color: var(--grade);
+      font-size: 23px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 27px;
+      letter-spacing: -.04em;
+    }
+
+    .common { --grade: var(--common); }
+    .fine { --grade: var(--fine); }
+    .rare { --grade: var(--rare); }
+    .legend { --grade: var(--legend); }
+
+    .outcome {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: #e1e8fc;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+
+    .outcome strong { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .outcome .success { color: #9bf6dd; }
+    .outcome .destroy { color: var(--status-red); }
+    .screen--danger .outcome .destroy {
+      padding: 3px 5px;
+      border-radius: 5px;
+      background: #5a2838;
+      color: #ffbaaa;
+    }
+
+    .actions, .utilities { display: grid; gap: 10px; }
+    .actions { grid-template-columns: 2.1fr 1fr; }
+    .utilities { grid-template-columns: 1fr 1fr; }
+
+    .actions button {
+      border-radius: 15px;
+      font-size: 21px;
+      letter-spacing: -.035em;
+    }
+
+    .actions .pull {
+      padding-bottom: 5px;
+      color: #102837;
+      font-size: 23px;
+      background: linear-gradient(#c1ffdf, #79e6cb);
+      box-shadow: inset 0 1px #effff4, inset 0 -6px #399b93;
+    }
+
+    .pull .icon { width: 23px; height: 23px; stroke-width: 2.2; }
+    .release {
+      padding-bottom: 5px;
+      border: 1px solid #6578a1;
+      background: linear-gradient(#344b76, #283c65);
+      box-shadow: inset 0 -5px #172442;
+    }
+
+    .utilities button {
+      gap: 7px;
+      border: 1px solid #465a83;
+      border-radius: 11px;
+      background: #182544;
+      font-size: 15px;
+      letter-spacing: -.03em;
+    }
+
+    .utilities .icon { width: 18px; height: 18px; color: #a8bde4; }
+
+    .badge {
+      display: grid;
+      min-width: 23px;
+      height: 22px;
+      margin-inline-start: 2px;
+      padding: 0 4px;
+      place-items: center;
+      border-radius: 6px;
+      background: #f2c96a;
+      color: #35243c;
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 437px) {
+      .gallery { padding: 0; align-items: flex-start; scroll-padding-inline: 0; }
+      .screen { border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 세 상태에서 공통으로 사용하는 장치 부품과 버튼 아이콘임. -->
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="casing" x2="0" y2="1">
+        <stop stop-color="#516898"/>
+        <stop offset=".47" stop-color="#293f6c"/>
+        <stop offset="1" stop-color="#223259"/>
+      </linearGradient>
+      <linearGradient id="chamber" x2=".65" y2="1">
+        <stop stop-color="#101c3a"/>
+        <stop offset="1" stop-color="#192846"/>
+      </linearGradient>
+      <linearGradient id="hot-chamber" x2="0" y2="1">
+        <stop stop-color="#121d3b"/>
+        <stop offset=".48" stop-color="#221f3c"/>
+        <stop offset="1" stop-color="#672e40"/>
+      </linearGradient>
+      <linearGradient id="steel">
+        <stop stop-color="#4d82a6"/>
+        <stop offset=".27" stop-color="#bce5ed"/>
+        <stop offset=".65" stop-color="#8adae1"/>
+        <stop offset="1" stop-color="#4c86ab"/>
+      </linearGradient>
+      <linearGradient id="hot-steel">
+        <stop stop-color="#a15b75"/>
+        <stop offset=".27" stop-color="#ffd8b8"/>
+        <stop offset=".65" stop-color="#ff9c83"/>
+        <stop offset="1" stop-color="#bf5871"/>
+      </linearGradient>
+      <linearGradient id="basket-face" x2="0" y2="1">
+        <stop stop-color="#92bad2"/>
+        <stop offset=".18" stop-color="#557c9e"/>
+        <stop offset="1" stop-color="#294564"/>
+      </linearGradient>
+      <radialGradient id="ball-common" cx=".31" cy=".24" r=".78">
+        <stop stop-color="#fefff4"/><stop offset=".5" stop-color="#cfd6d0"/><stop offset="1" stop-color="#71848d"/>
+      </radialGradient>
+      <radialGradient id="ball-fine" cx=".31" cy=".24" r=".78">
+        <stop stop-color="#e3ffd0"/><stop offset=".5" stop-color="#99d08e"/><stop offset="1" stop-color="#408472"/>
+      </radialGradient>
+      <radialGradient id="ball-rare" cx=".31" cy=".24" r=".78">
+        <stop stop-color="#d9f3ff"/><stop offset=".5" stop-color="#8cb8f5"/><stop offset="1" stop-color="#4c65b2"/>
+      </radialGradient>
+      <radialGradient id="ball-legend" cx=".31" cy=".24" r=".78">
+        <stop stop-color="#fff5be"/><stop offset=".5" stop-color="#f2c96a"/><stop offset="1" stop-color="#b66c3e"/>
+      </radialGradient>
+      <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <path d="M16 0H0V16" fill="none" stroke="#6988b6" stroke-opacity=".17"/>
+      </pattern>
+      <pattern id="stripes" width="16" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+        <path d="M0 0h7v12H0z" fill="#ff9b7b"/>
+      </pattern>
+
+      <g id="cabinet-shell">
+        <rect x=".5" y=".5" width="349" height="487" rx="22" fill="url(#casing)" stroke="#6c81ad"/>
+        <rect x="8.5" y="8.5" width="333" height="470" rx="16" fill="#162443" stroke="#101a34"/>
+        <path d="M29 1H321" stroke="#93a5ca" stroke-linecap="round"/>
+      </g>
+      <g id="cabinet-detail">
+        <rect x="19" y="17" width="244" height="451" rx="12" fill="url(#grid)" stroke="#5d779f" stroke-opacity=".6"/>
+        <path d="M32 78V420M250 78V420" stroke="#0e1730" stroke-width="8" stroke-linecap="round"/>
+        <path d="M32 78V420M250 78V420" stroke="#6082ad" stroke-width="2" opacity=".7"/>
+        <path d="M32 95V159M250 353V402" stroke="#8eb3d1" stroke-width="2" opacity=".53"/>
+        <path d="M48 39H234L241 47V58L236 62H46L41 57V46Z" fill="#344e79" stroke="#7697b9"/>
+        <path d="M52 42H229" stroke="#a9cbe2" stroke-opacity=".7"/>
+        <path d="M57 50H79M203 50H225" stroke="#9bf6dd" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="141" cy="52" r="13" fill="#192947" stroke="#98b5d0"/>
+        <circle cx="141" cy="52" r="7" fill="#75adc3"/>
+        <path d="M141 58V79" stroke="#b5d8e4" stroke-width="8" stroke-linecap="round"/>
+        <path d="M138 59V77" stroke="#e8f8fc" stroke-opacity=".62" stroke-width="2" stroke-linecap="round"/>
+        <path d="M43 440L51 432H231L239 440V449H43Z" fill="#0c1833" stroke="#405e88"/>
+        <path d="M51 447H231M62 454H220" stroke="#6380a3" stroke-opacity=".55"/>
+        <g fill="#101c35" stroke="#7e97bb">
+          <circle cx="18" cy="18" r="3"/><circle cx="332" cy="18" r="3"/>
+          <circle cx="18" cy="470" r="3"/><circle cx="332" cy="470" r="3"/>
+        </g>
+      </g>
+      <!-- 숫자 눈금 사이는 65px임. 한 칸은 13px임. -->
+      <g id="ruler">
+        <rect x="274" y="116" width="57" height="320" rx="12" fill="#101d38" stroke="#536b98"/>
+        <rect x="282" y="146" width="4" height="260" rx="2" fill="#41557c"/>
+        <rect x="282" y="341" width="4" height="65" rx="2" fill="#ec776b"/>
+        <path class="rail-ticks" d="M291 146h11m-11 13h5m-5 13h5m-5 13h5m-5 13h5m-5 13h11m-11 13h5m-5 13h5m-5 13h5m-5 13h5m-5 13h11m-11 13h5m-5 13h5m-5 13h5m-5 13h5m-5 13h11m-11 13h5m-5 13h5m-5 13h5m-5 13h5m-5 13h11"/>
+        <g class="rail-numbers">
+          <text x="315" y="151">0</text><text x="315" y="216">5</text>
+          <text x="315" y="281">10</text><text x="315" y="346">15</text><text x="315" y="411">20</text>
+        </g>
+      </g>
+      <g id="carriage">
+        <path d="M34 -6H249V10H34Z" fill="#283e62" stroke="#6586ae"/>
+        <path d="M39 -4H242" stroke="currentColor" stroke-opacity=".75"/>
+        <path d="M22 -9H43V13H22ZM239 -9H259V13H239Z" fill="#344f78" stroke="#90afc9"/>
+        <path d="M26 -1H39M243 -1H255" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M258 0H265L271 -5H277V5H271L265 1H258Z" fill="currentColor"/>
+        <rect x="132" y="-9" width="18" height="16" rx="3" fill="#9fc0d4" stroke="#1b3353"/>
+      </g>
+      <g id="basket-back">
+        <path d="M60 -14H222L212 25H70Z" fill="#23415b" stroke="#b0ccdf"/>
+        <path d="M63 -10H219" stroke="#a4d3e6" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="basket-front">
+        <path d="M58 13H224L216 33Q214 38 209 38H73Q68 38 66 33Z" fill="url(#basket-face)" stroke="#9bbace"/>
+        <path d="M62 16H220" stroke="#d0e8ed" stroke-opacity=".75" stroke-width="2"/>
+        <path d="M88 27H194" stroke="#1b354f" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 8"/>
+        <path d="M108 37H174" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+      <symbol id="icon-pull" viewBox="0 0 24 24"><path d="M12 3v17m-6-6 6 6 6-6M8 5h8"/></symbol>
+      <symbol id="icon-inventory" viewBox="0 0 24 24"><path d="M4 10h16v10H4zm0 0 2-5h12l2 5m-10 4h4"/></symbol>
+      <symbol id="icon-crate" viewBox="0 0 24 24"><path d="M4 8h16v12H4zm0 0 3-4h10l3 4M9 8v12m6-12v12"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="gallery" aria-label="용수철 당기기 디자인 시안 세 상태">
+    <section class="screen" aria-label="시작">
+      <header class="screen-header">
+        <button class="back" type="button" aria-label="뒤로가기">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+        </button>
+        <h2>용수철 당기기</h2>
+      </header>
+
+      <svg class="stage" viewBox="0 0 350 488" role="img" aria-label="0칸, 탱탱볼 0개">
+        <use href="#cabinet-shell"/>
+        <rect x="19" y="17" width="244" height="451" rx="12" fill="url(#chamber)"/>
+        <use href="#cabinet-detail"/>
+        <rect x="42" y="437" width="198" height="12" rx="2" fill="url(#stripes)" opacity=".24"/>
+        <use href="#ruler"/>
+        <path d="M285 146H298" stroke="var(--signal)" stroke-width="3" stroke-linecap="round"/>
+        <circle class="signal" cx="284" cy="146" r="4"/>
+        <g style="color: var(--signal)">
+          <use href="#carriage" y="146"/>
+          <use href="#basket-back" y="146"/>
+        </g>
+
+        <!-- 감은 수는 고정하고 간격을 벌려 늘어난 상태를 표현함. -->
+        <defs>
+          <path id="coil-0" d="M141 79
+                   C117.3 79.8 98 82.1 98 84.8 C98 87.6 117.3 89.8 141 90.7
+                   C164.7 91.5 184 90.6 184 89.5 C184 88.4 164.7 87.5 141 88.3
+                   C117.3 89.2 98 91.4 98 94.2 C98 96.9 117.3 99.2 141 100
+                   C164.7 100.8 184 99.9 184 98.8 C184 97.7 164.7 96.8 141 97.7
+                   C117.3 98.5 98 100.7 98 103.5 C98 106.3 117.3 108.5 141 109.3
+                   C164.7 110.2 184 109.3 184 108.2 C184 107.1 164.7 106.2 141 107
+                   C117.3 107.8 98 110.1 98 112.8 C98 115.6 117.3 117.8 141 118.7
+                   C164.7 119.5 184 118.6 184 117.5 C184 116.4 164.7 115.5 141 116.3
+                   C117.3 117.2 98 119.4 98 122.2 C98 124.9 117.3 127.2 141 128
+                   C164.7 128.8 184 127.9 184 126.8 C184 125.7 164.7 124.8 141 125.7
+                   C117.3 126.5 98 128.7 98 131.5 C98 134.3 117.3 136.5 141 137.3
+                   C164.7 138.2 184 137.3 184 136.2 C184 135.1 164.7 134.2 141 135
+                   C135 136 141 137 141 139"/>
+        </defs>
+        <use class="coil coil-shadow" href="#coil-0" x="1" y="2"/>
+        <use class="coil coil-metal" href="#coil-0"/>
+        <use class="coil coil-glint" href="#coil-0" y="-1.5"/>
+        <use href="#basket-front" y="146" style="color: var(--signal)"/>
+      </svg>
+
+      <dl class="grades" aria-label="다음 탱탱볼 등급 확률">
+        <div class="grade common"><dt>일반</dt><dd>82%</dd></div>
+        <div class="grade fine"><dt>고급</dt><dd>16%</dd></div>
+        <div class="grade rare"><dt>희귀</dt><dd>2%</dd></div>
+        <div class="grade legend"><dt>전설</dt><dd>0%</dd></div>
+      </dl>
+      <p class="outcome">
+        <span>다음 당기기 성공 <strong class="success">100%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>유지 <strong>0%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span class="destroy">파괴 <strong>0%</strong></span>
+      </p>
+      <div class="actions">
+        <button class="pull" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-pull"/></svg>
+          당기기
+        </button>
+        <button class="release" type="button">놓기</button>
+      </div>
+      <div class="utilities">
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inventory"/></svg>
+          보관함
+        </button>
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+          상자 열기 <span class="badge">3</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" aria-label="진행 중">
+      <header class="screen-header">
+        <button class="back" type="button" aria-label="뒤로가기">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+        </button>
+        <h2>용수철 당기기</h2>
+      </header>
+
+      <svg class="stage" viewBox="0 0 350 488" role="img" aria-label="8칸, 탱탱볼 6개">
+        <use href="#cabinet-shell"/>
+        <rect x="19" y="17" width="244" height="451" rx="12" fill="url(#chamber)"/>
+        <use href="#cabinet-detail"/>
+        <rect x="42" y="437" width="198" height="12" rx="2" fill="url(#stripes)" opacity=".24"/>
+        <use href="#ruler"/>
+          <rect class="signal" x="282" y="146" width="4" height="104" rx="2" opacity=".82"/>
+        <path d="M285 250H298" stroke="var(--signal)" stroke-width="3" stroke-linecap="round"/>
+        <circle class="signal" cx="284" cy="250" r="4"/>
+        <g style="color: var(--signal)">
+          <use href="#carriage" y="250"/>
+          <use href="#basket-back" y="250"/>
+        </g>
+
+        <!-- 감은 수는 고정하고 간격을 벌려 늘어난 상태를 표현함. -->
+        <defs>
+          <path id="coil-8" d="M141 79
+                   C117.3 81.3 98 84.9 98 89.2 C98 93.4 117.3 97 141 99.3
+                   C164.7 101.7 184 102.1 184 102.5 C184 102.9 164.7 103.3 141 105.7
+                   C117.3 108 98 111.6 98 115.8 C98 120.1 117.3 123.7 141 126
+                   C164.7 128.3 184 128.8 184 129.2 C184 129.6 164.7 130 141 132.3
+                   C117.3 134.7 98 138.2 98 142.5 C98 146.8 117.3 150.3 141 152.7
+                   C164.7 155 184 155.4 184 155.8 C184 156.2 164.7 156.7 141 159
+                   C117.3 161.3 98 164.9 98 169.2 C98 173.4 117.3 177 141 179.3
+                   C164.7 181.7 184 182.1 184 182.5 C184 182.9 164.7 183.3 141 185.7
+                   C117.3 188 98 191.6 98 195.8 C98 200.1 117.3 203.7 141 206
+                   C164.7 208.3 184 208.8 184 209.2 C184 209.6 164.7 210 141 212.3
+                   C117.3 214.7 98 218.2 98 222.5 C98 226.8 117.3 230.3 141 232.7
+                   C164.7 235 184 235.4 184 235.8 C184 236.2 164.7 236.7 141 239
+                   C135 240 141 241 141 243"/>
+        </defs>
+        <use class="coil coil-shadow" href="#coil-8" x="1" y="2"/>
+        <use class="coil coil-metal" href="#coil-8"/>
+        <use class="coil coil-glint" href="#coil-8" y="-1.5"/>
+
+        <g aria-hidden="true">
+          <circle class="spring-ball ball-common" cx="93" cy="247" r="16.5"/>
+          <circle class="spring-ball ball-fine" cx="125" cy="247" r="16.5"/>
+          <circle class="spring-ball ball-common" cx="157" cy="247" r="16.5"/>
+          <circle class="spring-ball ball-common" cx="189" cy="247" r="16.5"/>
+          <circle class="spring-ball ball-fine" cx="119" cy="218" r="16.5"/>
+          <circle class="spring-ball ball-rare" cx="151" cy="218" r="16.5"/>
+        </g>
+        <use href="#basket-front" y="250" style="color: var(--signal)"/>
+      </svg>
+
+      <dl class="grades" aria-label="다음 탱탱볼 등급 확률">
+        <div class="grade common"><dt>일반</dt><dd>50%</dd></div>
+        <div class="grade fine"><dt>고급</dt><dd>15%</dd></div>
+        <div class="grade rare"><dt>희귀</dt><dd>15%</dd></div>
+        <div class="grade legend"><dt>전설</dt><dd>20%</dd></div>
+      </dl>
+      <p class="outcome">
+        <span>다음 당기기 성공 <strong class="success">69%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>유지 <strong>22%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span class="destroy">파괴 <strong>9%</strong></span>
+      </p>
+      <div class="actions">
+        <button class="pull" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-pull"/></svg>
+          당기기
+        </button>
+        <button class="release" type="button">놓기</button>
+      </div>
+      <div class="utilities">
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inventory"/></svg>
+          보관함
+        </button>
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+          상자 열기 <span class="badge">3</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen screen--danger" aria-label="위험">
+      <header class="screen-header">
+        <button class="back" type="button" aria-label="뒤로가기">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+        </button>
+        <h2>용수철 당기기</h2>
+      </header>
+
+      <svg class="stage" viewBox="0 0 350 488" role="img" aria-label="16칸, 탱탱볼 12개">
+        <use href="#cabinet-shell"/>
+        <rect x="19" y="17" width="244" height="451" rx="12" fill="url(#hot-chamber)"/>
+        <use href="#cabinet-detail"/>
+        <path d="M39 392H245M39 421H245" stroke="#ff9379" stroke-opacity=".5"/>
+        <rect x="42" y="437" width="198" height="12" rx="2" fill="url(#stripes)" opacity=".86"/>
+        <path d="M25 349V413M257 349V413" stroke="#ff957b" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+        <use href="#ruler"/>
+          <rect class="signal" x="282" y="146" width="4" height="208" rx="2" opacity=".82"/>
+        <path d="M285 354H298" stroke="var(--signal)" stroke-width="3" stroke-linecap="round"/>
+        <circle class="signal" cx="284" cy="354" r="4"/>
+        <g style="color: var(--signal)">
+          <use href="#carriage" y="354"/>
+          <use href="#basket-back" y="354"/>
+        </g>
+
+        <!-- 감은 수는 고정하고 간격을 벌려 늘어난 상태를 표현함. -->
+        <defs>
+          <path id="coil-16" d="M141 79
+                   C117.3 82.9 98 87.7 98 93.5 C98 99.3 117.3 104.1 141 108
+                   C164.7 111.9 184 113.6 184 115.5 C184 117.4 164.7 119.1 141 123
+                   C117.3 126.9 98 131.7 98 137.5 C98 143.3 117.3 148.1 141 152
+                   C164.7 155.9 184 157.6 184 159.5 C184 161.4 164.7 163.1 141 167
+                   C117.3 170.9 98 175.7 98 181.5 C98 187.3 117.3 192.1 141 196
+                   C164.7 199.9 184 201.6 184 203.5 C184 205.4 164.7 207.1 141 211
+                   C117.3 214.9 98 219.7 98 225.5 C98 231.3 117.3 236.1 141 240
+                   C164.7 243.9 184 245.6 184 247.5 C184 249.4 164.7 251.1 141 255
+                   C117.3 258.9 98 263.7 98 269.5 C98 275.3 117.3 280.1 141 284
+                   C164.7 287.9 184 289.6 184 291.5 C184 293.4 164.7 295.1 141 299
+                   C117.3 302.9 98 307.7 98 313.5 C98 319.3 117.3 324.1 141 328
+                   C164.7 331.9 184 333.6 184 335.5 C184 337.4 164.7 339.1 141 343
+                   C135 344 141 345 141 347"/>
+        </defs>
+        <use class="coil coil-shadow" href="#coil-16" x="1" y="2"/>
+        <use class="coil coil-metal" href="#coil-16"/>
+        <use class="coil coil-glint" href="#coil-16" y="-1.5"/>
+
+        <g aria-hidden="true">
+          <circle class="spring-ball ball-common" cx="93" cy="351" r="16.5"/>
+          <circle class="spring-ball ball-fine" cx="125" cy="351" r="16.5"/>
+          <circle class="spring-ball ball-common" cx="157" cy="351" r="16.5"/>
+          <circle class="spring-ball ball-common" cx="189" cy="351" r="16.5"/>
+          <circle class="spring-ball ball-fine" cx="87" cy="322" r="16.5"/>
+          <circle class="spring-ball ball-rare" cx="119" cy="322" r="16.5"/>
+          <circle class="spring-ball ball-fine" cx="151" cy="322" r="16.5"/>
+          <circle class="spring-ball ball-common" cx="183" cy="322" r="16.5"/>
+          <circle class="spring-ball ball-rare" cx="93" cy="293" r="16.5"/>
+          <circle class="spring-ball ball-legend" cx="125" cy="293" r="16.5"/>
+          <circle class="spring-ball ball-legend" cx="157" cy="293" r="16.5"/>
+          <circle class="spring-ball ball-rare" cx="189" cy="293" r="16.5"/>
+        </g>
+        <use href="#basket-front" y="354" style="color: var(--signal)"/>
+      </svg>
+
+      <dl class="grades" aria-label="다음 탱탱볼 등급 확률">
+        <div class="grade common"><dt>일반</dt><dd>17%</dd></div>
+        <div class="grade fine"><dt>고급</dt><dd>14%</dd></div>
+        <div class="grade rare"><dt>희귀</dt><dd>29%</dd></div>
+        <div class="grade legend"><dt>전설</dt><dd>40%</dd></div>
+      </dl>
+      <p class="outcome">
+        <span>다음 당기기 성공 <strong class="success">46%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>유지 <strong>42%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span class="destroy">파괴 <strong>12%</strong></span>
+      </p>
+      <div class="actions">
+        <button class="pull" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-pull"/></svg>
+          당기기
+        </button>
+        <button class="release" type="button">놓기</button>
+      </div>
+      <div class="utilities">
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inventory"/></svg>
+          보관함
+        </button>
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+          상자 열기 <span class="badge">3</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

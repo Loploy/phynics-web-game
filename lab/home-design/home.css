@@ -303,6 +303,35 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   transform: translateX(-50%);
 }
 
+.camp-coin-pop {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #fff0a5;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px 2px #291a09, 0 0 3px #291a09;
+  pointer-events: none;
+  animation: camp-coin-rise 850ms ease-out both;
+}
+
+.camp-coin-pop svg { width: 17px; height: 17px; }
+
+/* 머리 위에서 짧게 튀어 오른 뒤 위로 사라짐. */
+@keyframes camp-coin-rise {
+  0% { transform: translate(-50%, 5px) scale(.72); opacity: 0; }
+  22% { transform: translate(-50%, -9px) scale(1.14); opacity: 1; }
+  55% { transform: translate(-50%, -15px); opacity: 1; }
+  100% { transform: translate(-50%, -29px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-coin-pop { display: none; }
+}
+
 /* WebGL 원본은 레이아웃에 남겨 0이 아닌 크기로 그리고 합성에서는 숨김. */
 .snapshot-source {
   position: fixed;

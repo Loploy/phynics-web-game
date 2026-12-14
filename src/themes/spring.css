@@ -1,26 +1,30 @@
 .spring-root {
   --spring-warning: #e0714d;
-  --spring-metal: #3f5a4f;
+  --spring-metal: #7fe3c0;
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-/* 시안: 연한 베이지 무대 위의 유리 장치. 짙은 초록 코일과 받침판, 파스텔 공 */
-.acquire-stage:has(.spring-root) { background: #f0f1e1; border-color: #bdd0c0; }
-.spring-case { fill: #e1e8da; }
-.spring-ruler { fill: #fdf9e9; }
-.spring-ruler-title { fill: #3f5a4f; font-size: 11px; font-weight: 800; text-anchor: middle; }
-.spring-rail { fill: none; stroke: #bdd0c0; stroke-width: 5; stroke-linecap: round; }
-.spring-bar, .spring-ground, .spring-tray-plate, .spring-joint { fill: #3f5a4f; }
-.spring-dot { fill: #fff; }
-.spring-tray-top { fill: #8fa595; }
-.spring-tick path { fill: none; stroke: #8b9b8e; stroke-width: 1.4; stroke-linecap: round; }
-.spring-tick text { fill: #7b8a7f; font-size: 8.5px; text-anchor: middle; }
-.spring-tick-filled path { stroke: #3f5a4f; stroke-width: 2.2; }
-.spring-tick-filled text { fill: #2f463c; font-weight: 800; }
-.spring-needle { fill: #3f5a4f; }
+/* 시안(claude): 어두운 실험실 계기판 + 유리 실린더. 당길수록 코일이 민트에서 주황으로 달아오름 */
+.acquire-stage:has(.spring-root) {
+  background: linear-gradient(180deg, #15352a, #0f261e);
+  border-color: #3a6a58;
+  box-shadow: inset 0 0 0 1px #ffffff0d, inset 0 -30px 50px #00000040;
+}
+.spring-case { fill: #0c1c16; stroke: #4c8571; stroke-width: 2; }
+.spring-ruler { fill: #0b1a14; stroke: #2d5646; }
+.spring-ruler-title { fill: #9fc3b3; font-size: 11px; font-weight: 800; text-anchor: middle; }
+.spring-rail { fill: none; stroke: #2d5646; stroke-width: 5; stroke-linecap: round; }
+.spring-bar, .spring-ground, .spring-tray-plate, .spring-joint { fill: #4a6f60; }
+.spring-dot { fill: #d9efe5; }
+.spring-tray-top { fill: #d4ece1; }
+.spring-tick path { fill: none; stroke: #4d7a68; stroke-width: 1.4; stroke-linecap: round; }
+.spring-tick text { fill: #6f9a88; font-size: 8.5px; text-anchor: middle; }
+.spring-tick-filled path { stroke: #7fe3c0; stroke-width: 2.2; }
+.spring-tick-filled text { fill: #f3efdc; font-weight: 800; }
+.spring-needle { fill: #7fe3c0; }
 
 /* 위쪽 고정점을 중심으로 코일을 늘리고 같은 거리만큼 바구니와 눈금을 내림. */
 .spring-stretch,
@@ -30,7 +34,7 @@
 .spring-tray, .spring-needle { transform: translateY(var(--spring-travel)); }
 .spring-coil {
   fill: none;
-  stroke: var(--spring-metal);
+  stroke: color-mix(in srgb, #ff6a3d calc(var(--spring-tension, 0%) * 2.5), var(--spring-metal));
   /* 당기기 전에도 압축된 코일 사이가 보이는 두께임. */
   stroke-width: 3;
   stroke-linecap: round;
@@ -38,11 +42,11 @@
   transition: stroke 270ms;
 }
 
-.spring-ball-shell { fill: var(--spring-ball-color); stroke: #3f5a4f; stroke-width: 1.4; }
+.spring-ball-shell { fill: var(--spring-ball-color); stroke: #0c1814; stroke-width: 1.4; }
 .spring-ball-glint { fill: none; stroke: #fffc; stroke-width: 1.6; stroke-linecap: round; }
-.spring-legend-dot { stroke: #3f5a4f; stroke-width: 1.2; }
-.spring-legend-label { fill: #2f463c; font-size: 11px; font-weight: 800; }
-.spring-legend-chance { fill: #1f362c; font-size: 14px; font-weight: 900; }
+.spring-legend-dot { stroke: #0c1814; stroke-width: 1.2; }
+.spring-legend-label { fill: #d4e8de; font-size: 11px; font-weight: 800; }
+.spring-legend-chance { fill: #f3efdc; font-size: 14px; font-weight: 900; }
 
 .spring-ball-new { animation: spring-drop 440ms both; }
 .spring-root[data-event="empty"] .spring-basket { animation: spring-rattle 300ms ease-out; }

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>배터리 충전 — gemini 시안</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="battery.css">
+</head>
+<body>
+  <main class="gallery">
+    <!-- 1. 0단계: 일반 등급, 상자 1개 -->
+    <section class="phone-slot" aria-label="0단계 일반">
+      <span class="slot-tag">1. 0단계 (일반)</span>
+      <article class="phone-frame phone-battery state-start">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">배터리 충전</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 470" role="img" aria-label="배터리 0단계 일반">
+            <defs>
+              <!-- 유리관 입체감용 광택 -->
+              <linearGradient id="glass-sheen-1" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+                <stop offset="22%" stop-color="#ffffff" stop-opacity="0.1"/>
+                <stop offset="78%" stop-color="#0f1720" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 배경 모눈선 (0~20칸: y=410 바닥, 1칸=16px, 20칸=90) -->
+            <g stroke="#e5dfd0" stroke-width="1">
+              <line x1="84" y1="90" x2="328" y2="90"/>
+              <line x1="84" y1="170" x2="328" y2="170"/>
+              <line x1="84" y1="250" x2="328" y2="250"/>
+              <line x1="84" y1="314" x2="328" y2="314"/>
+              <line x1="84" y1="362" x2="328" y2="362"/>
+              <line x1="84" y1="410" x2="328" y2="410"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 게이지판 (등급 경계: 3, 6, 10) -->
+            <rect x="14" y="70" width="58" height="360" rx="12" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+            <!-- 등급 구간 색띠 (바닥 0=410 -> 20=90, 1칸=16px) -->
+            <rect x="57" y="362" width="6" height="48" fill="#cfd6d0"/>
+            <rect x="57" y="314" width="6" height="48" fill="#99d08e"/>
+            <rect x="57" y="250" width="6" height="64" fill="#8cb8f5"/>
+            <rect x="57" y="90" width="6" height="160" fill="#f2c96a"/>
+            <!-- 눈금선 -->
+            <g stroke="#8e8878" stroke-width="1.4" stroke-linecap="round">
+              <line x1="42" y1="410" x2="54" y2="410" stroke="#2c3e4c" stroke-width="2.4"/>
+              <line x1="42" y1="362" x2="56" y2="362" stroke="#4d8f40" stroke-width="2.2"/>
+              <line x1="42" y1="314" x2="56" y2="314" stroke="#3672c4" stroke-width="2.2"/>
+              <line x1="42" y1="250" x2="56" y2="250" stroke="#c28b12" stroke-width="2.2"/>
+              <line x1="47" y1="170" x2="54" y2="170"/>
+              <line x1="42" y1="90" x2="54" y2="90" stroke="#2c3e4c" stroke-width="2.2"/>
+            </g>
+            <g fill="#2c3e4c" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="414">0</text>
+              <text x="38" y="366" fill="#3b7830">3</text>
+              <text x="38" y="318" fill="#2c63ad">6</text>
+              <text x="38" y="254" fill="#a87405">10</text>
+              <text x="38" y="94">20</text>
+            </g>
+            <!-- 현재 위치 바늘 (0단계=410) -->
+            <polygon points="75,410 65,404 65,416" fill="#2c3e4c"/>
+
+            <!-- 상단 등급 및 보상 배지 -->
+            <g transform="translate(96, 22)">
+              <rect x="0" y="0" width="96" height="34" rx="17" fill="#243543" stroke="#18252f" stroke-width="1.5"/>
+              <circle cx="20" cy="17" r="7" fill="#cfd6d0" stroke="#18252f" stroke-width="1.5"/>
+              <text x="36" y="22" fill="#f7f4ec" font-size="14" font-weight="800">일반</text>
+            </g>
+            <g transform="translate(202, 22)">
+              <rect x="0" y="0" width="114" height="34" rx="17" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+              <!-- 미니 상자 아이콘 -->
+              <rect x="14" y="9" width="16" height="16" rx="3" fill="#cfd6d0" stroke="#2c3e4c" stroke-width="1.5"/>
+              <line x1="14" y1="15" x2="30" y2="15" stroke="#2c3e4c" stroke-width="1.5"/>
+              <text x="38" y="22" fill="#2c3e4c" font-size="14" font-weight="900">상자 1개</text>
+            </g>
+
+            <!-- 하단 충전 거치대 -->
+            <rect x="116" y="408" width="180" height="22" rx="6" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="132" y="400" width="148" height="10" rx="3" fill="#1d2b36"/>
+            <circle cx="138" cy="419" r="3" fill="#6f8494"/>
+            <circle cx="274" cy="419" r="3" fill="#6f8494"/>
+
+            <!-- 좌우 전극 클램프 -->
+            <path d="M124 398 L124 230 L138 230" fill="none" stroke="#8e9aa3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M288 398 L288 230 L274 230" fill="none" stroke="#8e9aa3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="132" y="222" width="10" height="16" rx="2" fill="#2c3e4c"/>
+            <rect x="270" y="222" width="10" height="16" rx="2" fill="#2c3e4c"/>
+
+            <!-- 배터리 본체 외곽 -->
+            <rect x="180" y="74" width="52" height="18" rx="5" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="144" y="90" width="124" height="310" rx="16" fill="#e5e0d2" stroke="#2c3e4c" stroke-width="3"/>
+            <rect x="154" y="102" width="104" height="286" rx="10" fill="#202e3a" stroke="#18252f" stroke-width="1.5"/>
+
+            <!-- 20칸 셀 눈금 (0단계: 모두 비활성) -->
+            <g fill="#2b3d4c">
+              <rect x="162" y="374" width="88" height="10" rx="3"/>
+              <rect x="162" y="360" width="88" height="10" rx="3"/>
+              <rect x="162" y="346" width="88" height="10" rx="3"/>
+              <rect x="162" y="332" width="88" height="10" rx="3"/>
+              <rect x="162" y="318" width="88" height="10" rx="3"/>
+              <rect x="162" y="304" width="88" height="10" rx="3"/>
+              <rect x="162" y="290" width="88" height="10" rx="3"/>
+              <rect x="162" y="276" width="88" height="10" rx="3"/>
+              <rect x="162" y="262" width="88" height="10" rx="3"/>
+              <rect x="162" y="248" width="88" height="10" rx="3"/>
+              <rect x="162" y="234" width="88" height="10" rx="3"/>
+              <rect x="162" y="220" width="88" height="10" rx="3"/>
+              <rect x="162" y="206" width="88" height="10" rx="3"/>
+              <rect x="162" y="192" width="88" height="10" rx="3"/>
+              <rect x="162" y="178" width="88" height="10" rx="3"/>
+              <rect x="162" y="164" width="88" height="10" rx="3"/>
+              <rect x="162" y="150" width="88" height="10" rx="3"/>
+              <rect x="162" y="136" width="88" height="10" rx="3"/>
+              <rect x="162" y="122" width="88" height="10" rx="3"/>
+              <rect x="162" y="108" width="88" height="10" rx="3"/>
+            </g>
+
+            <!-- 유리 광택 오버레이 -->
+            <rect x="154" y="102" width="104" height="286" rx="10" fill="url(#glass-sheen-1)"/>
+          </svg>
+        </div>
+
+        <p class="outcome-line">다음 충전하기 성공 100% · 유지 0% · 파괴 0%</p>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-charge" type="button">충전하기</button>
+          <button class="btn-primary btn-use is-disabled" type="button" disabled>사용하기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge is-empty">0</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. 7단계: 희귀 등급, 상자 2개, 푸른 전류 활성화 -->
+    <section class="phone-slot" aria-label="7단계 희귀">
+      <span class="slot-tag">2. 7단계 (희귀)</span>
+      <article class="phone-frame phone-battery state-mid">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">배터리 충전</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 470" role="img" aria-label="배터리 7단계 희귀">
+            <defs>
+              <linearGradient id="glass-sheen-2" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+                <stop offset="22%" stop-color="#ffffff" stop-opacity="0.1"/>
+                <stop offset="78%" stop-color="#0f1720" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
+              </linearGradient>
+              <radialGradient id="rare-glow" cx="50%" cy="62%" r="45%">
+                <stop offset="0%" stop-color="#8cb8f5" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#8cb8f5" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 배경 푸른 에너지 글로우 -->
+            <rect x="84" y="70" width="244" height="350" fill="url(#rare-glow)"/>
+
+            <!-- 배경 모눈선 -->
+            <g stroke="#e5dfd0" stroke-width="1">
+              <line x1="84" y1="90" x2="328" y2="90"/>
+              <line x1="84" y1="170" x2="328" y2="170"/>
+              <line x1="84" y1="250" x2="328" y2="250"/>
+              <line x1="84" y1="314" x2="328" y2="314"/>
+              <line x1="84" y1="362" x2="328" y2="362"/>
+              <line x1="84" y1="410" x2="328" y2="410"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 게이지판 (7단계: y=298) -->
+            <rect x="14" y="70" width="58" height="360" rx="12" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+            <rect x="57" y="362" width="6" height="48" fill="#cfd6d0"/>
+            <rect x="57" y="314" width="6" height="48" fill="#99d08e"/>
+            <rect x="57" y="250" width="6" height="64" fill="#8cb8f5"/>
+            <rect x="57" y="90" width="6" height="160" fill="#f2c96a" opacity="0.45"/>
+            <!-- 활성 채움 바 (0->7단계: 112px) -->
+            <rect x="50" y="298" width="5" height="112" rx="2.5" fill="#5ca8ff"/>
+            <g stroke="#8e8878" stroke-width="1.4" stroke-linecap="round">
+              <line x1="42" y1="410" x2="54" y2="410" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="362" x2="56" y2="362" stroke="#4d8f40" stroke-width="2.2"/>
+              <line x1="42" y1="314" x2="56" y2="314" stroke="#3672c4" stroke-width="2.2"/>
+              <line x1="47" y1="298" x2="56" y2="298" stroke="#3672c4" stroke-width="2.6"/>
+              <line x1="42" y1="250" x2="56" y2="250" stroke="#c28b12" stroke-width="2.2"/>
+              <line x1="47" y1="170" x2="54" y2="170"/>
+              <line x1="42" y1="90" x2="54" y2="90" stroke="#2c3e4c" stroke-width="2.2"/>
+            </g>
+            <g fill="#2c3e4c" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="414">0</text>
+              <text x="38" y="366" fill="#3b7830">3</text>
+              <text x="38" y="318" fill="#2c63ad">6</text>
+              <text x="38" y="254" fill="#a87405">10</text>
+              <text x="38" y="94">20</text>
+            </g>
+            <!-- 현재 위치 바늘 (7단계=298) -->
+            <polygon points="75,298 65,292 65,304" fill="#3672c4"/>
+
+            <!-- 상단 등급 및 보상 배지 -->
+            <g transform="translate(96, 22)">
+              <rect x="0" y="0" width="96" height="34" rx="17" fill="#243543" stroke="#5ca8ff" stroke-width="1.8"/>
+              <circle cx="20" cy="17" r="7" fill="#8cb8f5" stroke="#18252f" stroke-width="1.5"/>
+              <text x="36" y="22" fill="#f7f4ec" font-size="14" font-weight="800">희귀</text>
+            </g>
+            <g transform="translate(202, 22)">
+              <rect x="0" y="0" width="114" height="34" rx="17" fill="#e2eeff" stroke="#5ca8ff" stroke-width="1.8"/>
+              <rect x="14" y="9" width="16" height="16" rx="3" fill="#8cb8f5" stroke="#1d3542" stroke-width="1.5"/>
+              <line x1="14" y1="15" x2="30" y2="15" stroke="#1d3542" stroke-width="1.5"/>
+              <text x="38" y="22" fill="#183254" font-size="14" font-weight="900">상자 2개</text>
+            </g>
+
+            <!-- 하단 충전 거치대 (활성 LED) -->
+            <rect x="116" y="408" width="180" height="22" rx="6" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="132" y="400" width="148" height="10" rx="3" fill="#1d2b36"/>
+            <circle cx="138" cy="419" r="3.5" fill="#5ca8ff"/>
+            <circle cx="274" cy="419" r="3.5" fill="#5ca8ff"/>
+
+            <!-- 좌우 전극 클램프 및 푸른 전류 스파크 -->
+            <path d="M124 398 L124 230 L138 230" fill="none" stroke="#5ca8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M288 398 L288 230 L274 230" fill="none" stroke="#5ca8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="132" y="222" width="10" height="16" rx="2" fill="#2c3e4c"/>
+            <rect x="270" y="222" width="10" height="16" rx="2" fill="#2c3e4c"/>
+            <g class="anim-arc" fill="none" stroke="#5ca8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="116,196 128,186 121,176 136,166"/>
+              <polyline points="296,260 283,250 291,240 278,232"/>
+            </g>
+
+            <!-- 배터리 본체 외곽 -->
+            <rect x="180" y="74" width="52" height="18" rx="5" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="144" y="90" width="124" height="310" rx="16" fill="#e5e0d2" stroke="#2c3e4c" stroke-width="3"/>
+            <rect x="154" y="102" width="104" height="286" rx="10" fill="#182633" stroke="#18252f" stroke-width="1.5"/>
+
+            <!-- 20칸 셀: 아래 7칸 희귀 색(#8cb8f5) 점등 -->
+            <g fill="#8cb8f5">
+              <rect x="162" y="374" width="88" height="10" rx="3"/>
+              <rect x="162" y="360" width="88" height="10" rx="3"/>
+              <rect x="162" y="346" width="88" height="10" rx="3"/>
+              <rect x="162" y="332" width="88" height="10" rx="3"/>
+              <rect x="162" y="318" width="88" height="10" rx="3"/>
+              <rect x="162" y="304" width="88" height="10" rx="3"/>
+              <rect x="162" y="290" width="88" height="10" rx="3"/>
+            </g>
+            <!-- 나머지 13칸 비활성 -->
+            <g fill="#263847">
+              <rect x="162" y="276" width="88" height="10" rx="3"/>
+              <rect x="162" y="262" width="88" height="10" rx="3"/>
+              <rect x="162" y="248" width="88" height="10" rx="3"/>
+              <rect x="162" y="234" width="88" height="10" rx="3"/>
+              <rect x="162" y="220" width="88" height="10" rx="3"/>
+              <rect x="162" y="206" width="88" height="10" rx="3"/>
+              <rect x="162" y="192" width="88" height="10" rx="3"/>
+              <rect x="162" y="178" width="88" height="10" rx="3"/>
+              <rect x="162" y="164" width="88" height="10" rx="3"/>
+              <rect x="162" y="150" width="88" height="10" rx="3"/>
+              <rect x="162" y="136" width="88" height="10" rx="3"/>
+              <rect x="162" y="122" width="88" height="10" rx="3"/>
+              <rect x="162" y="108" width="88" height="10" rx="3"/>
+            </g>
+
+            <rect x="154" y="102" width="104" height="286" rx="10" fill="url(#glass-sheen-2)"/>
+          </svg>
+        </div>
+
+        <p class="outcome-line">다음 충전하기 성공 72% · 유지 20% · 파괴 8%</p>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-charge" type="button">충전하기</button>
+          <button class="btn-primary btn-use" type="button">사용하기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge">2</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. 13단계: 전설 등급, 상자 3개, 과충전 위험 연출 -->
+    <section class="phone-slot" aria-label="13단계 전설 위험">
+      <span class="slot-tag">3. 13단계 (전설 · 위험)</span>
+      <article class="phone-frame phone-battery state-danger">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">배터리 충전</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 470" role="img" aria-label="배터리 13단계 전설 위험">
+            <defs>
+              <pattern id="bat-hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="16" fill="#e03e2d" fill-opacity="0.16"/>
+              </pattern>
+              <linearGradient id="glass-sheen-3" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+                <stop offset="22%" stop-color="#ffffff" stop-opacity="0.1"/>
+                <stop offset="78%" stop-color="#0f1720" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28"/>
+              </linearGradient>
+              <radialGradient id="legend-overload" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#ffd04d" stop-opacity="0.52"/>
+                <stop offset="55%" stop-color="#ff5a2c" stop-opacity="0.26"/>
+                <stop offset="100%" stop-color="#ff4733" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 상하단 경고 띠 및 과부하 광원 -->
+            <rect x="0" y="0" width="342" height="10" fill="url(#bat-hazard)"/>
+            <rect x="0" y="460" width="342" height="10" fill="url(#bat-hazard)"/>
+            <rect x="84" y="60" width="244" height="370" fill="url(#legend-overload)" class="anim-pulse"/>
+
+            <!-- 배경 모눈선 -->
+            <g stroke="#ebd5ce" stroke-width="1">
+              <line x1="84" y1="90" x2="328" y2="90"/>
+              <line x1="84" y1="170" x2="328" y2="170"/>
+              <line x1="84" y1="250" x2="328" y2="250"/>
+              <line x1="84" y1="314" x2="328" y2="314"/>
+              <line x1="84" y1="362" x2="328" y2="362"/>
+              <line x1="84" y1="410" x2="328" y2="410"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 게이지판 (13단계: y=202) -->
+            <rect x="14" y="70" width="58" height="360" rx="12" fill="#f3ded9" stroke="#d9968c" stroke-width="1.5"/>
+            <rect x="57" y="362" width="6" height="48" fill="#cfd6d0"/>
+            <rect x="57" y="314" width="6" height="48" fill="#99d08e"/>
+            <rect x="57" y="250" width="6" height="64" fill="#8cb8f5"/>
+            <rect x="57" y="90" width="6" height="160" fill="#f2c96a"/>
+            <!-- 활성 채움 바 (0->13단계: 208px) -->
+            <rect x="50" y="202" width="5" height="208" rx="2.5" fill="#e03e2d"/>
+            <g stroke="#a37a73" stroke-width="1.4" stroke-linecap="round">
+              <line x1="42" y1="410" x2="54" y2="410" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="42" y1="362" x2="56" y2="362" stroke="#4d8f40" stroke-width="2.2"/>
+              <line x1="42" y1="314" x2="56" y2="314" stroke="#3672c4" stroke-width="2.2"/>
+              <line x1="42" y1="250" x2="56" y2="250" stroke="#c28b12" stroke-width="2.2"/>
+              <line x1="47" y1="202" x2="56" y2="202" stroke="#e03e2d" stroke-width="2.8"/>
+              <line x1="47" y1="170" x2="54" y2="170"/>
+              <line x1="42" y1="90" x2="54" y2="90" stroke="#9e2015" stroke-width="2.4"/>
+            </g>
+            <g fill="#59221d" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="414">0</text>
+              <text x="38" y="366">3</text>
+              <text x="38" y="318">6</text>
+              <text x="38" y="254" fill="#a87405">10</text>
+              <text x="38" y="94" fill="#c92718">20</text>
+            </g>
+            <!-- 현재 위치 바늘 (13단계=202) -->
+            <polygon points="75,202 65,196 65,208" fill="#e03e2d"/>
+
+            <!-- 상단 등급 및 보상 배지 -->
+            <g transform="translate(96, 22)">
+              <rect x="0" y="0" width="96" height="34" rx="17" fill="#3a1914" stroke="#f2c96a" stroke-width="2"/>
+              <circle cx="20" cy="17" r="7" fill="#f2c96a" stroke="#2e100d" stroke-width="1.5"/>
+              <text x="36" y="22" fill="#ffd04d" font-size="14" font-weight="900">전설</text>
+            </g>
+            <g transform="translate(202, 22)">
+              <rect x="0" y="0" width="114" height="34" rx="17" fill="#fff2cc" stroke="#e08b1b" stroke-width="2"/>
+              <rect x="14" y="9" width="16" height="16" rx="3" fill="#f2c96a" stroke="#471d19" stroke-width="1.5"/>
+              <line x1="14" y1="15" x2="30" y2="15" stroke="#471d19" stroke-width="1.5"/>
+              <text x="38" y="22" fill="#471d19" font-size="14" font-weight="900">상자 3개</text>
+            </g>
+
+            <!-- 하단 충전 거치대 (과열 적색 점등) -->
+            <rect x="116" y="408" width="180" height="22" rx="6" fill="#471d19" stroke="#2e100d" stroke-width="1.5"/>
+            <rect x="132" y="400" width="148" height="10" rx="3" fill="#2e100d"/>
+            <circle cx="138" cy="419" r="3.5" fill="#ff4733"/>
+            <circle cx="274" cy="419" r="3.5" fill="#ff4733"/>
+
+            <!-- 배터리 본체 + 고전압 아크 (위험 진동) -->
+            <g class="anim-tremor">
+              <path d="M124 398 L124 230 L138 230" fill="none" stroke="#ff5a2c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M288 398 L288 230 L274 230" fill="none" stroke="#ff5a2c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="132" y="222" width="10" height="16" rx="2" fill="#471d19"/>
+              <rect x="270" y="222" width="10" height="16" rx="2" fill="#471d19"/>
+
+              <!-- 강한 전류 아크 4방향 -->
+              <g class="anim-arc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="108,162 128,150 116,136 142,126" stroke="#ff5a2c" stroke-width="3.2"/>
+                <polyline points="108,162 128,150 116,136 142,126" stroke="#ffd04d" stroke-width="1.4"/>
+                <polyline points="304,188 282,174 294,162 270,152" stroke="#ff5a2c" stroke-width="3.2"/>
+                <polyline points="304,188 282,174 294,162 270,152" stroke="#ffd04d" stroke-width="1.4"/>
+                <polyline points="112,298 130,286 120,276 140,268" stroke="#ff4733" stroke-width="2.8"/>
+                <polyline points="298,318 280,306 290,296 272,288" stroke="#ff4733" stroke-width="2.8"/>
+              </g>
+
+              <!-- 배터리 본체 외곽 -->
+              <rect x="180" y="74" width="52" height="18" rx="5" fill="#471d19" stroke="#2e100d" stroke-width="1.5"/>
+              <rect x="144" y="90" width="124" height="310" rx="16" fill="#f7ddd4" stroke="#59221d" stroke-width="3"/>
+              <rect x="154" y="102" width="104" height="286" rx="10" fill="#2b1412" stroke="#2e100d" stroke-width="1.5"/>
+
+              <!-- 20칸 셀: 아래 13칸 전설 금빛(#f2c96a) + 상단 과열 주황(#ff7043) -->
+              <g fill="#f2c96a">
+                <rect x="162" y="374" width="88" height="10" rx="3"/>
+                <rect x="162" y="360" width="88" height="10" rx="3"/>
+                <rect x="162" y="346" width="88" height="10" rx="3"/>
+                <rect x="162" y="332" width="88" height="10" rx="3"/>
+                <rect x="162" y="318" width="88" height="10" rx="3"/>
+                <rect x="162" y="304" width="88" height="10" rx="3"/>
+                <rect x="162" y="290" width="88" height="10" rx="3"/>
+                <rect x="162" y="276" width="88" height="10" rx="3"/>
+                <rect x="162" y="262" width="88" height="10" rx="3"/>
+                <rect x="162" y="248" width="88" height="10" rx="3"/>
+              </g>
+              <g fill="#ff8438">
+                <rect x="162" y="234" width="88" height="10" rx="3"/>
+                <rect x="162" y="220" width="88" height="10" rx="3"/>
+                <rect x="162" y="206" width="88" height="10" rx="3"/>
+              </g>
+              <!-- 나머지 7칸 비활성 -->
+              <g fill="#42211e">
+                <rect x="162" y="192" width="88" height="10" rx="3"/>
+                <rect x="162" y="178" width="88" height="10" rx="3"/>
+                <rect x="162" y="164" width="88" height="10" rx="3"/>
+                <rect x="162" y="150" width="88" height="10" rx="3"/>
+                <rect x="162" y="136" width="88" height="10" rx="3"/>
+                <rect x="162" y="122" width="88" height="10" rx="3"/>
+                <rect x="162" y="108" width="88" height="10" rx="3"/>
+              </g>
+
+              <rect x="154" y="102" width="104" height="286" rx="10" fill="url(#glass-sheen-3)"/>
+            </g>
+          </svg>
+        </div>
+
+        <p class="outcome-line">다음 충전하기 성공 53% · 유지 35% · 파괴 12%</p>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-charge" type="button">충전하기</button>
+          <button class="btn-primary btn-use" type="button">사용하기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge">5</span></button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

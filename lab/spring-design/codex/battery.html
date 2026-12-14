@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>배터리 충전</title>
+  <link rel="stylesheet" href="materials.css">
+</head>
+<body>
+  <!-- 각 상태에서 공용으로 쓰는 장치 부품과 버튼 아이콘임. -->
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="casing" x2="0" y2="1">
+        <stop stop-color="#516898"/><stop offset=".47" stop-color="#293f6c"/><stop offset="1" stop-color="#223259"/>
+      </linearGradient>
+      <linearGradient id="chamber" x2=".65" y2="1">
+        <stop stop-color="#101c3a"/><stop offset="1" stop-color="#192846"/>
+      </linearGradient>
+      <linearGradient id="hot-chamber" x2="0" y2="1">
+        <stop stop-color="#563146"/><stop offset=".6" stop-color="#221f3c"/><stop offset="1" stop-color="#121d3b"/>
+      </linearGradient>
+      <linearGradient id="steel">
+        <stop stop-color="#263b62"/><stop offset=".24" stop-color="#7295b5"/>
+        <stop offset=".64" stop-color="#425f86"/><stop offset="1" stop-color="#233859"/>
+      </linearGradient>
+      <radialGradient id="charge-light">
+        <stop stop-color="#8cb8f5" stop-opacity=".28"/><stop offset="1" stop-color="#81adff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="heat-light">
+        <stop stop-color="#ffac7c" stop-opacity=".63"/><stop offset="1" stop-color="#ff7c64" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <path d="M16 0H0V16" fill="none" stroke="#6988b6" stroke-opacity=".17"/>
+      </pattern>
+      <pattern id="stripes" width="16" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+        <path d="M0 0h7v12H0z" fill="#ff9b7b"/>
+      </pattern>
+
+      <g id="cabinet">
+        <rect x=".5" y=".5" width="349" height="487" rx="22" fill="url(#casing)" stroke="#6c81ad"/>
+        <rect x="8.5" y="8.5" width="333" height="470" rx="16" fill="#162443" stroke="#101a34"/>
+        <path d="M29 1H321" stroke="#93a5ca" stroke-linecap="round"/>
+      </g>
+      <g id="bench">
+        <rect x="19" y="17" width="312" height="451" rx="12" fill="url(#grid)" stroke="#5d779f" stroke-opacity=".6"/>
+        <path d="M33 76V405M318 76V405" stroke="#0c172f" stroke-width="8" stroke-linecap="round"/>
+        <path d="M33 76V405M318 76V405" stroke="#607fa8" stroke-width="2" stroke-opacity=".65"/>
+        <path d="M47 43H240M47 441H306" stroke="#405e88" stroke-width="3" stroke-linecap="round"/>
+        <path d="M49 448H305M60 454H294" stroke="#6380a3" stroke-opacity=".55"/>
+        <g fill="#101c35" stroke="#7e97bb">
+          <circle cx="18" cy="18" r="3"/><circle cx="332" cy="18" r="3"/>
+          <circle cx="18" cy="470" r="3"/><circle cx="332" cy="470" r="3"/>
+        </g>
+      </g>
+
+      <g id="battery">
+        <path d="M82 383H215L230 398V421H67V398Z" fill="#101d39" stroke="#56729c"/>
+        <path d="M75 398H222M89 414H207" stroke="#718fb1" stroke-opacity=".68"/>
+        <path d="M133 80V52H167V80" fill="none" stroke="#10213c" stroke-width="20"/>
+        <path d="M133 80V52H167V80" fill="none" stroke="#6383ac" stroke-width="10"/>
+        <path d="M133 70V53H167V70" fill="none" stroke="currentColor" stroke-opacity=".76" stroke-width="2"/>
+        <rect x="110" y="66" width="80" height="39" rx="7" fill="url(#steel)" stroke="#9cbad3"/>
+        <path d="M120 70H181" stroke="#cce0e9" stroke-opacity=".62"/>
+        <rect x="66" y="92" width="168" height="299" rx="24" fill="url(#steel)" stroke="#9cbad3"/>
+        <path d="M86 97H214" stroke="#cbdff0" stroke-opacity=".69" stroke-linecap="round"/>
+        <rect x="76" y="103" width="148" height="277" rx="16" fill="#142544" stroke="#90aac5" stroke-opacity=".72"/>
+        <path d="M82 124V349M218 124V349" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+        <path d="M95 126H205V345H95Z" fill="#0d1931" stroke="#56749a"/>
+        <path d="M151 106l-7 11h8l-3 8 11-13h-8l3-6z" fill="currentColor"/>
+      </g>
+
+      <!-- y=137부터 10px 간격으로 20칸을 표시함. 아래에서 위로 충전함. -->
+      <pattern id="cell-off" x="102" y="137" width="96" height="10" patternUnits="userSpaceOnUse">
+        <rect width="96" height="7" rx="2" fill="#283c61"/>
+        <path d="M4 .5H92" stroke="#4b638a"/>
+      </pattern>
+      <pattern id="cell-shape" x="102" y="137" width="96" height="10" patternUnits="userSpaceOnUse">
+        <rect width="96" height="7" rx="2" fill="white"/>
+      </pattern>
+      <mask id="cell-mask" x="102" y="137" width="96" height="200" maskUnits="userSpaceOnUse">
+        <rect x="102" y="137" width="96" height="200" fill="url(#cell-shape)"/>
+      </mask>
+      <g id="charge-colors" mask="url(#cell-mask)">
+        <path d="M102 317H198V337H102Z" fill="var(--common)"/>
+        <path d="M102 287H198V317H102Z" fill="var(--fine)"/>
+        <path d="M102 247H198V287H102Z" fill="var(--rare)"/>
+        <path d="M102 137H198V247H102Z" fill="var(--legend)"/>
+        <path d="M109 137V337" stroke="white" stroke-opacity=".48" stroke-width="3"/>
+      </g>
+      <clipPath id="charge-7"><rect x="102" y="267" width="96" height="70"/></clipPath>
+      <clipPath id="charge-13"><rect x="102" y="207" width="96" height="130"/></clipPath>
+
+      <!-- 3·6·10단계는 해당 등급 색의 긴 눈금으로 강조함. -->
+      <g id="ruler">
+        <rect x="248" y="115" width="61" height="243" rx="11" fill="#101d38" stroke="#536b98"/>
+        <rect x="257" y="137" width="4" height="200" rx="2" fill="#41557c"/>
+        <rect x="257" y="137" width="4" height="50" rx="2" fill="#ec776b"/>
+        <path d="M267 137h10m-10 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h5m-5 10h10"
+              fill="none" stroke="#7d91bd" stroke-width="1.3"/>
+        <path d="M267 307h11" stroke="var(--fine)" stroke-width="2"/>
+        <path d="M267 277h11" stroke="var(--rare)" stroke-width="2"/>
+        <path d="M267 237h11" stroke="var(--legend)" stroke-width="2"/>
+        <g class="ruler-text">
+          <text x="293" y="142">20</text><text x="293" y="242" style="fill: var(--legend)">10</text>
+          <text x="293" y="282" style="fill: var(--rare)">6</text><text x="293" y="312" style="fill: var(--fine)">3</text>
+          <text x="293" y="342">0</text>
+        </g>
+      </g>
+
+      <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+      <symbol id="icon-inventory" viewBox="0 0 24 24"><path d="M4 10h16v10H4zm0 0 2-5h12l2 5m-10 4h4"/></symbol>
+      <symbol id="icon-crate" viewBox="0 0 24 24"><path d="M4 8h16v12H4zm0 0 3-4h10l3 4M9 8v12m6-12v12"/></symbol>
+      <symbol id="icon-primary" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="gallery" aria-label="배터리 충전 디자인 시안">
+    <section class="screen" aria-label="시작" style="--grade: var(--common)">
+      <header class="screen-header">
+        <button class="back" type="button" aria-label="뒤로가기">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+        </button>
+        <h2>배터리 충전</h2>
+      </header>
+
+      <div class="apparatus">
+        <svg class="stage" viewBox="0 0 350 488" role="img" aria-label="충전 0단계, 최대 20단계">
+          <use href="#cabinet"/>
+          <rect x="19" y="17" width="312" height="451" rx="12" fill="url(#chamber)"/>
+          <use href="#bench"/>
+          <rect x="47" y="432" width="262" height="11" rx="2" fill="url(#stripes)" opacity=".24"/>
+          <use href="#battery" style="color: var(--grade)"/>
+          <rect x="102" y="137" width="96" height="200" fill="url(#cell-off)"/>
+          <rect x="109" y="351" width="82" height="22" rx="5" fill="#101d38" stroke="#405e88"/>
+          <text class="ruler-text" x="150" y="367" style="fill: var(--grade)">0 / 20</text>
+          <use href="#ruler"/>
+          <path d="M255 337h10" stroke="var(--grade)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="258.5" cy="337" r="4" fill="var(--grade)"/>
+        </svg>
+
+        <div class="readout readout--battery">
+          <p class="readout-grade">일반</p>
+          <p class="readout-reward">
+            <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+            상자 1개
+          </p>
+        </div>
+      </div>
+
+      <div class="outcomes">
+        <p class="outcome">
+          <span>다음 충전하기 성공 <strong class="success">100%</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>유지 <strong>0%</strong></span>
+          <span aria-hidden="true">·</span>
+          <span class="destroy">파괴 <strong>0%</strong></span>
+        </p>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-primary"/></svg>
+          충전하기
+        </button>
+        <button class="secondary" type="button">사용하기</button>
+      </div>
+      <div class="utilities">
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inventory"/></svg>
+          보관함
+        </button>
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+          상자 열기 <span class="badge">3</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" aria-label="진행 중" style="--grade: var(--rare)">
+      <header class="screen-header">
+        <button class="back" type="button" aria-label="뒤로가기">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+        </button>
+        <h2>배터리 충전</h2>
+      </header>
+
+      <div class="apparatus">
+        <svg class="stage" viewBox="0 0 350 488" role="img" aria-label="충전 7단계, 최대 20단계">
+          <use href="#cabinet"/>
+          <rect x="19" y="17" width="312" height="451" rx="12" fill="url(#chamber)"/>
+          <ellipse cx="149" cy="200" rx="128" ry="172" fill="url(#charge-light)"/>
+          <use href="#bench"/>
+          <rect x="47" y="432" width="262" height="11" rx="2" fill="url(#stripes)" opacity=".24"/>
+          <use href="#battery" style="color: var(--grade)"/>
+          <rect x="102" y="137" width="96" height="200" fill="url(#cell-off)"/>
+          <use href="#charge-colors" clip-path="url(#charge-7)"/>
+          <rect x="109" y="351" width="82" height="22" rx="5" fill="#101d38" stroke="#405e88"/>
+          <text class="ruler-text" x="150" y="367" style="fill: var(--grade)">7 / 20</text>
+          <path d="M111 79l-14-11 3-12-16-5m105 32 15-14-3-7 13-8m18 157 9-15-3-9"
+                fill="none" stroke="#a9d6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#d5efff"><circle cx="89" cy="77" r="2"/><circle cx="216" cy="69" r="2"/><circle cx="230" cy="185" r="1.5"/></g>
+          <use href="#ruler"/>
+          <rect x="257" y="267" width="4" height="70" rx="2" fill="var(--grade)"/>
+          <path d="M255 267h10" stroke="var(--grade)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="258.5" cy="267" r="4" fill="var(--grade)"/>
+        </svg>
+
+        <div class="readout readout--battery">
+          <p class="readout-grade">희귀</p>
+          <p class="readout-reward">
+            <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+            상자 2개
+          </p>
+        </div>
+      </div>
+
+      <div class="outcomes">
+        <p class="outcome">
+          <span>다음 충전하기 성공 <strong class="success">69%</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>유지 <strong>22%</strong></span>
+          <span aria-hidden="true">·</span>
+          <span class="destroy">파괴 <strong>9%</strong></span>
+        </p>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-primary"/></svg>
+          충전하기
+        </button>
+        <button class="secondary" type="button">사용하기</button>
+      </div>
+      <div class="utilities">
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inventory"/></svg>
+          보관함
+        </button>
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+          상자 열기 <span class="badge">3</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen screen--danger" aria-label="위험" style="--grade: var(--legend)">
+      <header class="screen-header">
+        <button class="back" type="button" aria-label="뒤로가기">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+        </button>
+        <h2>배터리 충전</h2>
+      </header>
+
+      <div class="apparatus">
+        <svg class="stage" viewBox="0 0 350 488" role="img" aria-label="충전 13단계, 최대 20단계">
+          <use href="#cabinet"/>
+          <rect x="19" y="17" width="312" height="451" rx="12" fill="url(#hot-chamber)"/>
+          <ellipse cx="150" cy="105" rx="130" ry="118" fill="url(#heat-light)"/>
+          <ellipse cx="149" cy="246" rx="108" ry="165" fill="url(#heat-light)" opacity=".48"/>
+          <use href="#bench"/>
+          <rect x="47" y="432" width="262" height="11" rx="2" fill="url(#stripes)" opacity=".84"/>
+          <use href="#battery" style="color: var(--grade)"/>
+          <rect x="102" y="137" width="96" height="200" fill="url(#cell-off)"/>
+          <use href="#charge-colors" clip-path="url(#charge-13)"/>
+          <rect x="109" y="351" width="82" height="22" rx="5" fill="#101d38" stroke="#405e88"/>
+          <text class="ruler-text" x="150" y="367" style="fill: var(--grade)">13 / 20</text>
+          <path d="M118 85 99 75l7-13-21-7 8-14-18-9m112 53 19-20-8-10 21-10-3-10 17-7
+                   M65 156l-11 14 6 11-14 15 5 22m183 18 8-17-4-11 11-13m-171 162-18 12 4 9-18 8"
+                fill="none" stroke="#ff846d" stroke-width="8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M118 85 99 75l7-13-21-7 8-14-18-9m112 53 19-20-8-10 21-10-3-10 17-7
+                   M65 156l-11 14 6 11-14 15 5 22m183 18 8-17-4-11 11-13m-171 162-18 12 4 9-18 8"
+                fill="none" stroke="#ffcab0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M58 65l-9-5m173 15 12-5M46 165l-5-8m191 92 8-4M61 356l-11-3"
+                stroke="#ffd7a8" stroke-width="2" stroke-linecap="round"/>
+          <g fill="#fff1c1"><circle cx="63" cy="86" r="2.5"/><circle cx="223" cy="57" r="2"/>
+            <circle cx="47" cy="228" r="2.5"/><circle cx="235" cy="262" r="2"/><circle cx="55" cy="397" r="2"/></g>
+          <use href="#ruler"/>
+          <rect x="257" y="207" width="4" height="130" rx="2" fill="var(--grade)"/>
+          <path d="M255 207h10" stroke="var(--grade)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="258.5" cy="207" r="4" fill="var(--grade)"/>
+        </svg>
+
+        <div class="readout readout--battery">
+          <p class="readout-grade">전설</p>
+          <p class="readout-reward">
+            <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+            상자 3개
+          </p>
+        </div>
+      </div>
+
+      <div class="outcomes">
+        <p class="outcome">
+          <span>다음 충전하기 성공 <strong class="success">53%</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>유지 <strong>35%</strong></span>
+          <span aria-hidden="true">·</span>
+          <span class="destroy">파괴 <strong>12%</strong></span>
+        </p>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-primary"/></svg>
+          충전하기
+        </button>
+        <button class="secondary" type="button">사용하기</button>
+      </div>
+      <div class="utilities">
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-inventory"/></svg>
+          보관함
+        </button>
+        <button type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-crate"/></svg>
+          상자 열기 <span class="badge">3</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

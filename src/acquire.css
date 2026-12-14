@@ -261,18 +261,14 @@ body[data-mode="game"] #acquire .acquire-stage {
   inline-size: min(100%, 320px);
   block-size: min(100%, 43vh, 340px);
   block-size: min(100%, 43dvh, 340px);
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  padding: 6px;
+  border: 1px solid #3a6a58;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #15352a, #0f261e);
+  box-shadow: inset 0 0 0 1px #ffffff0d, inset 0 -30px 50px #00000040;
 }
 body[data-mode="game"] #acquire:has(#acquire-collect:disabled) .acquire-stage { cursor: default; }
-body[data-mode="game"] #acquire .spring-legend-label {
-  fill: #f6f4e6;
-  stroke: #24382f;
-  stroke-width: 2px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
+body[data-mode="game"] #acquire .spring-legend-label { fill: #d4e8de; stroke: none; }
 
 /* 문구 영역은 줄 수를 고정하고 행동 버튼을 탭 바로 위에 둠. */
 body[data-mode="game"] #acquire :is(.acquire-info, .acquire-status) {
@@ -298,3 +294,147 @@ body[data-mode="game"] #acquire .acquire-utilities button {
   font-size: .8125rem;
 }
 body[data-mode="game"] #acquire .acquire-actions button { min-block-size: 48px; box-shadow: none; }
+
+/* 마무리 뒤 무대에 떠 있는 개봉 대상. 눌러서 열면 부품이 나옴 */
+.acquire-reveal {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.acquire-reveal-item {
+  position: relative;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #0c1814;
+  cursor: pointer;
+  animation: acquire-reveal-in 520ms cubic-bezier(.2, .8, .3, 1.2) both;
+}
+.acquire-reveal-item:nth-child(2n) { animation-delay: 70ms; }
+.acquire-reveal-item:nth-child(3n) { animation-delay: 140ms; }
+.acquire-reveal-item:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes acquire-reveal-in {
+  0% { transform: translateY(-60px) scale(.5); opacity: 0; }
+  60% { transform: translateY(6px) scale(1.06); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* 용수철: 등급 색 탱탱볼 */
+.acquire-reveal[data-theme="spring"] .acquire-reveal-item {
+  inline-size: 54px;
+  block-size: 54px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #fffc 0 12%, #fff0 38%),
+    radial-gradient(circle at 50% 50%, var(--acquire-grade) 55%, color-mix(in srgb, var(--acquire-grade), #000 28%));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--acquire-grade) 70%, transparent);
+  animation-name: acquire-reveal-in, acquire-reveal-bob;
+  animation-duration: 520ms, 1800ms;
+  animation-delay: 0s, 600ms;
+  animation-iteration-count: 1, infinite;
+}
+@keyframes acquire-reveal-bob { 50% { transform: translateY(-5px); } }
+
+/* 풍선: 크기(0~20)에 맞는 풍선 하나 */
+.acquire-reveal[data-theme="balloon"] .acquire-reveal-item {
+  --reveal-size: 0;
+  inline-size: calc(64px + var(--reveal-size) * 5px);
+  block-size: calc(76px + var(--reveal-size) * 5.8px);
+  max-block-size: 100%;
+  border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+  background:
+    radial-gradient(ellipse at 34% 26%, #fffb 0 10%, #fff0 34%),
+    linear-gradient(160deg, #ff8fa6, #e0577a 70%, #b8334f);
+  box-shadow: 0 0 18px #ff6a8a66;
+  animation-name: acquire-reveal-in, acquire-reveal-sway;
+  animation-duration: 520ms, 2400ms;
+  animation-delay: 0s, 600ms;
+  animation-iteration-count: 1, infinite;
+}
+.acquire-reveal[data-theme="balloon"] .acquire-reveal-item::after {
+  content: "";
+  position: absolute;
+  inset: auto 50% -9px auto;
+  inline-size: 0;
+  border: 7px solid transparent;
+  border-block-start: 0;
+  border-block-end: 10px solid #b8334f;
+  transform: translateX(50%);
+}
+@keyframes acquire-reveal-sway { 50% { transform: translateY(-6px) rotate(2deg); } }
+
+/* 배터리: 등급 색 배터리 하나 */
+.acquire-reveal[data-theme="battery"] .acquire-reveal-item {
+  inline-size: 150px;
+  block-size: 78px;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, #fff3 0 6%, #fff0 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--acquire-grade), #fff 18%), var(--acquire-grade) 60%, color-mix(in srgb, var(--acquire-grade), #000 30%));
+  box-shadow: 0 0 20px color-mix(in srgb, var(--acquire-grade) 65%, transparent);
+  animation-name: acquire-reveal-in, acquire-reveal-hum;
+  animation-duration: 520ms, 700ms;
+  animation-delay: 0s, 600ms;
+  animation-iteration-count: 1, infinite;
+}
+.acquire-reveal[data-theme="battery"] .acquire-reveal-item::before {
+  content: "";
+  position: absolute;
+  inset: 26px -12px 26px auto;
+  inline-size: 12px;
+  border-radius: 0 6px 6px 0;
+  background: #0c1814;
+}
+.acquire-reveal[data-theme="battery"] .acquire-reveal-item::after {
+  content: "";
+  position: absolute;
+  inset: 12px calc(50% - 14px);
+  background: #f3efdc;
+  clip-path: polygon(58% 0, 8% 56%, 44% 56%, 30% 100%, 92% 38%, 54% 38%);
+}
+@keyframes acquire-reveal-hum { 50% { transform: translateX(2px) scale(1.03); } }
+
+/* 연 뒤: 나온 부품 카드가 튀어나옴 */
+.acquire-reveal-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  animation: acquire-pop 420ms cubic-bezier(.2, .8, .3, 1.3) both;
+}
+.acquire-reveal-result .acquire-part-card { min-block-size: 0; inline-size: 78px; padding: 6px; font-size: .78rem; }
+.acquire-reveal-result .acquire-part-card img { inline-size: 40px; block-size: 40px; }
+@keyframes acquire-pop {
+  0% { transform: scale(.2); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acquire-reveal-item, .acquire-reveal-result { animation: none !important; }
+}
+
+/* 게임·캠프에서는 뽑으면 바로 열므로 보관함·상자 열기 버튼을 쓰지 않음 */
+body[data-mode="game"] #acquire .acquire-utilities, #camp-acquire .acquire-utilities { display: none; }
+
+/* 큰 행동 버튼: 당기기·충전·불기는 주황 입체 버튼, 놓기는 어두운 초록 */
+body[data-mode="game"] #acquire #acquire-step {
+  border: 0;
+  background: linear-gradient(180deg, #ffb36b, #e5693a);
+  color: #3b1608;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #8a3a1a, 0 12px 22px #e5693a40;
+}
+body[data-mode="game"] #acquire #acquire-step:disabled { background: #6a4a3a; color: #2a1a12; box-shadow: 0 5px 0 #3a2a20; opacity: .6; }
+body[data-mode="game"] #acquire #acquire-collect {
+  border: 1px solid #3a6a58;
+  background: #17352a;
+  color: #f3efdc;
+  box-shadow: 0 5px 0 #0d2019;
+}

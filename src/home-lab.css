@@ -232,6 +232,16 @@
 .camp-dialog select { margin-top: 4px; }
 .camp-dialog form { display: flex; justify-content: end; gap: 8px; }
 
+#camp-shop { overflow: hidden; }
+#camp-shop[open] { display: flex; flex-direction: column; gap: 12px; }
+#camp-shop-title { margin: 0; }
+.camp-shop-panel { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.camp-shop-panel h3 { margin: 0; font-size: 15px; }
+#camp-shop-slot { margin: 0; }
+#camp-shop-parts .acquire-part-card { height: 100%; background: var(--camp-grid); }
+#camp-shop-parts .camp-pair-thumb { width: 80px; height: 48px; }
+#camp-shop-parts button:disabled { opacity: .66; cursor: default; }
+
 /* 새 화면이 바뀌어도 캠프 하단 메뉴는 같은 자리에 둠. */
 #camp-activities {
   padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
@@ -400,13 +410,8 @@
 }
 
 #camp-acquire .acquire-stage:has(.spring-root) { cursor: pointer; }
-#camp-acquire .spring-case { fill: #d8ead6a6; }
-#camp-acquire .spring-legend-label {
-  fill: var(--camp-ink);
-  stroke: var(--camp-ground);
-  stroke-width: 2px;
-  paint-order: stroke;
-}
+#camp-acquire .spring-case { fill: #0c1c16; }
+#camp-acquire .spring-legend-label { fill: #d4e8de; stroke: none; }
 
 #camp-acquire .acquire-info { text-align: center; }
 

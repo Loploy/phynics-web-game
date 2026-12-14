@@ -262,7 +262,7 @@
         actor.context.clearRect(0, 0, actor.canvas.width, actor.canvas.height);
         actor.context.drawImage(sprite, 0, 0);
         if (!actor.lastSprite) {
-          actor.element.replaceChildren(actor.canvas);
+          actor.element.querySelector(".robot-sprite").replaceWith(actor.canvas);
           actor.element.dataset.render = "snapshot";
         }
         actor.lastSprite = sprite;
@@ -520,6 +520,27 @@
       syncLoop();
     }
 
+    /** 이번 정산에서 지급된 코인을 해당 순찰 로봇 머리 위로 띄움. */
+    function showPayouts(entries = []) {
+      if (reducedMotion.matches || !entries.length) return;
+      const payouts = new Map(entries);
+      for (const actor of actors) {
+        const coins = payouts.get(actor.id);
+        if (!coins || (actor.emerge && !actor.emerge.pos)) continue;
+        const popup = document.createElement("span");
+        popup.className = "camp-coin-pop";
+        popup.setAttribute("aria-hidden", "true");
+        popup.append(icon("#i-coin", "0 0 24 24"), `+${coins}`);
+        /** 연출이 끝나거나 움직임 줄이기로 취소되면 표시를 치움. */
+        function removePopup() {
+          popup.remove();
+        }
+        popup.addEventListener("animationend", removePopup, { once: true });
+        popup.addEventListener("animationcancel", removePopup, { once: true });
+        actor.element.append(popup);
+      }
+    }
+
     resize();
     new ResizeObserver(resize).observe(scene);
     document.addEventListener("visibilitychange", syncLoop);
@@ -527,7 +548,7 @@
       render();
       syncLoop();
     });
-    return { sync, reveal, walk, maxRobots: settings.maxRobots };
+    return { sync, reveal, walk, showPayouts, maxRobots: settings.maxRobots };
   }
 
   window.PhynicsCampPatrol = { create };

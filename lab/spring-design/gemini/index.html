@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>용수철 당기기 — gemini 시안</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="gallery">
+    <!-- 1. 시작 상태: 0칸, 쌓인 공 없음 -->
+    <section class="phone-slot" aria-label="시작 상태">
+      <span class="slot-tag">1. 시작 (0칸)</span>
+      <article class="phone-frame state-start">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">용수철 당기기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 410" role="img" aria-label="용수철 장치 0칸">
+            <defs>
+              <!-- 공 입체감용 공통 하이라이트 -->
+              <radialGradient id="ball-sheen" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+                <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#0f1720" stop-opacity="0.22"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 배경 모눈선 -->
+            <g stroke="#e5dfd0" stroke-width="1">
+              <line x1="84" y1="92" x2="328" y2="92"/>
+              <line x1="84" y1="162" x2="328" y2="162"/>
+              <line x1="84" y1="232" x2="328" y2="232"/>
+              <line x1="84" y1="302" x2="328" y2="302"/>
+              <line x1="84" y1="372" x2="328" y2="372"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 눈금판 -->
+            <rect x="14" y="72" width="58" height="318" rx="12" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+            <rect x="57" y="92" width="6" height="280" rx="3" fill="#d9d2c1"/>
+            <!-- 5칸 단위 숫자 및 눈금 (1칸=14px, 0칸=92) -->
+            <g stroke="#8e8878" stroke-width="1.5" stroke-linecap="round">
+              <line x1="42" y1="92" x2="54" y2="92" stroke="#2c3e4c" stroke-width="2.4"/>
+              <line x1="47" y1="106" x2="54" y2="106"/>
+              <line x1="47" y1="120" x2="54" y2="120"/>
+              <line x1="47" y1="134" x2="54" y2="134"/>
+              <line x1="47" y1="148" x2="54" y2="148"/>
+              <line x1="42" y1="162" x2="54" y2="162" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="176" x2="54" y2="176"/>
+              <line x1="47" y1="190" x2="54" y2="190"/>
+              <line x1="47" y1="204" x2="54" y2="204"/>
+              <line x1="47" y1="218" x2="54" y2="218"/>
+              <line x1="42" y1="232" x2="54" y2="232" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="246" x2="54" y2="246"/>
+              <line x1="47" y1="260" x2="54" y2="260"/>
+              <line x1="47" y1="274" x2="54" y2="274"/>
+              <line x1="47" y1="288" x2="54" y2="288"/>
+              <line x1="42" y1="302" x2="54" y2="302" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="316" x2="54" y2="316"/>
+              <line x1="47" y1="330" x2="54" y2="330"/>
+              <line x1="47" y1="344" x2="54" y2="344"/>
+              <line x1="47" y1="358" x2="54" y2="358"/>
+              <line x1="42" y1="372" x2="54" y2="372" stroke="#2c3e4c" stroke-width="2.2"/>
+            </g>
+            <g fill="#2c3e4c" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="96">0</text>
+              <text x="38" y="166">5</text>
+              <text x="38" y="236">10</text>
+              <text x="38" y="306">15</text>
+              <text x="38" y="376">20</text>
+            </g>
+            <!-- 현재 위치 지시 바늘 (0칸=92) -->
+            <polygon points="75,92 65,86 65,98" fill="#1d3542"/>
+
+            <!-- 좌우 가이드 레일 -->
+            <line x1="108" y1="32" x2="108" y2="386" stroke="#c8c2b0" stroke-width="5" stroke-linecap="round"/>
+            <line x1="304" y1="32" x2="304" y2="386" stroke="#c8c2b0" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- 상단 고정점 브래킷 -->
+            <rect x="94" y="14" width="224" height="18" rx="6" fill="#2c3e4c"/>
+            <circle cx="108" cy="23" r="3" fill="#9eb0be"/>
+            <circle cx="304" cy="23" r="3" fill="#9eb0be"/>
+            <rect x="198" y="30" width="16" height="9" rx="3" fill="#1d2b36"/>
+
+            <!-- 압축된 코일 (y=38 -> 88, 7바퀴) -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M206 38 C178 38 178 46 206 46 C234 46 234 53 206 53 C178 53 178 60 206 60 C234 60 234 67 206 67 C178 67 178 74 206 74 C234 74 234 81 206 81 C178 81 178 88 206 88" stroke="#243543" stroke-width="6.5"/>
+              <path d="M206 38 C178 38 178 46 206 46 C234 46 234 53 206 53 C178 53 178 60 206 60 C234 60 234 67 206 67 C178 67 178 74 206 74 C234 74 234 81 206 81 C178 81 178 88 206 88" stroke="#648296" stroke-width="2.5"/>
+            </g>
+
+            <!-- 받침 바구니 (0칸, y=92) -->
+            <g transform="translate(0, 92)">
+              <rect x="199" y="-5" width="14" height="8" rx="3" fill="#1d2b36"/>
+              <path d="M128 -10 L138 14 L274 14 L284 -10 L276 -10 L268 6 L144 6 L136 -10 Z" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+              <rect x="142" y="8" width="128" height="3" rx="1.5" fill="#708999"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="grade-strip">
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot common"></span><span class="grade-name">일반</span></div>
+            <span class="grade-chance">82%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot fine"></span><span class="grade-name">고급</span></div>
+            <span class="grade-chance">16%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot rare"></span><span class="grade-name">희귀</span></div>
+            <span class="grade-chance">2%</span>
+          </div>
+          <div class="grade-item is-zero">
+            <div class="grade-head"><span class="grade-dot legend"></span><span class="grade-name">전설</span></div>
+            <span class="grade-chance">0%</span>
+          </div>
+        </div>
+
+        <p class="outcome-line">다음 당기기 성공 100% · 유지 0% · 파괴 0%</p>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-pull" type="button">당기기</button>
+          <button class="btn-primary btn-collect is-disabled" type="button" disabled>놓기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge is-empty">0</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. 진행 중 상태: 9칸, 탱탱볼 6개(일반 3 · 고급 2 · 희귀 1) -->
+    <section class="phone-slot" aria-label="진행 중 상태">
+      <span class="slot-tag">2. 진행 중 (9칸)</span>
+      <article class="phone-frame state-mid">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">용수철 당기기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 410" role="img" aria-label="용수철 장치 9칸">
+            <!-- 배경 모눈선 -->
+            <g stroke="#e5dfd0" stroke-width="1">
+              <line x1="84" y1="92" x2="328" y2="92"/>
+              <line x1="84" y1="162" x2="328" y2="162"/>
+              <line x1="84" y1="232" x2="328" y2="232"/>
+              <line x1="84" y1="302" x2="328" y2="302"/>
+              <line x1="84" y1="372" x2="328" y2="372"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 눈금판 + 9칸(y=218) 게이지 -->
+            <rect x="14" y="72" width="58" height="318" rx="12" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+            <rect x="57" y="92" width="6" height="280" rx="3" fill="#d9d2c1"/>
+            <rect x="57" y="92" width="6" height="126" rx="3" fill="#e68a2e"/>
+            <g stroke="#8e8878" stroke-width="1.5" stroke-linecap="round">
+              <line x1="42" y1="92" x2="54" y2="92" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="106" x2="54" y2="106"/>
+              <line x1="47" y1="120" x2="54" y2="120"/>
+              <line x1="47" y1="134" x2="54" y2="134"/>
+              <line x1="47" y1="148" x2="54" y2="148"/>
+              <line x1="42" y1="162" x2="54" y2="162" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="176" x2="54" y2="176"/>
+              <line x1="47" y1="190" x2="54" y2="190"/>
+              <line x1="47" y1="204" x2="54" y2="204"/>
+              <line x1="47" y1="218" x2="54" y2="218" stroke="#e68a2e" stroke-width="2.4"/>
+              <line x1="42" y1="232" x2="54" y2="232" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="246" x2="54" y2="246"/>
+              <line x1="47" y1="260" x2="54" y2="260"/>
+              <line x1="47" y1="274" x2="54" y2="274"/>
+              <line x1="47" y1="288" x2="54" y2="288"/>
+              <line x1="42" y1="302" x2="54" y2="302" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="316" x2="54" y2="316"/>
+              <line x1="47" y1="330" x2="54" y2="330"/>
+              <line x1="47" y1="344" x2="54" y2="344"/>
+              <line x1="47" y1="358" x2="54" y2="358"/>
+              <line x1="42" y1="372" x2="54" y2="372" stroke="#2c3e4c" stroke-width="2.2"/>
+            </g>
+            <g fill="#2c3e4c" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="96">0</text>
+              <text x="38" y="166">5</text>
+              <text x="38" y="236">10</text>
+              <text x="38" y="306">15</text>
+              <text x="38" y="376">20</text>
+            </g>
+            <!-- 현재 위치 지시 바늘 (9칸=218) -->
+            <polygon points="75,218 65,212 65,224" fill="#e68a2e"/>
+
+            <!-- 좌우 가이드 레일 -->
+            <line x1="108" y1="32" x2="108" y2="386" stroke="#c8c2b0" stroke-width="5" stroke-linecap="round"/>
+            <line x1="304" y1="32" x2="304" y2="386" stroke="#c8c2b0" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- 상단 고정점 브래킷 -->
+            <rect x="94" y="14" width="224" height="18" rx="6" fill="#2c3e4c"/>
+            <circle cx="108" cy="23" r="3" fill="#9eb0be"/>
+            <circle cx="304" cy="23" r="3" fill="#9eb0be"/>
+            <rect x="198" y="30" width="16" height="9" rx="3" fill="#1d2b36"/>
+
+            <!-- 늘어난 코일 (y=38 -> 214, 7바퀴, 1바퀴=25px) -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M206 38 C176 42 176 59 206 63 C236 67 236 84 206 88 C176 92 176 109 206 113 C236 117 236 134 206 138 C176 142 176 159 206 163 C236 167 236 184 206 188 C176 192 176 209 206 214" stroke="#8a4b16" stroke-width="6"/>
+              <path d="M206 38 C176 42 176 59 206 63 C236 67 236 84 206 88 C176 92 176 109 206 113 C236 117 236 134 206 138 C176 142 176 159 206 163 C236 167 236 184 206 188 C176 192 176 209 206 214" stroke="#e68a2e" stroke-width="2.4"/>
+            </g>
+
+            <!-- 받침 바구니 및 탱탱볼 6개 (9칸, y=218) -->
+            <g transform="translate(0, 218)">
+              <rect x="199" y="-5" width="14" height="8" rx="3" fill="#1d2b36"/>
+              <!-- 1층 4개: 일반, 고급, 일반, 고급 -->
+              <g stroke="#243543" stroke-width="1.5">
+                <circle cx="161" cy="-9" r="13.5" fill="#d5ddd7"/>
+                <circle cx="161" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                <circle cx="191" cy="-9" r="13.5" fill="#7ad96e"/>
+                <circle cx="191" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                <circle cx="221" cy="-9" r="13.5" fill="#d5ddd7"/>
+                <circle cx="221" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                <circle cx="251" cy="-9" r="13.5" fill="#7ad96e"/>
+                <circle cx="251" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                <!-- 2층 2개: 일반, 희귀 -->
+                <circle cx="176" cy="-34" r="13.5" fill="#d5ddd7"/>
+                <circle cx="176" cy="-34" r="13.5" fill="url(#ball-sheen)"/>
+                <circle cx="206" cy="-34" r="13.5" fill="#5ca8ff"/>
+                <circle cx="206" cy="-34" r="13.5" fill="url(#ball-sheen)"/>
+              </g>
+              <path d="M128 -10 L138 14 L274 14 L284 -10 L276 -10 L268 6 L144 6 L136 -10 Z" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+              <rect x="142" y="8" width="128" height="3" rx="1.5" fill="#708999"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="grade-strip">
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot common"></span><span class="grade-name">일반</span></div>
+            <span class="grade-chance">50%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot fine"></span><span class="grade-name">고급</span></div>
+            <span class="grade-chance">15%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot rare"></span><span class="grade-name">희귀</span></div>
+            <span class="grade-chance">15%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot legend"></span><span class="grade-name">전설</span></div>
+            <span class="grade-chance">20%</span>
+          </div>
+        </div>
+
+        <p class="outcome-line">다음 당기기 성공 65% · 유지 25% · 파괴 10%</p>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-pull" type="button">당기기</button>
+          <button class="btn-primary btn-collect" type="button">놓기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge">6</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. 위험 상태: 17칸, 탱탱볼 12개(전설 2개 포함), 긴장감 연출 -->
+    <section class="phone-slot" aria-label="위험 상태">
+      <span class="slot-tag">3. 위험 (17칸)</span>
+      <article class="phone-frame state-danger">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">용수철 당기기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 410" role="img" aria-label="용수철 장치 17칸 위험">
+            <defs>
+              <pattern id="hazard-stripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="16" fill="#e03e2d" fill-opacity="0.16"/>
+              </pattern>
+              <linearGradient id="danger-zone" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff4733" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#ff4733" stop-opacity="0.22"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 하단 위험 구간 경고 배경 -->
+            <rect x="84" y="280" width="244" height="118" rx="10" fill="url(#danger-zone)"/>
+            <rect x="0" y="0" width="342" height="10" fill="url(#hazard-stripe)"/>
+            <rect x="0" y="400" width="342" height="10" fill="url(#hazard-stripe)"/>
+
+            <!-- 배경 모눈선 -->
+            <g stroke="#ebd5ce" stroke-width="1">
+              <line x1="84" y1="92" x2="328" y2="92"/>
+              <line x1="84" y1="162" x2="328" y2="162"/>
+              <line x1="84" y1="232" x2="328" y2="232"/>
+              <line x1="84" y1="302" x2="328" y2="302"/>
+              <line x1="84" y1="372" x2="328" y2="372"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 눈금판 + 17칸(y=330) 과부하 게이지 -->
+            <rect x="14" y="72" width="58" height="318" rx="12" fill="#f3ded9" stroke="#d9968c" stroke-width="1.5"/>
+            <rect x="57" y="92" width="6" height="280" rx="3" fill="#e0c2bc"/>
+            <rect x="57" y="92" width="6" height="238" rx="3" fill="#e03e2d"/>
+            <g stroke="#a37a73" stroke-width="1.5" stroke-linecap="round">
+              <line x1="42" y1="92" x2="54" y2="92" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="47" y1="106" x2="54" y2="106"/>
+              <line x1="47" y1="120" x2="54" y2="120"/>
+              <line x1="47" y1="134" x2="54" y2="134"/>
+              <line x1="47" y1="148" x2="54" y2="148"/>
+              <line x1="42" y1="162" x2="54" y2="162" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="47" y1="176" x2="54" y2="176"/>
+              <line x1="47" y1="190" x2="54" y2="190"/>
+              <line x1="47" y1="204" x2="54" y2="204"/>
+              <line x1="47" y1="218" x2="54" y2="218"/>
+              <line x1="42" y1="232" x2="54" y2="232" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="47" y1="246" x2="54" y2="246"/>
+              <line x1="47" y1="260" x2="54" y2="260"/>
+              <line x1="47" y1="274" x2="54" y2="274"/>
+              <line x1="47" y1="288" x2="54" y2="288"/>
+              <line x1="42" y1="302" x2="54" y2="302" stroke="#9e2015" stroke-width="2.4"/>
+              <line x1="47" y1="316" x2="54" y2="316"/>
+              <line x1="47" y1="330" x2="54" y2="330" stroke="#e03e2d" stroke-width="2.8"/>
+              <line x1="47" y1="344" x2="54" y2="344"/>
+              <line x1="47" y1="358" x2="54" y2="358"/>
+              <line x1="42" y1="372" x2="54" y2="372" stroke="#9e2015" stroke-width="2.4"/>
+            </g>
+            <g fill="#59221d" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="96">0</text>
+              <text x="38" y="166">5</text>
+              <text x="38" y="236">10</text>
+              <text x="38" y="306" fill="#c92718">15</text>
+              <text x="38" y="376" fill="#c92718">20</text>
+            </g>
+            <!-- 현재 위치 지시 바늘 (17칸=330) -->
+            <polygon points="75,330 65,324 65,336" fill="#e03e2d"/>
+
+            <!-- 좌우 가이드 레일 -->
+            <line x1="108" y1="32" x2="108" y2="386" stroke="#d9968c" stroke-width="5" stroke-linecap="round"/>
+            <line x1="304" y1="32" x2="304" y2="386" stroke="#d9968c" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- 상단 고정점 브래킷 -->
+            <rect x="94" y="14" width="224" height="18" rx="6" fill="#471d19"/>
+            <circle cx="108" cy="23" r="3" fill="#ff9485"/>
+            <circle cx="304" cy="23" r="3" fill="#ff9485"/>
+            <rect x="198" y="30" width="16" height="9" rx="3" fill="#2e100d"/>
+
+            <!-- 팽팽하게 당겨진 코일 + 미세 진동 (y=38 -> 326, 7바퀴, 1바퀴=41px) -->
+            <g class="anim-tremor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path class="anim-pulse" d="M206 38 C184 46 184 71 206 79 C228 87 228 112 206 120 C184 128 184 153 206 161 C228 169 228 194 206 202 C184 210 184 235 206 243 C228 251 228 276 206 284 C184 292 184 317 206 326" stroke="#ff5e47" stroke-width="11" stroke-opacity="0.3"/>
+              <path d="M206 38 C184 46 184 71 206 79 C228 87 228 112 206 120 C184 128 184 153 206 161 C228 169 228 194 206 202 C184 210 184 235 206 243 C228 251 228 276 206 284 C184 292 184 317 206 326" stroke="#851b12" stroke-width="5.2"/>
+              <path d="M206 38 C184 46 184 71 206 79 C228 87 228 112 206 120 C184 128 184 153 206 161 C228 169 228 194 206 202 C184 210 184 235 206 243 C228 251 228 276 206 284 C184 292 184 317 206 326" stroke="#ff6c52" stroke-width="2.2"/>
+            </g>
+
+            <!-- 받침 바구니 및 탱탱볼 12개(전설 2개 포함) (17칸, y=330) -->
+            <g transform="translate(0, 330)">
+              <g class="anim-tremor">
+                <rect x="199" y="-5" width="14" height="8" rx="3" fill="#2e100d"/>
+                <g stroke="#243543" stroke-width="1.5">
+                  <!-- 1층 4개: 일반, 고급, 일반, 희귀 -->
+                  <circle cx="161" cy="-9" r="13.5" fill="#d5ddd7"/>
+                  <circle cx="161" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="191" cy="-9" r="13.5" fill="#7ad96e"/>
+                  <circle cx="191" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="221" cy="-9" r="13.5" fill="#d5ddd7"/>
+                  <circle cx="221" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="251" cy="-9" r="13.5" fill="#5ca8ff"/>
+                  <circle cx="251" cy="-9" r="13.5" fill="url(#ball-sheen)"/>
+
+                  <!-- 2층 4개: 일반, 전설, 고급, 희귀 -->
+                  <circle cx="161" cy="-34" r="13.5" fill="#d5ddd7"/>
+                  <circle cx="161" cy="-34" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="191" cy="-34" r="13.5" fill="#ffd04d" stroke="#7d5800" stroke-width="1.8"/>
+                  <circle cx="191" cy="-34" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="221" cy="-34" r="13.5" fill="#7ad96e"/>
+                  <circle cx="221" cy="-34" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="251" cy="-34" r="13.5" fill="#5ca8ff"/>
+                  <circle cx="251" cy="-34" r="13.5" fill="url(#ball-sheen)"/>
+
+                  <!-- 3층 4개: 일반, 고급, 희귀, 전설 -->
+                  <circle cx="161" cy="-59" r="13.5" fill="#d5ddd7"/>
+                  <circle cx="161" cy="-59" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="191" cy="-59" r="13.5" fill="#7ad96e"/>
+                  <circle cx="191" cy="-59" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="221" cy="-59" r="13.5" fill="#5ca8ff"/>
+                  <circle cx="221" cy="-59" r="13.5" fill="url(#ball-sheen)"/>
+                  <circle cx="251" cy="-59" r="13.5" fill="#ffd04d" stroke="#7d5800" stroke-width="1.8"/>
+                  <circle cx="251" cy="-59" r="13.5" fill="url(#ball-sheen)"/>
+                </g>
+                <path d="M128 -10 L138 14 L274 14 L284 -10 L276 -10 L268 6 L144 6 L136 -10 Z" fill="#471d19" stroke="#2e100d" stroke-width="1.5"/>
+                <rect x="142" y="8" width="128" height="3" rx="1.5" fill="#b86b60"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="grade-strip">
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot common"></span><span class="grade-name">일반</span></div>
+            <span class="grade-chance">17%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot fine"></span><span class="grade-name">고급</span></div>
+            <span class="grade-chance">14%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot rare"></span><span class="grade-name">희귀</span></div>
+            <span class="grade-chance">29%</span>
+          </div>
+          <div class="grade-item">
+            <div class="grade-head"><span class="grade-dot legend"></span><span class="grade-name">전설</span></div>
+            <span class="grade-chance">40%</span>
+          </div>
+        </div>
+
+        <p class="outcome-line">다음 당기기 성공 43% · 유지 45% · 파괴 12%</p>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-pull" type="button">당기기</button>
+          <button class="btn-primary btn-collect" type="button">놓기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge">12</span></button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

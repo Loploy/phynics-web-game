@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>풍선 불기 — gemini 시안</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="balloon.css">
+</head>
+<body>
+  <main class="gallery">
+    <!-- 1. 부위 고르기 상태: 7개 칩, 풍선 없음 -->
+    <section class="phone-slot" aria-label="부위 고르기 상태">
+      <span class="slot-tag">1. 부위 고르기</span>
+      <article class="phone-frame phone-balloon state-pick">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">풍선 불기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card is-picker">
+          <div class="slot-chip-grid" role="group" aria-label="부위 선택">
+            <button class="slot-chip is-selected" type="button">무작위</button>
+            <button class="slot-chip" type="button">몸통</button>
+            <button class="slot-chip" type="button">머리</button>
+            <button class="slot-chip" type="button">팔·장비</button>
+            <button class="slot-chip" type="button">이동장치</button>
+            <button class="slot-chip" type="button">보조장비</button>
+            <button class="slot-chip" type="button">장식</button>
+          </div>
+
+          <!-- 하단 대기 노즐 -->
+          <svg class="picker-nozzle-svg" viewBox="0 0 342 112" role="img" aria-label="공기 주입 노즐">
+            <rect x="116" y="74" width="110" height="22" rx="6" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="148" y="56" width="46" height="20" rx="4" fill="#1d2b36"/>
+            <path d="M158 56 L163 38 L179 38 L184 56 Z" fill="#648296" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="159" y="34" width="24" height="6" rx="3" fill="#2c3e4c"/>
+          </svg>
+        </div>
+
+        <div class="outcome-stack">
+          <p class="outcome-line is-sub">다음 성공 시 상자 확률 25%</p>
+          <p class="outcome-line">다음 불기 성공 100% · 유지 0% · 파괴 0%</p>
+        </div>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-inflate is-disabled" type="button" disabled>불기</button>
+          <button class="btn-primary btn-tie is-disabled" type="button" disabled>묶기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge is-empty">0</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. 시작 상태: 크기 0, 상자 0개 -->
+    <section class="phone-slot" aria-label="시작 상태">
+      <span class="slot-tag">2. 시작 (크기 0 · 상자 0개)</span>
+      <article class="phone-frame phone-balloon state-start">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">풍선 불기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 454" role="img" aria-label="풍선 크기 0 상자 0개">
+            <defs>
+              <radialGradient id="balloon-sheen-0" cx="34%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+                <stop offset="42%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#141e26" stop-opacity="0.22"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 배경 모눈선 (0~20칸: 바닥 0=394, 20=74, 1칸=16px) -->
+            <g stroke="#e5dfd0" stroke-width="1">
+              <line x1="84" y1="74" x2="328" y2="74"/>
+              <line x1="84" y1="154" x2="328" y2="154"/>
+              <line x1="84" y1="234" x2="328" y2="234"/>
+              <line x1="84" y1="314" x2="328" y2="314"/>
+              <line x1="84" y1="394" x2="328" y2="394"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 게이지판 -->
+            <rect x="14" y="54" width="58" height="360" rx="12" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+            <rect x="57" y="74" width="6" height="320" rx="3" fill="#d9d2c1"/>
+            <g stroke="#8e8878" stroke-width="1.5" stroke-linecap="round">
+              <line x1="42" y1="394" x2="54" y2="394" stroke="#2c3e4c" stroke-width="2.4"/>
+              <line x1="42" y1="314" x2="54" y2="314" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="234" x2="54" y2="234" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="154" x2="54" y2="154" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="74" x2="54" y2="74" stroke="#2c3e4c" stroke-width="2.2"/>
+            </g>
+            <g fill="#2c3e4c" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="398">0</text>
+              <text x="38" y="318">5</text>
+              <text x="38" y="238">10</text>
+              <text x="38" y="158">15</text>
+              <text x="38" y="78">20</text>
+            </g>
+            <!-- 현재 크기 바늘 (0=394) -->
+            <polygon points="75,394 65,388 65,400" fill="#2c3e4c"/>
+
+            <!-- 상단 정해진 부위 & 모은 상자 배지 -->
+            <g transform="translate(92, 18)">
+              <rect x="0" y="0" width="96" height="32" rx="16" fill="#243543" stroke="#18252f" stroke-width="1.5"/>
+              <text x="48" y="21" fill="#f7f4ec" font-size="13.5" font-weight="800" text-anchor="middle">팔·장비</text>
+            </g>
+            <g transform="translate(198, 18)">
+              <rect x="0" y="0" width="118" height="32" rx="16" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+              <rect x="14" y="8" width="16" height="16" rx="3" fill="#d5ddd7" stroke="#2c3e4c" stroke-width="1.5"/>
+              <line x1="14" y1="14" x2="30" y2="14" stroke="#2c3e4c" stroke-width="1.5"/>
+              <text x="38" y="21" fill="#2c3e4c" font-size="13.5" font-weight="900">상자 0개</text>
+            </g>
+
+            <!-- 크기 0: 바람 빠진 작은 풍선 -->
+            <path d="M206 322 C188 322 182 346 196 364 L216 364 C230 346 224 322 206 322 Z" fill="#5ca8ff" stroke="#1d3542" stroke-width="2"/>
+            <path d="M206 322 C188 322 182 346 196 364 L216 364 C230 346 224 322 206 322 Z" fill="url(#balloon-sheen-0)"/>
+
+            <!-- 하단 공기 주입 노즐 -->
+            <rect x="150" y="396" width="112" height="22" rx="6" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="182" y="378" width="48" height="20" rx="4" fill="#1d2b36"/>
+            <path d="M194 378 L198 364 L214 364 L218 378 Z" fill="#648296" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="194" y="361" width="24" height="6" rx="3" fill="#2c3e4c"/>
+          </svg>
+        </div>
+
+        <div class="outcome-stack">
+          <p class="outcome-line is-sub">다음 성공 시 상자 확률 25%</p>
+          <p class="outcome-line">다음 불기 성공 100% · 유지 0% · 파괴 0%</p>
+        </div>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-inflate" type="button">불기</button>
+          <button class="btn-primary btn-tie is-disabled" type="button" disabled>묶기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge is-empty">0</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. 진행 중 상태: 크기 8, 상자 3개 -->
+    <section class="phone-slot" aria-label="진행 중 상태">
+      <span class="slot-tag">3. 진행 중 (크기 8 · 상자 3개)</span>
+      <article class="phone-frame phone-balloon state-mid">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">풍선 불기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 454" role="img" aria-label="풍선 크기 8 상자 3개">
+            <defs>
+              <radialGradient id="balloon-sheen-8" cx="32%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+                <stop offset="38%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#141e26" stop-opacity="0.22"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 배경 모눈선 -->
+            <g stroke="#e5dfd0" stroke-width="1">
+              <line x1="84" y1="74" x2="328" y2="74"/>
+              <line x1="84" y1="154" x2="328" y2="154"/>
+              <line x1="84" y1="234" x2="328" y2="234"/>
+              <line x1="84" y1="314" x2="328" y2="314"/>
+              <line x1="84" y1="394" x2="328" y2="394"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 게이지판 (8칸: y=266, 높이 128px) -->
+            <rect x="14" y="54" width="58" height="360" rx="12" fill="#ebe6d8" stroke="#cfc8b4" stroke-width="1.5"/>
+            <rect x="57" y="74" width="6" height="320" rx="3" fill="#d9d2c1"/>
+            <rect x="57" y="266" width="6" height="128" rx="3" fill="#e68a2e"/>
+            <g stroke="#8e8878" stroke-width="1.5" stroke-linecap="round">
+              <line x1="42" y1="394" x2="54" y2="394" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="314" x2="54" y2="314" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="47" y1="266" x2="56" y2="266" stroke="#e68a2e" stroke-width="2.4"/>
+              <line x1="42" y1="234" x2="54" y2="234" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="154" x2="54" y2="154" stroke="#2c3e4c" stroke-width="2.2"/>
+              <line x1="42" y1="74" x2="54" y2="74" stroke="#2c3e4c" stroke-width="2.2"/>
+            </g>
+            <g fill="#2c3e4c" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="398">0</text>
+              <text x="38" y="318">5</text>
+              <text x="38" y="238">10</text>
+              <text x="38" y="158">15</text>
+              <text x="38" y="78">20</text>
+            </g>
+            <polygon points="75,266 65,260 65,272" fill="#e68a2e"/>
+
+            <!-- 상단 정해진 부위 & 모은 상자 배지 -->
+            <g transform="translate(92, 18)">
+              <rect x="0" y="0" width="96" height="32" rx="16" fill="#243543" stroke="#18252f" stroke-width="1.5"/>
+              <text x="48" y="21" fill="#f7f4ec" font-size="13.5" font-weight="800" text-anchor="middle">팔·장비</text>
+            </g>
+            <g transform="translate(198, 18)">
+              <rect x="0" y="0" width="118" height="32" rx="16" fill="#fff2cc" stroke="#e08b1b" stroke-width="1.6"/>
+              <rect x="14" y="8" width="16" height="16" rx="3" fill="#ffd04d" stroke="#471d19" stroke-width="1.5"/>
+              <line x1="14" y1="14" x2="30" y2="14" stroke="#471d19" stroke-width="1.5"/>
+              <text x="38" y="21" fill="#471d19" font-size="13.5" font-weight="900">상자 3개</text>
+            </g>
+
+            <!-- 모은 상자 아이콘 3개 -->
+            <g transform="translate(202, 58)">
+              <g>
+                <rect x="0" y="0" width="20" height="20" rx="4" fill="#ffd04d" stroke="#471d19" stroke-width="1.5"/>
+                <line x1="0" y1="7" x2="20" y2="7" stroke="#471d19" stroke-width="1.5"/>
+                <rect x="8" y="5" width="4" height="4" rx="1" fill="#471d19"/>
+              </g>
+              <g transform="translate(26, 0)">
+                <rect x="0" y="0" width="20" height="20" rx="4" fill="#ffd04d" stroke="#471d19" stroke-width="1.5"/>
+                <line x1="0" y1="7" x2="20" y2="7" stroke="#471d19" stroke-width="1.5"/>
+                <rect x="8" y="5" width="4" height="4" rx="1" fill="#471d19"/>
+              </g>
+              <g transform="translate(52, 0)">
+                <rect x="0" y="0" width="20" height="20" rx="4" fill="#ffd04d" stroke="#471d19" stroke-width="1.5"/>
+                <line x1="0" y1="7" x2="20" y2="7" stroke="#471d19" stroke-width="1.5"/>
+                <rect x="8" y="5" width="4" height="4" rx="1" fill="#471d19"/>
+              </g>
+            </g>
+
+            <!-- 크기 8: 중간 이상으로 부푼 풍선 -->
+            <path d="M206 168 C252 168 278 204 278 248 C278 296 244 338 214 364 L198 364 C168 338 134 296 134 248 C134 204 160 168 206 168 Z" fill="#5ca8ff" stroke="#1d3542" stroke-width="2.4"/>
+            <path d="M206 168 C252 168 278 204 278 248 C278 296 244 338 214 364 L198 364 C168 338 134 296 134 248 C134 204 160 168 206 168 Z" fill="url(#balloon-sheen-8)"/>
+            <!-- 풍선 하이라이트 -->
+            <ellipse cx="174" cy="218" rx="13" ry="24" transform="rotate(-24 174 218)" fill="#ffffff" fill-opacity="0.45"/>
+
+            <!-- 하단 공기 주입 노즐 -->
+            <rect x="150" y="396" width="112" height="22" rx="6" fill="#2c3e4c" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="182" y="378" width="48" height="20" rx="4" fill="#1d2b36"/>
+            <path d="M194 378 L198 364 L214 364 L218 378 Z" fill="#648296" stroke="#18252f" stroke-width="1.5"/>
+            <rect x="194" y="361" width="24" height="6" rx="3" fill="#2c3e4c"/>
+          </svg>
+        </div>
+
+        <div class="outcome-stack">
+          <p class="outcome-line is-sub">다음 성공 시 상자 확률 73%</p>
+          <p class="outcome-line">다음 불기 성공 69% · 유지 22% · 파괴 9%</p>
+        </div>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-inflate" type="button">불기</button>
+          <button class="btn-primary btn-tie" type="button">묶기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge">3</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. 위험 상태: 크기 17, 상자 7개, 터질 듯한 긴장감 -->
+    <section class="phone-slot" aria-label="위험 상태">
+      <span class="slot-tag">4. 위험 (크기 17 · 상자 7개)</span>
+      <article class="phone-frame phone-balloon state-danger">
+        <header class="screen-header">
+          <button class="back-btn" type="button" aria-label="뒤로가기">←</button>
+          <h1 class="screen-title">풍선 불기</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <div class="stage-card">
+          <svg class="stage-svg" viewBox="0 0 342 454" role="img" aria-label="풍선 크기 17 상자 7개 위험">
+            <defs>
+              <pattern id="bal-hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="16" fill="#e03e2d" fill-opacity="0.16"/>
+              </pattern>
+              <radialGradient id="balloon-sheen-17" cx="32%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+                <stop offset="40%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#471d19" stop-opacity="0.28"/>
+              </radialGradient>
+              <radialGradient id="balloon-tension" cx="50%" cy="48%" r="50%">
+                <stop offset="55%" stop-color="#ff4733" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#ff4733" stop-opacity="0.34"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 상하단 경고 띠 및 팽창 압력 광원 -->
+            <rect x="0" y="0" width="342" height="10" fill="url(#bal-hazard)"/>
+            <rect x="0" y="444" width="342" height="10" fill="url(#bal-hazard)"/>
+            <circle cx="206" cy="236" r="144" fill="url(#balloon-tension)" class="anim-pulse"/>
+
+            <!-- 배경 모눈선 -->
+            <g stroke="#ebd5ce" stroke-width="1">
+              <line x1="84" y1="74" x2="328" y2="74"/>
+              <line x1="84" y1="154" x2="328" y2="154"/>
+              <line x1="84" y1="234" x2="328" y2="234"/>
+              <line x1="84" y1="314" x2="328" y2="314"/>
+              <line x1="84" y1="394" x2="328" y2="394"/>
+            </g>
+
+            <!-- 왼쪽 0~20칸 게이지판 (17칸: y=122, 높이 272px) -->
+            <rect x="14" y="54" width="58" height="360" rx="12" fill="#f3ded9" stroke="#d9968c" stroke-width="1.5"/>
+            <rect x="57" y="74" width="6" height="320" rx="3" fill="#e0c2bc"/>
+            <rect x="57" y="122" width="6" height="272" rx="3" fill="#e03e2d"/>
+            <g stroke="#a37a73" stroke-width="1.5" stroke-linecap="round">
+              <line x1="42" y1="394" x2="54" y2="394" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="42" y1="314" x2="54" y2="314" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="42" y1="234" x2="54" y2="234" stroke="#59221d" stroke-width="2.2"/>
+              <line x1="42" y1="154" x2="54" y2="154" stroke="#9e2015" stroke-width="2.4"/>
+              <line x1="47" y1="122" x2="56" y2="122" stroke="#e03e2d" stroke-width="2.8"/>
+              <line x1="42" y1="74" x2="54" y2="74" stroke="#9e2015" stroke-width="2.4"/>
+            </g>
+            <g fill="#59221d" font-size="12" font-weight="800" text-anchor="end">
+              <text x="38" y="398">0</text>
+              <text x="38" y="318">5</text>
+              <text x="38" y="238">10</text>
+              <text x="38" y="158" fill="#c92718">15</text>
+              <text x="38" y="78" fill="#c92718">20</text>
+            </g>
+            <polygon points="75,122 65,116 65,128" fill="#e03e2d"/>
+
+            <!-- 상단 정해진 부위 & 모은 상자 배지 -->
+            <g transform="translate(92, 18)">
+              <rect x="0" y="0" width="96" height="32" rx="16" fill="#471d19" stroke="#d96b59" stroke-width="1.5"/>
+              <text x="48" y="21" fill="#ffd0c7" font-size="13.5" font-weight="800" text-anchor="middle">팔·장비</text>
+            </g>
+            <g transform="translate(198, 18)">
+              <rect x="0" y="0" width="118" height="32" rx="16" fill="#fff2cc" stroke="#e03e2d" stroke-width="1.8"/>
+              <rect x="14" y="8" width="16" height="16" rx="3" fill="#ffd04d" stroke="#471d19" stroke-width="1.5"/>
+              <line x1="14" y1="14" x2="30" y2="14" stroke="#471d19" stroke-width="1.5"/>
+              <text x="38" y="21" fill="#471d19" font-size="13.5" font-weight="900">상자 7개</text>
+            </g>
+
+            <!-- 모은 상자 아이콘 7개 -->
+            <g transform="translate(132, 58)">
+              <g><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+              <g transform="translate(22, 0)"><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+              <g transform="translate(44, 0)"><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+              <g transform="translate(66, 0)"><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+              <g transform="translate(88, 0)"><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+              <g transform="translate(110, 0)"><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+              <g transform="translate(132, 0)"><rect x="0" y="0" width="18" height="18" rx="3.5" fill="#ffd04d" stroke="#471d19" stroke-width="1.4"/><line x1="0" y1="6.5" x2="18" y2="6.5" stroke="#471d19" stroke-width="1.4"/></g>
+            </g>
+
+            <!-- 크기 17: 한계까지 팽창한 풍선 + 미세 진동 + 팽창 긴장선 -->
+            <g class="anim-tremor">
+              <path d="M206 96 C278 96 318 148 318 220 C318 286 266 336 216 364 L196 364 C146 336 94 286 94 220 C94 148 134 96 206 96 Z" fill="#ff6a47" stroke="#59221d" stroke-width="2.8"/>
+              <path d="M206 96 C278 96 318 148 318 220 C318 286 266 336 216 364 L196 364 C146 336 94 286 94 220 C94 148 134 96 206 96 Z" fill="url(#balloon-sheen-17)"/>
+              <!-- 팽팽한 광택 및 표면 긴장선 -->
+              <ellipse cx="154" cy="170" rx="18" ry="38" transform="rotate(-28 154 170)" fill="#ffffff" fill-opacity="0.5"/>
+              <g stroke="#851b12" stroke-width="2.2" stroke-linecap="round" opacity="0.75">
+                <line x1="86" y1="158" x2="96" y2="165"/>
+                <line x1="82" y1="216" x2="90" y2="216"/>
+                <line x1="326" y1="158" x2="316" y2="165"/>
+                <line x1="330" y1="216" x2="322" y2="216"/>
+              </g>
+            </g>
+
+            <!-- 하단 공기 주입 노즐 -->
+            <rect x="150" y="396" width="112" height="22" rx="6" fill="#471d19" stroke="#2e100d" stroke-width="1.5"/>
+            <rect x="182" y="378" width="48" height="20" rx="4" fill="#2e100d"/>
+            <path d="M194 378 L198 364 L214 364 L218 378 Z" fill="#b86b60" stroke="#2e100d" stroke-width="1.5"/>
+            <rect x="194" y="361" width="24" height="6" rx="3" fill="#471d19"/>
+          </svg>
+        </div>
+
+        <div class="outcome-stack">
+          <p class="outcome-line is-sub">다음 성공 시 상자 확률 90%</p>
+          <p class="outcome-line">다음 불기 성공 43% · 유지 45% · 파괴 12%</p>
+        </div>
+
+        <div class="primary-actions">
+          <button class="btn-primary btn-inflate" type="button">불기</button>
+          <button class="btn-primary btn-tie" type="button">묶기</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" type="button">보관함</button>
+          <button class="btn-secondary" type="button">상자 열기 <span class="crate-badge">7</span></button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

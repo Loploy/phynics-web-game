@@ -45,7 +45,6 @@
   const dispatchNeed = document.querySelector("#dispatch-dialog-need");
   const dispatchRobots = document.querySelector("#dispatch-robots");
   const dispatchResult = document.querySelector("#dispatch-result");
-  const bestScores = new Map();
   const dispatchMissions = document.querySelector("#dispatch-missions");
   const dispatchOpen = document.querySelector("#dispatch-open");
   const dispatchCount = document.querySelector("#dispatch-count");
@@ -203,19 +202,34 @@
     saveRobots(store.get().robots.map(item => item.id === robot.id ? { ...item, name } : item));
   }
 
-  /** 선택한 미션에 로봇을 파견해 점수와 항목별 판정을 팝업에 보여 줌. 코인 지급은 보상 설계가 정해진 뒤 연결함 */
-  function dispatchSaved(robot, mission) {
-    const { score, detail } = workshop.evaluateRobot(mission, robot.parts);
-    // 최고점은 이번 접속 중에만 기억함. 저장·횟수 제한은 방식이 정해진 뒤 추가함
-    bestScores.set(mission, Math.max(score, bestScores.get(mission) ?? 0));
-    dispatchResult.hidden = false;
-    dispatchResult.textContent = [robot.name + " · " + score + "점 / " + missionScoring.maxScore + "점", ...detail].join("\n");
-    renderDispatchList();
+  /** 최신 로봇과 최고점을 확인해 점수·보상을 계산하고 팝업에 결과를 표시함. */
+  async function dispatchSaved(robotId, mission, button) {
+    button.disabled = true;
+    try {
+      const lines = await store.runCampAction(state => {
+        const robot = state.robots.find(item => item.id === robotId);
+        if (!robot) return ["파견할 수 없습니다."];
+        const { score, detail } = workshop.evaluateRobot(mission, robot.parts);
+        const result = store.rewardDispatch(state, robot.id, mission.title, score);
+        if (!result) return ["보상을 지급할 수 없습니다."];
+        const saved = result.state === state ? !store.failed() : store.set(result.state);
+        const summary = robot.name + " · " + score + "점 / " + missionScoring.maxScore + "점"
+          + " · +" + result.reward + " 코인" + (saved ? "" : " · 이 탭에만 유지");
+        return [summary, ...detail];
+      });
+      if (dispatchDialog.open && button.isConnected) {
+        dispatchResult.hidden = false;
+        dispatchResult.textContent = lines.join("\n");
+      }
+      refreshDispatchBests(store.get());
+    } finally {
+      button.disabled = false;
+    }
   }
 
   /** 미션 카드를 눌렀을 때 로봇 선택 팝업을 엶 */
   function openDispatchDialog(mission) {
-    const robots = store.get().robots;
+    const robots = store.sync().robots;
     dispatchDialogTitle.textContent = mission.title;
     // 상세 설명과 최대 코인은 balance-config.js의 missionDescriptions, missionCoinRewards에서 가져옴
     const description = document.querySelector("#dispatch-dialog-desc");
@@ -229,7 +243,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = robot.name;
-      button.addEventListener("click", () => dispatchSaved(robot, mission));
+      button.addEventListener("click", () => dispatchSaved(robot.id, mission, button));
       return button;
     }));
     dispatchDialog.showModal();
@@ -273,6 +287,7 @@
   /** 파견 카드를 기억하고 기존 미션 목록을 엶 */
   function openDispatchMissions(opener) {
     dispatchReturn = opener;
+    store.sync();
     renderDispatchList();
     dispatchMissions.showModal();
   }
@@ -287,7 +302,19 @@
     dispatchReturn.focus();
   }
 
-  /** 파견 미션 카드 목록을 그림: 카드마다 미션 이름, 필요한 능력, 이번 접속 최고점 */
+  /** 제작한 로봇의 저장 최고점 중 미션별로 가장 높은 값을 카드에 표시함. */
+  function refreshDispatchBests(state) {
+    for (const badge of dispatchList.querySelectorAll("[data-mission-key]")) {
+      let best = -1;
+      for (const robot of state.robots) {
+        const score = store.bestDispatchScore(state, robot.id, badge.dataset.missionKey);
+        best = Math.max(best, score ?? -1);
+      }
+      badge.textContent = best >= 0 ? "최고 " + best + "점" : "미도전";
+    }
+  }
+
+  /** 파견 미션 카드 목록에 이름, 필요한 능력, 저장된 최고점을 표시함. */
   function renderDispatchList() {
     dispatchCount.textContent = "미션 " + missions.length + "개";
     dispatchList.replaceChildren(...missions.map(mission => {
@@ -301,11 +328,12 @@
       title.textContent = mission.title;
       need.textContent = mission.checks.map(check => check.label).join(" · ");
       best.className = "dispatch-best";
-      best.textContent = bestScores.has(mission) ? "최고 " + bestScores.get(mission) + "점" : "미도전";
+      best.dataset.missionKey = mission.title;
       card.append(title, need, best);
       card.addEventListener("click", () => openDispatchDialog(mission));
       return card;
     }));
+    refreshDispatchBests(store.get());
   }
 
   /** 내 로봇 목록을 다시 그림 */

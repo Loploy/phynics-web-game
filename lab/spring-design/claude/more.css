@@ -1,0 +1,27 @@
+/* 배터리·풍선 시안 추가 스타일(claude). 용수철 시안의 style.css와 함께 씀 */
+.bmark { stroke: #ffffff55; stroke-width: 1.4; stroke-dasharray: 3 4; fill: none; }
+.tag-name { fill: #f3efdc; font-size: 15px; font-weight: 900; text-anchor: middle; }
+.tag-small { fill: #9fc3b3; font-size: 12px; font-weight: 800; text-anchor: middle; }
+.tag-count { fill: #f3efdc; font-size: 20px; font-weight: 900; text-anchor: middle; }
+.tag-name2 { fill: #e5f1e8; font-size: 15px; font-weight: 900; text-anchor: middle; }
+.mini-crate { fill: #c49a5e; stroke: #0c1814; stroke-width: 1.2; }
+.mini-seam { stroke: #7c5a2a; stroke-width: 1.6; fill: none; }
+.legend b { font-size: 14px; }
+.sparks { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  .sparks { animation: flicker 600ms steps(2) infinite; }
+  @keyframes flicker { 50% { opacity: .25; } }
+}
+/* 부위 고르기: 큰 칩 목록 */
+.chips-card { flex: 1; padding: 22px 16px; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chip {
+  min-height: 74px; border-radius: 18px; border: 1px solid #3a6a58; background: #17352a; color: #f3efdc;
+  font: inherit; font-size: 19px; font-weight: 800; box-shadow: 0 4px 0 #0b1a14;
+}
+.chip.first { grid-column: 1 / -1; background: linear-gradient(180deg, #ffb36b, #e5693a); color: #3b1608; border: 0; box-shadow: 0 5px 0 #8a3a1a; }
+.phone:nth-child(4) .card:not(.chips-card), .phone:last-child .card { }
+.board .phone:last-child .card { border-color: #b8553a; box-shadow: 0 0 28px #e2553a50, inset 0 0 0 1px #ffffff0d; }
+/* 카드가 남는 높이를 채우고 그림은 가운데 */
+.phone > .card { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.sparks { display: none; }

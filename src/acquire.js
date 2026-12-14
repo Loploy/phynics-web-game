@@ -71,9 +71,9 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     spring: { name: "용수철 당기기", crate: "탱탱볼", step: "당기기", collect: "놓기",
       intro: "당길수록 탱탱볼이 쌓여요. 놓으면 한꺼번에 날아와요. 너무 당기면 끊어져요." },
     battery: { name: "배터리 충전", crate: "배터리", step: "충전하기", collect: "사용하기",
-      intro: "충전에 성공할수록 단계가 오르고 등급도 올라요. 사용하면 그 등급 상자를 등급에 따라 여러 개 얻어요. 과충전하면 터져요." },
+      intro: "충전에 성공할수록 단계가 오르고 등급도 올라요. 사용하면 그 등급 부품을 등급에 따라 여러 개 얻어요. 과충전하면 터져요." },
     balloon: { name: "풍선 불기", crate: "풍선", step: "불기", collect: "묶기",
-      intro: "풍선이 커질 때마다 상자를 얻을 수 있어요. 클수록 얻기 쉬워요. 너무 불면 터져요." },
+      intro: "풍선이 커질 때마다 부품이 생길 수 있어요. 클수록 얻기 쉬워요. 너무 불면 터져요." },
   };
   const slotLabels = { ...grades.slotLabels, "": "무작위" };
   // 끝 연출(터짐·놓기)을 보여 주는 시간. 이 동안 버튼을 잠금.
@@ -96,6 +96,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   // 끝 연출 중에는 저장상 진행이 끝났어도 직전 상태를 화면에 계속 보여줌.
   let endingRun = null;
   let endingTimer;
+  // 놓기·사용·묶기 뒤 무대에 띄운 개봉 대상. 안 연 것은 화면을 떠나거나 다음 행동을 할 때 자동으로 엶
+  let reveal = null;
 
   /** 소재 선택 바를 쓰는 실험실 또는 숨김 홈인지 확인함 */
   function usesMaterialsBar() {
@@ -116,7 +118,9 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
 
   /** 한 번에 저장하고 화면용 상태를 갱신함. 저장 실패는 안내 문구에 덧붙임 */
   function commit(next) {
-    if (!store.set(next)) message += " 이 탭에서만 진행이 유지됩니다.";
+    // 실험대가 열려 있는 동안에도 방치 수익과 판매 상태는 갱신될 수 있음.
+    const { run, crates, counts } = next;
+    if (!store.set({ ...store.sync(), run, crates, counts })) message += " 이 탭에서만 진행이 유지됩니다.";
     state = store.get();
   }
 
@@ -151,9 +155,9 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
       return "";
     }
     if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade]
-      + rewardSeparator + "사용하면 상자 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
-    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 상자 " + run.crates + "개"
-      + rewardSeparator + "다음 성공 시 상자 확률 " + rules.acquireChance(run.clicks + 1, acquireBalance) + "%";
+      + rewardSeparator + "사용하면 부품 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
+    return "부위 " + slotLabels[run.slot] + " · 크기 " + run.size + " · 부품 " + run.crates + "개"
+      + rewardSeparator + "다음 성공 시 부품 확률 " + rules.acquireChance(run.clicks + 1, acquireBalance) + "%";
   }
 
   /** 다음 단계의 위험 안내 글. 최대 단계면 멈추라고 알림 */
@@ -288,7 +292,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     if (run && !viewingInventory) {
       const { step, collect } = themeInfo[run.theme];
       if (game) renderLabControls(run, Boolean(active) || busy);
-      if (!busy || effect.ending) draw(run, effect);
+      if (!reveal && (!busy || effect.ending)) draw(run, effect);
       stepButton.textContent = step;
       collectButton.textContent = collect;
       stepButton.disabled = busy || !rules.canStep(run, acquireBalance);
@@ -343,7 +347,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
       case "upgrade": return "충전 성공! 등급이 올랐어요. " + labels[result.grade];
       case "charge": return "충전 성공! 단계 " + result.run.charges;
       case "same": return "유지! 단계가 오르지 않았어요.";
-      case "grow": return result.gained ? "풍선이 커졌고 상자를 얻었어요! (" + result.run.crates + "개)" : "풍선이 커졌어요. 상자는 없어요.";
+      case "grow": return result.gained ? "풍선이 커졌고 부품이 생겼어요! (" + result.run.crates + "개)" : "풍선이 커졌어요. 부품은 없어요.";
       case "keep": return "유지! 풍선이 커지지 않았어요.";
       default: return "";
     }
@@ -353,12 +357,13 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   function brokenMessage(run) {
     if (run.theme === "spring") return "용수철이 끊어졌어요! 쌓인 탱탱볼 " + run.balls.length + "개를 잃었어요.";
     if (run.theme === "battery") return "배터리가 터졌어요! " + grades.gradeLabels[run.grade] + " 배터리를 잃었어요.";
-    return "풍선이 터졌어요! 상자 " + run.crates + "개를 잃었어요.";
+    return "풍선이 터졌어요! 부품 " + run.crates + "개를 잃었어요.";
   }
 
   /** 첫 행동에서 시작해 한 단계 진행함. 실험실에서는 1단계부터 저장함 */
   function doStep() {
     if (endingRun || viewingInventory) return;
+    clearReveal();
     const run = activeRun() ?? (usesMaterialsBar() ? rules.startRun(selectedTheme, rng, selectedSlot || undefined) : null);
     if (!run || !rules.canStep(run, acquireBalance)) return;
     const result = rules.step(run, rng, acquireBalance, grades.gradeIds);
@@ -381,12 +386,12 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     if (run.theme === "spring") {
       message = crates.length ? "놓았어요! 탱탱볼 " + crates.length + "개를 얻었어요." : "놓았지만 쌓인 탱탱볼이 없어요.";
     } else if (run.theme === "battery") {
-      message = grades.gradeLabels[run.grade] + " 배터리를 사용했어요. 상자 " + crates.length + "개를 얻었어요.";
+      message = grades.gradeLabels[run.grade] + " 배터리를 사용했어요. 부품 " + crates.length + "개를 얻었어요.";
     } else {
-      message = crates.length ? "풍선을 묶었어요. 상자 " + crates.length + "개를 얻었어요." : "풍선을 묶었지만 얻은 상자가 없어요.";
+      message = crates.length ? "풍선을 묶었어요. 부품 " + crates.length + "개를 얻었어요." : "풍선을 묶었지만 얻은 부품이 없어요.";
     }
     commit({ ...state, run: null, crates: [...state.crates, ...crates] });
-    finish(run, "collected", showCratePicker);
+    finish(run, "collected", usesMaterialsBar() ? () => startReveal(run, crates) : showCratePicker);
   }
 
   /** 연출 중에는 상자와 모두 열기 입력을 잠금. 닫기는 언제든 가능함 */
@@ -465,6 +470,85 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     syncCrateControls();
   }
 
+  /** 목록에서 같은 내용의 상자를 하나씩 찾아 뺌. 저장을 거치면 객체가 복제되므로 내용으로 비교함 */
+  function withoutCrates(list, targets) {
+    const rest = [...list];
+    for (const target of targets) {
+      const at = rest.findIndex(crate => JSON.stringify(crate) === JSON.stringify(target));
+      if (at >= 0) rest.splice(at, 1);
+    }
+    return rest;
+  }
+
+  /** 한 개봉 대상의 상자를 전부 열어 부품 수량에 반영함. 화면은 따로 갱신함 */
+  function openCratesSilently(list) {
+    const counts = { ...state.counts };
+    const ids = [];
+    for (const crate of list) {
+      const id = rules.drawPart(crate, drawContext, rng);
+      if (!id) continue;
+      ids.push(id);
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    commit({ ...state, crates: withoutCrates(state.crates, list), counts });
+    return ids;
+  }
+
+  /** 개봉 대상 하나를 열어 그 자리를 얻은 부품 카드로 바꿈 */
+  function openRevealItem(item) {
+    if (item.opened) return;
+    item.opened = true;
+    const ids = openCratesSilently(item.crates);
+    const results = document.createElement("div");
+    results.className = "acquire-reveal-result";
+    for (const id of ids) results.append(makePartCard(id));
+    item.element.replaceWith(results);
+    item.element = results;
+  }
+
+  /** 무대의 개봉 대상을 걷어 냄. 안 연 것은 먼저 열어서 잃지 않게 함 */
+  function clearReveal() {
+    if (!reveal) return;
+    for (const item of reveal.items) openRevealItem(item);
+    reveal = null;
+    stage.replaceChildren();
+    stage.setAttribute("aria-hidden", "true");
+  }
+
+  /** 예전 저장에 남은 미개봉 상자를 한꺼번에 엶. 게임 모드에는 상자 팝업이 없음 */
+  function openLeftoverCrates() {
+    if (state.crates.length) openCratesSilently([...state.crates]);
+  }
+
+  /**
+   * 마무리한 결과를 무대에 소재별 물체로 띄움
+   * 용수철은 탱탱볼마다, 풍선은 크기에 맞는 풍선 하나, 배터리는 배터리 하나가 상자 묶음임
+   * 눌러서 열면 안에서 부품이 나옴
+   */
+  function startReveal(lastRun, crates) {
+    if (!crates.length || screen.hidden) return;
+    clearReveal();
+    const root = document.createElement("div");
+    root.className = "acquire-reveal";
+    root.dataset.theme = lastRun.theme;
+    const items = lastRun.theme === "spring" ? crates.map(crate => [crate]) : [crates];
+    reveal = { root, items: [] };
+    for (const group of items) {
+      const button = document.createElement("button");
+      button.type = "button";
+      const first = group[0];
+      button.className = "acquire-reveal-item" + (first.grade ? " grade-" + first.grade : "");
+      if (lastRun.theme === "balloon") button.style.setProperty("--reveal-size", String(lastRun.size));
+      button.setAttribute("aria-label", themeInfo[lastRun.theme].crate + " 열기");
+      const item = { element: button, crates: group, opened: false };
+      button.addEventListener("click", () => openRevealItem(item));
+      reveal.items.push(item);
+      root.append(button);
+    }
+    stage.removeAttribute("aria-hidden");
+    stage.replaceChildren(root);
+  }
+
   /** 귀환 직후와 상자 보기 버튼에서 같은 개봉 팝업을 엶 */
   function showCratePicker() {
     if (!state.crates.length || cratePicker.open) return;
@@ -486,6 +570,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     // 이전 화면에서 시작한 연출과 팝업 예약을 새 진입에 이어 붙이지 않음.
     clearTimeout(endingTimer);
     endingRun = null;
+    clearReveal();
+    if (usesMaterialsBar()) openLeftoverCrates();
     const run = activeRun();
     message = run ? "이어서 진행합니다." + (usesMaterialsBar() ? "" : " " + describeRun(run)) : "";
     selectedTheme = run?.theme ?? "spring";
@@ -506,6 +592,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   /** 화면을 떠날 때 예약된 연출과 팝업을 닫음. 저장은 이미 조작 시점에 반영됨 */
   function close() {
     clearTimeout(endingTimer);
+    clearReveal();
     if (cratePicker.open) cratePicker.close();
     screen.hidden = true;
   }
@@ -513,6 +600,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   /** 실험실에서 선택한 소재의 대기 화면을 바로 표시함 */
   function chooseGameTheme(event) {
     if (!usesMaterialsBar() || activeRun() || endingRun) return;
+    clearReveal();
     selectedTheme = event.target.value;
     selectedSlot = "";
     message = "";
@@ -522,6 +610,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   /** 첫 불기 전에 고른 부위를 대기 화면에 반영함 */
   function chooseGameSlot(event) {
     if (!usesMaterialsBar() || activeRun() || endingRun) return;
+    clearReveal();
     selectedSlot = event.target.value;
     render();
   }

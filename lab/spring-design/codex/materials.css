@@ -1,0 +1,218 @@
+:root {
+  color-scheme: dark;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --common: #cfd6d0;
+  --fine: #99d08e;
+  --rare: #8cb8f5;
+  --legend: #f2c96a;
+  --line: #465a83;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #0a1022; color: #f3f5ff; }
+h2, p { margin: 0; }
+
+/* 용수철 시안과 같은 390×844 프레임을 가로로 비교함. */
+.gallery {
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  gap: 24px;
+  padding: 24px max(24px, calc((100% - var(--gallery-width, 1218px)) / 2));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 24px;
+}
+
+.gallery--balloon { --gallery-width: 1632px; }
+
+.screen {
+  --signal: #99ffd2;
+  display: grid;
+  flex: 0 0 390px;
+  width: 390px;
+  height: 844px;
+  grid-template-rows: 48px 572px 34px 64px 46px;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px #354168, 0 18px 28px #02071a80;
+  background: linear-gradient(159deg, #262f55, #182141 42%, #121b35);
+  scroll-snap-align: start;
+}
+
+.screen--balloon { grid-template-rows: 48px 552px 54px 64px 46px; }
+.screen--danger { --signal: #ff957b; }
+.screen--chooser { grid-template-rows: 48px 1fr 46px; }
+.screen--chooser .utilities { grid-row: 3; }
+
+.screen-header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  text-align: center;
+}
+
+.screen-header h2 { font-size: 25px; font-weight: 900; letter-spacing: -.045em; line-height: 1.25; }
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+}
+
+button:focus-visible { outline: 2px solid #dcf8ff; outline-offset: 3px; }
+
+.back {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #52638b;
+  border-radius: 13px;
+  background: #151e3b;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.apparatus { display: grid; grid-template-rows: minmax(0, 1fr) 74px; gap: 10px; min-width: 0; }
+.apparatus--balloon { grid-template-rows: minmax(0, 1fr) 64px; }
+.stage { display: block; width: 100%; height: 100%; }
+.signal { color: var(--signal); }
+
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #101a34;
+}
+
+.readout--battery { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+
+.readout-grade, .readout-reward {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--grade);
+  font-size: 20px;
+  font-weight: 900;
+  white-space: nowrap;
+  letter-spacing: -.035em;
+}
+
+.readout--battery .readout-reward { border-inline-start: 1px solid #36476a; }
+.readout-grade::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.readout-reward .icon { width: 22px; height: 22px; }
+.readout--balloon .readout-reward { color: var(--legend); font-size: 17px; }
+.readout--balloon .crate-rack { flex: 1; min-width: 0; }
+.crate-rack { display: block; height: 36px; color: var(--signal); }
+
+.outcomes { display: grid; align-content: center; gap: 2px; }
+.outcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #e1e8fc;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.outcome strong { font-weight: 900; font-variant-numeric: tabular-nums; }
+.outcome .success { color: #9bf6dd; }
+.outcome .prize { color: var(--legend); }
+.outcome .destroy { color: #ffab9e; }
+.screen--danger .outcome .destroy { padding: 0 5px; border-radius: 5px; background: #5a2838; color: #ffbaaa; }
+
+.actions, .utilities { display: grid; gap: 10px; }
+.actions { grid-template-columns: 2.1fr 1fr; }
+.utilities { grid-template-columns: 1fr 1fr; }
+.actions button { padding-bottom: 5px; border-radius: 15px; font-size: 21px; letter-spacing: -.035em; }
+
+.actions .primary, .slot.slot--random {
+  color: #102837;
+  background: linear-gradient(#c1ffdf, #79e6cb);
+  box-shadow: inset 0 1px #effff4, inset 0 -6px #399b93;
+}
+
+.actions .primary { font-size: 23px; }
+.primary .icon { width: 23px; height: 23px; stroke-width: 2.2; }
+
+.secondary, .slot {
+  border: 1px solid #6578a1;
+  background: linear-gradient(#344b76, #283c65);
+  box-shadow: inset 0 -5px #172442;
+}
+
+.utilities button {
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #182544;
+  font-size: 15px;
+  letter-spacing: -.03em;
+}
+
+.utilities .icon { width: 18px; height: 18px; color: #a8bde4; }
+.badge {
+  display: grid;
+  min-width: 23px;
+  height: 22px;
+  margin-inline-start: 2px;
+  padding: 0 4px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--legend);
+  color: #35243c;
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.chooser-stage { position: relative; min-height: 0; }
+.chooser-stage .stage { position: absolute; inset: 0; }
+.slots {
+  position: absolute;
+  inset: 112px 38px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.slot { min-height: 74px; padding-bottom: 5px; border-radius: 13px; font-size: 17px; letter-spacing: -.035em; }
+.slot .icon { width: 23px; height: 23px; color: #b5d4f1; }
+.slot--random { grid-column: 1 / -1; border-color: #a4f4d6; font-size: 20px; }
+.slot--random .icon { color: inherit; }
+
+.ruler-text, .stage-number, .slot-text { text-anchor: middle; font-weight: 900; }
+.ruler-text { fill: #e1eaff; font-size: 15px; font-variant-numeric: tabular-nums; }
+.stage-number { fill: currentColor; font-size: 24px; font-variant-numeric: tabular-nums; }
+.slot-text { fill: #f3f5ff; font-size: 19px; letter-spacing: -.035em; }
+
+@media (max-width: 437px) {
+  .gallery { padding: 0; align-items: flex-start; scroll-padding-inline: 0; }
+  .screen { border-radius: 0; box-shadow: none; }
+}

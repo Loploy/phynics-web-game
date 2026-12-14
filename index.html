@@ -16,13 +16,13 @@
   <link rel="stylesheet" href="src/ui-config.css?v=2">
   <link rel="stylesheet" href="src/loading.css?v=loading22">
   <link rel="stylesheet" href="src/styles.css?v=acquire5">
-  <link rel="stylesheet" href="src/acquire.css?v=acquire-center1">
+  <link rel="stylesheet" href="src/acquire.css?v=design1">
   <link rel="stylesheet" href="src/mascots.css?v=mascot3">
   <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
-  <link rel="stylesheet" href="src/themes/spring.css?v=acquire3">
+  <link rel="stylesheet" href="src/themes/spring.css?v=design1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
-  <link rel="stylesheet" href="src/home-lab.css?v=home-center1">
+  <link rel="stylesheet" href="src/home-lab.css?v=merge1">
   <link rel="stylesheet" href="src/home-lab-workshop.css?v=part-detail9">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
@@ -50,7 +50,7 @@
   <script src="assets/models/fluid-pump/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/scout-head/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/guide-head/mesh.js?v=workshop2" defer></script>
-  <script src="src/balance-config.js?v=acquire3" defer></script>
+  <script src="src/balance-config.js?v=dispatch1" defer></script>
   <script src="assets/models/survey-body/mesh.js" defer></script>
   <script src="assets/models/loader-body/mesh.js" defer></script>
   <script src="assets/models/loader-arm/mesh.js" defer></script>
@@ -100,20 +100,23 @@
   <script src="src/craft-rules.js?v=home-buildings1" defer></script>
   <script src="src/sale-config.js?v=home-buildings2" defer></script>
   <script src="src/sale-rules.js?v=home-buildings1" defer></script>
-  <script src="src/store.js?v=home-buildings1" defer></script>
+  <script src="src/idle-config.js?v=merge1" defer></script>
+  <script src="src/idle-rules.js?v=merge1" defer></script>
+  <script src="src/store.js?v=merge1" defer></script>
   <script src="src/themes/spring.js?v=acquire3" defer></script>
   <script src="src/themes/battery.js?v=acquire1" defer></script>
-  <script src="src/themes/balloon.js?v=acquire1" defer></script>
+  <script src="src/themes/balloon.js?v=reveal2" defer></script>
   <script src="src/robot-motion.js?v=camp-patrol3" defer></script>
   <script src="src/app.js?v=integrated11" defer></script>
-  <script src="src/acquire.js?v=camp-acquire-scene6" defer></script>
-  <script src="src/game.js?v=camp-activities1" defer></script>
+  <script src="src/acquire.js?v=merge1" defer></script>
+  <script src="src/game.js?v=merge1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=pair-thumb1" defer></script>
   <script src="src/home-lab-workshop.js?v=part-detail17" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
-  <script src="src/home-lab.js?v=camp-emerge5" defer></script>
+  <script src="src/home-lab-shop.js?v=merge1" defer></script>
+  <script src="src/home-lab.js?v=merge1" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -161,7 +164,7 @@
         <button id="loading-open" class="close" type="button" data-loading-open>로딩 화면 보기</button>
         <button id="mascot-blend-open" class="close" type="button">마스코트 전환 비교</button>
         <button id="bgm-open" class="close" type="button" disabled title="보류 중. lab/interactive-bgm/index.html로 직접 접속 가능" onclick="location.href='lab/interactive-bgm/index.html'">BGM 실험실</button>
-        <button class="close" type="button" onclick="location.href='lab/home-design/index.html'">홈 화면 시안</button>
+        <button class="close" type="button" onclick="location.href='lab/home-design/index.html?v=merge1'">홈 화면 시안</button>
         <button class="close" type="button" disabled title="보류 중. 원하는 방식과 달라 재설명 후 다시 작업. lab/mission-scene/index.html로 직접 접속 가능" onclick="location.href='lab/mission-scene/index.html'">미션 장면 시안</button>
         <button id="game-data-reset" class="close" type="button">게임 데이터 초기화</button>
       </div>
@@ -438,6 +441,26 @@
           <button type="button" id="camp-sale-submit" class="camp-primary">판매</button>
         </footer>
       </section>
+      <dialog id="camp-shop" class="camp-dialog" aria-labelledby="camp-shop-title">
+        <header class="camp-building-header">
+          <h2 id="camp-shop-title">상점</h2>
+          <output id="camp-shop-coins" aria-label="보유 코인"></output>
+          <form method="dialog">
+            <button type="submit" aria-label="상점 닫기">×</button>
+          </form>
+        </header>
+        <section class="camp-shop-panel" aria-labelledby="camp-shop-parts-title">
+          <h3 id="camp-shop-parts-title">부품 구매</h3>
+          <label class="acquire-filter" for="camp-shop-slot">
+            부위
+            <select id="camp-shop-slot" autofocus></select>
+          </label>
+          <div class="camp-building-scroll">
+            <ul id="camp-shop-parts" class="acquire-inventory-grid"></ul>
+          </div>
+          <p id="camp-shop-notice" class="camp-sale-notice" role="status" hidden></p>
+        </section>
+      </dialog>
     </section>
     <section id="workshop" class="workshop" aria-labelledby="workshop-title" hidden>
       <header class="game-header">

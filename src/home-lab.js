@@ -1,4 +1,4 @@
-/** 캠프와 건물·하단 탭 사이의 이동을 연결함. */
+/** 캠프 이동과 공유 저장의 방치 수익 정산을 연결함. */
 (() => {
   "use strict";
 
@@ -12,6 +12,12 @@
   const workshop = window.PhynicsHomeWorkshop;
   const robotsView = window.PhynicsHomeRobots;
   const sale = window.PhynicsHomeSale;
+  const store = window.PhynicsStore;
+  const idleConfig = window.PhynicsIdleConfig;
+  const workshopWallet = document.querySelector("#camp-workshop-coins");
+  const saleWallet = document.querySelector("#camp-sale-coins");
+  const number = new Intl.NumberFormat("ko-KR");
+  const shop = window.PhynicsHomeShop;
   const activities = document.querySelector("#camp-activities");
   const acquire = window.PhynicsAcquireScreen.create("camp-acquire", { scene: true });
   const game = document.querySelector("#camp-game");
@@ -30,20 +36,62 @@
   let frame;
   let view;
   let building;
+  let frameReady = false;
+  let idlePending = false;
+  let lastCoins;
+  const offlinePayouts = new Map();
 
   /** 현재 저장에서 캠프에 필요한 값만 읽음. */
   function readCampState() {
-    const { coins, robots } = window.PhynicsStore.sync();
+    const { coins, robots } = store.sync();
     return { coins, robots };
+  }
+
+  /** 접속 중에는 한도 없이 정산하고, 복귀 보상은 캠프가 열릴 때까지 모음. */
+  async function tickIdle(offline = false) {
+    if (idlePending) return;
+    idlePending = true;
+    try {
+      const payouts = await store.settleIdle(offline);
+      const coins = store.get().coins ?? 0;
+      if (coins !== lastCoins) {
+        workshopWallet.textContent = coins;
+        saleWallet.textContent = number.format(coins) + " 코인";
+      }
+      if (offline) {
+        for (const [id, amount] of payouts) offlinePayouts.set(id, (offlinePayouts.get(id) ?? 0) + amount);
+      }
+      if (frameReady && !view) {
+        const visiblePayouts = new Map();
+        if (!document.hidden) {
+          if (!offline) for (const [id, amount] of payouts) visiblePayouts.set(id, amount);
+          for (const [id, amount] of offlinePayouts) visiblePayouts.set(id, (visiblePayouts.get(id) ?? 0) + amount);
+          offlinePayouts.clear();
+        }
+        if (visiblePayouts.size || coins !== lastCoins) {
+          frame.contentWindow.postMessage({ type: "home-lab:idle", coins, payouts: [...visiblePayouts] }, targetOrigin);
+        }
+      }
+      lastCoins = coins;
+    } finally {
+      idlePending = false;
+    }
   }
 
   /** 숨김 진입 후 기존 시안 파일을 불러와 현재 저장을 전달함. */
   function openHome() {
     frame = document.createElement("iframe");
     frame.title = "로봇 캠프";
-    frame.src = "lab/home-design/index.html?embedded=1&v=camp-emerge5";
-    frame.addEventListener("load", event => {
-      event.currentTarget.contentWindow.postMessage({ type: "home-lab:state", state: readCampState() }, targetOrigin);
+    frame.src = "lab/home-design/index.html?embedded=1&v=merge1";
+    const openingFrame = frame;
+    frame.addEventListener("load", async () => {
+      await idleReady;
+      if (frame !== openingFrame) return;
+      frame.contentWindow.postMessage({
+        type: "home-lab:state", state: readCampState(), payouts: [...offlinePayouts]
+      }, targetOrigin);
+      offlinePayouts.clear();
+      frameReady = true;
     }, { once: true });
     start.hidden = true;
     home.hidden = false;
@@ -69,6 +117,7 @@
     // 프레임을 닫으면 캠프의 순찰과 스냅샷 작업도 끝남.
     frame.remove();
     frame = undefined;
+    frameReady = false;
     home.hidden = true;
     start.hidden = false;
     title.focus({ preventScroll: true });
@@ -94,13 +143,15 @@
   /** 캠프에서 보낸 건물·하단 탭 진입과 시작 메뉴 복귀를 처리함. */
   function followCampAction(event) {
     if (!frame || event.source !== frame.contentWindow || event.origin !== origin) return;
-    if (view || event.data?.type !== "home-lab:action") return;
+    if (view || shop.element.open || event.data?.type !== "home-lab:action") return;
     const { action } = event.data;
     if (Object.hasOwn(views, action)) {
       building = action;
       openView(action);
     } else if (action === "back") {
       leaveCamp();
+    } else if (action === "shop") {
+      shop.open();
     }
   }
 
@@ -122,7 +173,10 @@
     // 방금 제작한 로봇이 있으면 캠프가 제작소 문에서 나오는 연출을 하도록 id를 함께 보냄(한 번만 사용)
     const emerge = window.PhynicsCampEmerge;
     window.PhynicsCampEmerge = undefined;
-    frame.contentWindow.postMessage({ type: "home-lab:returned", building, state: readCampState(), emerge }, targetOrigin);
+    frame.contentWindow.postMessage({
+      type: "home-lab:returned", building, state: readCampState(), emerge, payouts: [...offlinePayouts]
+    }, targetOrigin);
+    offlinePayouts.clear();
   }
 
   /** 캠프 전용 실험대에 공유 획득 화면을 엶. */
@@ -144,7 +198,7 @@
 
   /** 캠프 위에 기존 미션 목록과 로봇 선택 팝업을 연결함. */
   function openDispatch() {
-    window.PhynicsStore.sync();
+    store.sync();
     window.PhynicsDispatch.open(dispatch);
   }
 
@@ -156,10 +210,19 @@
     workshop.open(event.detail);
   }
 
-  /** 캠프가 보이는 동안 낙찰되면 건물 포커스 이동 없이 현황만 갱신함. */
+  /** 캠프가 보이는 동안 거래가 끝나면 건물 초점 이동 없이 현황만 갱신함. */
   function updateCampWallet() {
     if (!frame || view) return;
     frame.contentWindow.postMessage({ type: "home-lab:returned", state: readCampState() }, targetOrigin);
+  }
+
+  /** 상점에서 캠프로 돌아올 때 잔액을 갱신하고 상점 입구에 초점을 돌려줌. */
+  function returnFromShop() {
+    if (!frame) return;
+    frame.focus({ preventScroll: true });
+    frame.contentWindow.postMessage({
+      type: "home-lab:returned", building: "shop", state: readCampState()
+    }, targetOrigin);
   }
 
   document.addEventListener("click", countTitleTap);
@@ -168,4 +231,12 @@
   dispatch.addEventListener("click", openDispatch);
   robotsView.element.addEventListener("camp:open-robot", openRobotInWorkshop);
   sale.element.addEventListener("camp:sale-complete", updateCampWallet);
+  const idleReady = tickIdle(true);
+  setInterval(() => tickIdle(), idleConfig.tickMs);
+  // 브라우저가 유지한 페이지를 뒤로 가기로 복원하면 끊겼던 구간을 오프라인으로 정산함.
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) tickIdle(true);
+  });
+  shop.element.addEventListener("camp:purchase-complete", updateCampWallet);
+  shop.element.addEventListener("close", returnFromShop);
 })();

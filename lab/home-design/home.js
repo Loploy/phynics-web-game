@@ -3,7 +3,7 @@
 
   // 이름과 지면 기준점은 여기서 바꿈. x, y는 무대 너비와 높이의 백분율임.
   const buildings = [
-    { id: "shop", name: "오프라인 매장 · 준비 중", x: 26, y: 33 },
+    { id: "shop", name: "상점", x: 26, y: 33 },
     { id: "workshop", name: "제작소", x: 76, y: 47 },
     { id: "market", name: "판매", x: 23, y: 67 },
     { id: "storage", name: "내 로봇", x: 74, y: 85 }
@@ -126,7 +126,6 @@
     button.append(art, label);
     button.addEventListener("click", () => {
       if (!embedded) enterBuilding(building, button);
-      else if (building.id === "shop") showToast(building.name);
       else requestNavigation(building.id);
     });
     if (embedded && building.id === "workshop") {
@@ -208,12 +207,17 @@
     return actor;
   }
 
-  /** 저장 상태에 맞춰 연결 캠프의 보유 로봇과 제작소 안내를 갱신함. */
-  function refreshCampState(state, emergeId) {
-    const coins = Number.isSafeInteger(state?.coins) && state.coins >= 0 ? state.coins : 0;
+  /** 정산과 건물 복귀에서 같은 코인 표시를 갱신함. */
+  function updateWallet(value) {
+    const coins = Number.isSafeInteger(value) && value >= 0 ? value : 0;
     const wallet = document.querySelector(".wallet");
     wallet.querySelector("strong").textContent = String(coins);
     wallet.setAttribute("aria-label", `코인 ${coins}개`);
+  }
+
+  /** 저장 상태에 맞춰 연결 캠프의 보유 로봇과 제작소 안내를 갱신함. */
+  function refreshCampState(state, emergeId) {
+    updateWallet(state?.coins);
     const robots = campRobots(state?.robots);
     const shown = Math.min(robots.length, campPatrol.maxRobots);
     const remaining = robots.length - shown;
@@ -485,19 +489,29 @@
     if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:state") return;
     window.removeEventListener("message", receiveCampState);
     startCamp(event.data.state);
+    campPatrol.showPayouts(event.data.payouts);
   }
 
   /** 건물에서 돌아오면 코인·로봇을 갱신하고 해당 입구에 포커스를 돌려줌. */
   function refreshOnReturn(event) {
     if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:returned") return;
     refreshCampState(event.data.state, event.data.emerge);
+    campPatrol.showPayouts(event.data.payouts);
     const button = [...scene.querySelectorAll("[data-building]")].find(item => item.dataset.building === event.data.building);
     button?.focus({ preventScroll: true });
+  }
+
+  /** 부모에서 확정한 잔액만 표시하고 지급된 로봇에 연출을 띄움. */
+  function receivePayouts(event) {
+    if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:idle" || !campPatrol) return;
+    updateWallet(event.data.coins);
+    campPatrol.showPayouts(event.data.payouts);
   }
 
   if (embedded) {
     window.addEventListener("message", receiveCampState);
     window.addEventListener("message", refreshOnReturn);
+    window.addEventListener("message", receivePayouts);
   }
   else startCamp(readState());
 })();
