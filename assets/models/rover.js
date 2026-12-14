@@ -221,8 +221,9 @@
         cancelAnimationFrame(dropFrame);
         drops.clear();
         spread = spreadGoal = scatterTarget();
-        previousParts = new Map(equipment);
-        for (const slotId of equipment.keys()) rollJitter(slotId);
+        // 제작소를 닫을 때는 equipment 없이 호출되므로 비어 있어도 안전하게 처리함
+        previousParts = new Map(equipment ?? []);
+        for (const slotId of previousParts.keys()) rollJitter(slotId);
       }
       if (preview) resizeObserver.observe(target);
       assemble();
