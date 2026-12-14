@@ -222,6 +222,7 @@
         drops.clear();
         spread = spreadGoal = scatterTarget();
         previousParts = new Map(equipment);
+        for (const slotId of equipment.keys()) rollJitter(slotId);
       }
       if (preview) resizeObserver.observe(target);
       assemble();
@@ -312,13 +313,26 @@
     const dropDuration = 520; // 떨어지는 시간(ms)
     let dropFrame = 0;
     let previousParts = new Map();
+    // 슬롯마다 부품이 놓일 때 정해 두는 무작위 흔들림. 같은 부품이 머무는 동안은 값을 유지해 위치가 튀지 않음.
+    // dx·dy는 좌우·앞뒤로 벗어나는 거리, turn은 바닥에서 돌아가는 각도(rad).
+    const jitter = new Map();
+    const jitterRange = { drift: 7, turn: .45 }; // 흔들림 크기. 키우면 더 제멋대로 놓임
+
+    /** 슬롯의 무작위 흔들림 값을 새로 뽑음. */
+    function rollJitter(slotId) {
+      const spread = () => (Math.random() * 2 - 1);
+      jitter.set(slotId, { dx: spread() * jitterRange.drift, dy: spread() * jitterRange.drift, turn: spread() * jitterRange.turn });
+    }
 
     /** 이전 장착과 비교해 새로 끼워지거나 바뀐 슬롯에만 떨어지는 연출을 시작함. 제작소 메인 미리보기에서만 동작. */
     function detectNewParts() {
       if (!preview?.scatter) return;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       for (const [slotId, partId] of preview.equipment) {
-        if (previousParts.get(slotId) !== partId && !reduced) drops.set(slotId, performance.now());
+        if (previousParts.get(slotId) !== partId) {
+          rollJitter(slotId);
+          if (!reduced) drops.set(slotId, performance.now());
+        }
       }
       previousParts = new Map(preview.equipment);
       if (drops.size && !dropFrame) dropFrame = requestAnimationFrame(stepDrops);
@@ -338,7 +352,10 @@
         else if (x < 2 / d) { x -= 1.5 / d; y = n * x * x + .75; }
         else if (x < 2.5 / d) { x -= 2.25 / d; y = n * x * x + .9375; }
         else { x -= 2.625 / d; y = n * x * x + .984375; }
-        offsets.set(slotId, dropHeight * (1 - y));
+        // 위에서 비스듬히 내려오도록 처음에는 옆으로 벗어나 있다가 떨어지며 제자리로 모임
+        const lift = dropHeight * (1 - y);
+        const shake = jitter.get(slotId) ?? { dx: 0, dy: 0 };
+        offsets.set(slotId, { lift, dx: shake.dx * (lift / dropHeight), dy: shake.dy * (lift / dropHeight) });
       }
       return offsets;
     }
@@ -357,11 +374,11 @@
      * 눕히는 각도와 위치를 같은 비율로 보간하므로 몸통이 붙을 때 일어서며 제자리로 돌아감.
      */
     /** 방금 만든 부품 메시를 위로 lift만큼 띄움. 떨어지는 연출용. */
-    function liftPart(next, firstVertex, firstRange, lift) {
+    function liftPart(next, firstVertex, firstRange, { lift, dx, dy }) {
       const v = next.vertices;
-      for (let i = firstVertex; i < v.length; i += 7) v[i + 2] += lift;
+      for (let i = firstVertex; i < v.length; i += 7) { v[i] += dx; v[i + 1] += dy; v[i + 2] += lift; }
       next.ranges.slice(firstRange[0]).concat(next.transparentRanges.slice(firstRange[1]))
-        .forEach(range => { range.at = [range.at[0], range.at[1], range.at[2] + lift]; });
+        .forEach(range => { range.at = [range.at[0] + dx, range.at[1] + dy, range.at[2] + lift]; });
     }
 
     function scatterPart(next, firstVertex, firstRange, at, spot, amount, falling) {
@@ -411,7 +428,10 @@
         const firstVertex = next.vertices.length;
         const firstRange = [next.ranges.length, next.transparentRanges.length];
         mountMesh(next, model, slot.id, at, part.id, palette);
-        if (spreadAmount && spot) scatterPart(next, firstVertex, firstRange, at, spot, spreadAmount, fallingParts.includes(part.id));
+        // 바닥에 놓인 위치와 각도에 슬롯별 무작위 흔들림을 더함
+        const shake = jitter.get(slot.id) ?? { dx: 0, dy: 0, turn: 0 };
+        const shakenSpot = spot && [spot[0] + shake.dx, spot[1] + shake.dy, spot[2] + shake.turn, spot[3]];
+        if (spreadAmount && spot) scatterPart(next, firstVertex, firstRange, at, shakenSpot, spreadAmount, fallingParts.includes(part.id));
         const lift = dropOffsets.get(slot.id);
         if (lift) liftPart(next, firstVertex, firstRange, lift);
       }
