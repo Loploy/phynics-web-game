@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
   <link rel="stylesheet" href="src/home-lab.css?v=pair-thumb1">
-  <link rel="stylesheet" href="src/home-lab-workshop.css?v=part-detail7">
+  <link rel="stylesheet" href="src/home-lab-workshop.css?v=part-detail8">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -111,7 +111,7 @@
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=pair-thumb1" defer></script>
-  <script src="src/home-lab-workshop.js?v=part-detail13" defer></script>
+  <script src="src/home-lab-workshop.js?v=part-detail14" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
   <script src="src/home-lab.js?v=camp-patrol1" defer></script>
 </head>
@@ -344,7 +344,10 @@
             <p id="camp-part-meta"></p>
             <p id="camp-part-desc"></p>
           </div>
-          <button id="camp-part-action" type="button" class="camp-primary">장착</button>
+          <div class="camp-part-buttons">
+            <button id="camp-part-detach" type="button" hidden>해제</button>
+            <button id="camp-part-action" type="button" class="camp-primary">장착</button>
+          </div>
         </dialog>
         <dialog id="camp-craft-dialog" class="camp-dialog" aria-labelledby="camp-craft-title">
           <h2 id="camp-craft-title">로봇 제작</h2>

@@ -26,6 +26,7 @@
   const partMeta = document.querySelector("#camp-part-meta");
   const partDesc = document.querySelector("#camp-part-desc");
   const partAction = document.querySelector("#camp-part-action");
+  const partDetach = document.querySelector("#camp-part-detach");
   const store = window.PhynicsStore;
   const workshop = window.PhynicsWorkshop;
   const craftRules = window.PhynicsCraftRules;
@@ -47,6 +48,8 @@
   let pendingPart;
   // 장착 중인 부품의 교체 버튼을 누른 상태. 그 칸의 부품 목록에서 다른 부품을 누르면 바로 교체됨.
   let replaceMode = false;
+  // 상세 팝업의 해제 버튼이 비울 슬롯
+  let detachTarget;
   let detailPart;
 
   // 미리보기 시점. yaw 0은 정면, ±π/2는 옆, π는 뒤. focus는 장착점 좌표(catalog assembly 기준)
@@ -349,6 +352,9 @@
     const usable = candidates.some(item => equipment.get(item.mounts[0]) === part.id ? false : remaining(part, item) > 0);
     // 이미 그 칸에 끼워진 부품이면 버튼은 '교체'. 누르면 그 칸의 다른 부품을 고르는 목록으로 감
     const replaceable = candidates.length === 1 && equippedAt.length === 1;
+    // 해제는 이 부품이 끼워진 칸이 하나로 정해질 때만 보여 줌
+    detachTarget = equippedAt.length === 1 ? equippedAt[0] : undefined;
+    partDetach.hidden = !detachTarget;
     partAction.disabled = !usable && !replaceable;
     const empty = candidates.filter(item => !equipment.has(item.mounts[0])).length;
     // 빈 칸이 있으면 장착, 찬 칸만 있으면 교체, 둘 다 있으면 장착/교체로 표시함
@@ -572,6 +578,11 @@
   for (const id of Object.keys(mountLabels)) if (id !== "right-hip") createSlotButton(id);
   partAction.addEventListener("click", applyDetail);
   resetButton.addEventListener("click", resetBench);
+  partDetach.addEventListener("click", () => {
+    const slot = detachTarget;
+    partDialog.close();
+    if (slot) detach(slot);
+  });
   document.querySelector("#camp-part-close").addEventListener("click", () => partDialog.close());
   // 팝업을 닫으면 작업대 미리보기와 시점을 되돌림
   partDialog.addEventListener("close", () => {
