@@ -440,7 +440,7 @@
     removeFromSlot,
     applyRobot,
     /** 기존 렌더러를 제작소 미리보기에 연결하거나 작업실로 복귀시킴. */
-    preview: (canvas, equipment, skin) => view.setPreview(canvas, equipment, skin),
+    preview: (canvas, equipment, skin, scatter) => view.setPreview(canvas, equipment, skin, scatter),
     /** 제작소 미리보기 카메라(시점 각도·배율·바라보는 점)를 바꾸거나 읽음. */
     previewCamera: { set: next => view.setPreviewCamera(next), get: () => view.getPreviewCamera() },
     show: enterWorkshop,

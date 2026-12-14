@@ -251,10 +251,12 @@
     }
     const hasBody = equipment.has("body");
     const ready = workshop.preview(canvas, equipment, skin);
-    canvas.hidden = !hasBody || !ready;
+    // 몸통이 없어도 장착한 부품이 있으면 바닥에 흩어 놓아 보여 줌
+    const hasParts = equipment.size > 0;
+    canvas.hidden = !hasParts || !ready;
     craftButton.disabled = !hasBody;
     resetButton.disabled = equipment.size === 0 && skin === 0;
-    stage.dataset.preview = hasBody ? (ready ? "ready" : "unavailable") : "empty";
+    stage.dataset.preview = hasParts ? (ready ? "ready" : "unavailable") : "empty";
   }
 
   /** 장착 상태를 작업대에 저장함. 수량과 완성 로봇은 제작 확정 절차에서만 변경함. */
@@ -271,10 +273,6 @@
   /** 부품을 슬롯에 장착함. 이미 있던 부품은 자동으로 교체됨. */
   function equipPart(part, slot) {
     setPending();
-    if (slot.id !== "body" && !equipment.has("body")) {
-      status.textContent = "먼저 몸통을 장착하세요.";
-      return;
-    }
     const replaced = equipment.has(slot.mounts[0]);
     workshop.attachToSlot(equipment, slot, part);
     save(slot.label + " · " + part.label + (replaced ? " 교체" : " 장착"));
@@ -326,7 +324,7 @@
     // 팔은 한쪽씩 장착하므로 한 개만, 이동 장치는 좌우 한 쌍으로 보여 줌
     const mounts = part.fits === "shoulder" ? ["right-shoulder"] : candidates[0].mounts;
     for (const id of mounts) shown.set(id, part.id);
-    const ready = workshop.preview(partCanvas, shown, skin);
+    const ready = workshop.preview(partCanvas, shown, skin, false);
     partCanvas.hidden = !ready;
     const view = partViews[part.fits] ?? partViews.body;
     const side = part.fits === "shoulder" ? 1 : 0;
@@ -358,7 +356,7 @@
     mount = undefined;
     showingSkins = false;
     setPending();
-    save("작업대를 초기화했어요. 몸통부터 장착해 보세요.");
+    save("작업대를 초기화했어요.");
     flyTo(views.overview, true);
   }
 
@@ -387,7 +385,7 @@
     renderRobot();
     renderSelection();
     renderDismantleButton();
-    status.textContent = equipment.has("body") ? "부품을 눌러 장착하거나 해제하세요. 로봇은 끌어서 돌려 볼 수 있어요." : "몸통을 장착해 조립을 시작하세요.";
+    status.textContent = equipment.has("body") ? "부품을 눌러 장착하거나 해제하세요. 로봇은 끌어서 돌려 볼 수 있어요." : "아무 부품이나 장착하세요. 몸통을 달면 부품이 붙어요.";
   }
 
   /** 선택한 완성 로봇을 작업대에 저장하거나 이전 작업대를 복원함. */
@@ -484,7 +482,7 @@
   /** 제작 가능 여부를 확인하고 이름 입력 팝업을 엶. 부품이 모자라면 부족한 목록을 알림. */
   function askCraft() {
     if (!equipment.has("body")) {
-      status.textContent = "먼저 몸통을 장착하세요.";
+      status.textContent = "로봇이 되려면 몸통이 필요해요.";
       return;
     }
     const state = store.sync();

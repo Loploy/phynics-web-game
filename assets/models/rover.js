@@ -12,6 +12,8 @@
     let poseStart;
     let skin = 0;
     let preview;
+    let spread = 0;
+    let spreadFrame = 0;
     let geometry = { ranges: [], transparentRanges: [] };
     const joints = new Map();
     let driving = false;
@@ -206,10 +208,13 @@
     }
 
     /** 기존 WebGL 출력을 제작소의 2D 캔버스에 복사하도록 전환함. */
-    function setPreview(target, equipment, previewSkin) {
+    function setPreview(target, equipment, previewSkin, scatter = true) {
       if (preview && preview.target !== target) resizeObserver.unobserve(preview.target);
       const context = target?.getContext("2d");
-      preview = context ? { target, context, equipment, skin: previewSkin } : undefined;
+      // 같은 캔버스에서 장착만 바뀌면 흩어짐 상태를 이어 가야 몸통이 붙는 연출이 됨
+      const fresh = !preview || preview.target !== target;
+      preview = context ? { target, context, equipment, skin: previewSkin, scatter } : undefined;
+      if (fresh) spread = scatterTarget();
       if (preview) resizeObserver.observe(target);
       assemble();
       return Boolean(renderer && preview);
@@ -256,7 +261,36 @@
     }
 
     /** 장착점과 스킨을 적용한 메시를 만듦. 캠프에서는 같은 조립에 반복 사용함. */
-    function buildGeometry(equipment, skin) {
+    // 몸통이 없을 때 부품이 놓이는 바닥 위치. 붙는 위치와 이 위치 사이를 spread(0~1)로 보간함.
+    const scatterSpots = {
+      neck: [0, 17, -2], "right-shoulder": [30, 8, -4], "left-shoulder": [-30, 8, -4],
+      "right-hip": [14, -8, -10], "left-hip": [-14, -8, -10], back: [-12, -22, -2], ornament: [14, -22, -2]
+    };
+
+    /** 몸통이 없는 작업대 미리보기면 1(흩어짐), 아니면 0(붙음). */
+    function scatterTarget() {
+      return preview?.scatter && preview.equipment.size && !preview.equipment.has("body") ? 1 : 0;
+    }
+
+    /** 흩어짐 값을 목표까지 부드럽게 바꾸며 매 프레임 메시를 다시 만듦. 몸통이 붙을 때와 빠질 때의 연출. */
+    function startSpread(goal) {
+      cancelAnimationFrame(spreadFrame);
+      const from = spread;
+      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520;
+      const start = performance.now();
+      /** 시간에 맞춰 spread를 보간함. */
+      function step(now) {
+        const t = duration ? Math.min(1, (now - start) / duration) : 1;
+        spread = from + (goal - from) * (1 - (1 - t) ** 3);
+        if (preview) uploadGeometry(buildGeometry(preview.equipment, preview.skin, spread));
+        scheduleDraw();
+        if (t < 1 && preview) spreadFrame = requestAnimationFrame(step);
+      }
+      spread = from;
+      step(start);
+    }
+
+    function buildGeometry(equipment, skin, spreadAmount = 0) {
       const palette = skinPalettes[skin].colors;
       const next = { skin, ranges: [], transparentRanges: [], vertices: [] };
       for (const slot of assembly.slots) {
@@ -272,6 +306,8 @@
         if (slot.id === "back" || slot.id === "ornament") {
           at = accessoryMount(slot.id, part.id, equipment.get("body"));
         }
+        const spot = scatterSpots[slot.id];
+        if (spreadAmount && spot) at = at.map((value, index) => value + (spot[index] - value) * spreadAmount);
         const model = globalThis.partModels[part.id];
         mountMesh(next, model, slot.id, at, part.id, palette);
       }
@@ -288,7 +324,9 @@
     /** 작업실 또는 미리보기의 장착 변경을 다음 프레임에 그리도록 예약함. */
     function assemble() {
       if (!preview) poseStart = undefined;
-      uploadGeometry(buildGeometry(preview?.equipment ?? equipped, preview?.skin ?? skin));
+      const goal = scatterTarget();
+      if (goal !== spread) startSpread(goal);
+      uploadGeometry(buildGeometry(preview?.equipment ?? equipped, preview?.skin ?? skin, spread));
       scheduleDraw();
       return Boolean(renderer && equipped.get("right-hip") === "leg");
     }
