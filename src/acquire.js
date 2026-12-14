@@ -148,11 +148,7 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   function describeRun(run) {
     const rewardSeparator = scene ? "\n" : " · ";
     if (run.theme === "spring") {
-      // 칸이 늘어도 한 줄에 들어가도록 등급별 개수로 요약함
-      const balls = grades.gradeIds.filter(id => run.balls.includes(id))
-        .map(id => grades.gradeLabels[id] + " " + run.balls.filter(grade => grade === id).length).join(" · ");
-      return "늘어난 길이 " + run.pulls + "칸 · 탱탱볼 " + run.balls.length + "개"
-        + (balls ? (scene ? "\n" + balls : " (" + balls + ")") : "");
+      return "";
     }
     if (run.theme === "battery") return "충전 " + run.charges + "회 · 현재 등급 " + grades.gradeLabels[run.grade]
       + rewardSeparator + "사용하면 상자 " + acquireBalance.battery.crateCountByGrade[run.grade] + "개";
@@ -297,17 +293,16 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
       collectButton.textContent = collect;
       stepButton.disabled = busy || !rules.canStep(run, acquireBalance);
       collectButton.disabled = busy || !rules.canCollect(run);
-      const lines = [describeRun(run)];
+      const lines = [describeRun(run)].filter(Boolean); // 용수철은 쌓인 탱탱볼이 없으면 빈 줄이 되므로 제외
       const outcome = busy ? undefined : rules.nextOutcome(run, acquireBalance);
-      if (!busy && (!scene || !outcome)) lines.push(describeNext(run, outcome));
-      if (game && active && rules.canStep(run, acquireBalance)) {
-        lines.push("‘" + collect + "’로 마무리하면 소재를 바꿀 수 있어요.");
-      }
+      // 용수철은 더 진행할 수 없을 때의 안내 문구도 넣지 않음
+      if (!busy && (!scene || !outcome) && (outcome || run.theme !== "spring")) lines.push(describeNext(run, outcome));
       info.textContent = lines.join("\n");
       if (scene) renderSceneChances(outcome);
       info.scrollTop = 0;
     }
-    status.textContent = message;
+    // 용수철은 확률 정보만 보이도록 안내·결과 문구를 비움(사용자 지시). 다른 소재는 기존 문구 유지
+    status.textContent = run?.theme === "spring" ? "" : message;
     back.disabled = busy && !labTitle;
   }
 

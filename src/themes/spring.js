@@ -43,7 +43,7 @@
 
   /** 유리 장치 틀, 눈금판, 코일, 받침판을 만듦. 용수철은 위 고정점과 받침판에 이어져 있음. */
   function createView() {
-    const root = add(null, "svg", { class: "spring-root", viewBox: "0 0 320 292" });
+    const root = add(null, "svg", { class: "spring-root", viewBox: "0 0 320 312" });
     root.dataset.view = "spring";
 
     add(root, "rect", { class: "spring-case", x: 30, y: 8, width: 260, height: 242, rx: 22 });
@@ -66,6 +66,9 @@
       add(legend, "circle", { class: "spring-legend-dot", cx: x, cy: 278, r: 6, fill: gradeColors[grade] });
       const name = add(legend, "text", { class: "spring-legend-label", x: x + 11, y: 282 });
       name.textContent = gradeNames[grade];
+      // 등급 이름 바로 밑에 다음 탱탱볼의 등급 확률을 표시함. render에서 단계마다 갱신
+      const chance = add(legend, "text", { class: "spring-legend-chance", x: x - 6, y: 300 });
+      chance.dataset.grade = grade;
     });
 
     const anchor = add(root, "g", { transform: `translate(${centerX} ${anchorY})` });
@@ -149,6 +152,14 @@
       ticks.children[step].classList.toggle("spring-tick-filled", step <= info.steps);
     }
     updateBalls(balls, run, info);
+
+    // 다음 탱탱볼 등급 확률(성공했을 때 기준): 현재 단계 가중치를 합 100으로 환산. 끝 단계는 표시하지 않음
+    const weights = info.balance.ballGradeWeights[info.steps];
+    const total = weights?.reduce((sum, weight) => sum + weight, 0);
+    for (const chance of root.querySelectorAll(".spring-legend-chance")) {
+      const index = info.gradeIds.indexOf(chance.dataset.grade);
+      chance.textContent = weights ? Math.round(weights[index] / total * 1000) / 10 + "%" : "";
+    }
 
     // 연속으로 빈 결과가 나와도 바구니 떨림을 처음부터 재생함.
     if (root.dataset.event === "empty") {

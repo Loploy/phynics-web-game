@@ -276,7 +276,7 @@
   function loadMesh(folder) {
     return new Promise(resolve => {
       const script = document.createElement("script");
-      script.src = `${modelsPath}${folder}/mesh.js`;
+      script.src = `${modelsPath}${folder}/mesh.js?v=straight1`;
       script.addEventListener("load", resolve, { once: true });
       script.addEventListener("error", resolve, { once: true });
       document.head.append(script);

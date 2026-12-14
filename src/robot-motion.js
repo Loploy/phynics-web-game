@@ -51,7 +51,24 @@
 
   // 부품 id별 덮어쓰기. 예: "robot-arm": { wave: { lift: 10, side: -60 }, cheer: { spread: -120 } }
   // 어색한 부품을 화면으로 보고 하나씩 채워 넣음. 지금은 모두 기본값을 씀.
-  const partMotionOverrides = {};
+  // 기본 모양이 굽어 있거나 팔꿈치가 짧은 부품은 기본 값으로 흔들면 손이 몸 옆에 뭉쳐 보임.
+  // 팔을 위로 곧게 들고 손목만 흔들도록 값을 줌(임시. 모델이 곧게 수정되면 다시 맞춤).
+  const raisedWave = { lift: 0, side: -140, sway: 3, elbow: 0, elbowSwing: 25 };
+  const partMotionOverrides = {
+    "robot-arm": { wave: raisedWave },
+    "claw": { wave: raisedWave },
+    "rescue-cradle": { wave: raisedWave },
+  };
+
+  // 팔이 아니라 센서·장비 부품이라 흔들거나 만세를 하면 어색한 부품. 팔 동작에서 제외함.
+  const nonArmParts = new Set([
+    "sensor", "lidar", "conversation", "thermal", "airflow", "camera-light", "fluid-pump",
+  ]);
+
+  /** 어깨 슬롯에 달린 부품이 팔 동작(흔들기·만세)을 할 수 있는지. */
+  function isArm(equipped, slot) {
+    return equipped.has(slot) && !nonArmParts.has(equipped.get(slot));
+  }
 
   // 손 흔들기에 어울리는 순서(앞일수록 우선). 손이 길고 눈에 띄는 팔을 앞에 둠.
   // 좌우 어깨에 서로 다른 부품이 달려 있으면 이 목록에서 더 앞선 쪽이 흔듦. 목록에 없으면 가장 뒤.
@@ -80,14 +97,14 @@
       const index = waveRank.indexOf(part);
       return index < 0 ? waveRank.length : index;
     };
-    const candidates = ["left-shoulder", "right-shoulder"].filter(slot => equipped.has(slot));
+    const candidates = ["left-shoulder", "right-shoulder"].filter(slot => isArm(equipped, slot));
     return candidates.reduce((best, slot) =>
       best === undefined || rank(equipped.get(slot)) < rank(equipped.get(best)) ? slot : best, undefined);
   }
 
   /** 터치 때 보여 줄 동작을 무작위로 고름. 팔이 없으면 팔이 필요한 동작은 제외함. */
   function pickTouchAction(equipped) {
-    const hasArm = ["left-shoulder", "right-shoulder"].some(slot => equipped.has(slot));
+    const hasArm = ["left-shoulder", "right-shoulder"].some(slot => isArm(equipped, slot));
     const usable = touchActions.filter(action => hasArm || !action.needsArm);
     return usable[Math.floor(Math.random() * usable.length)];
   }
@@ -141,7 +158,7 @@
       // 주기마다 팔을 들어 올림. 위에서도 머리 양쪽에 여유를 두고 V자 유지. 팔마다 자기 부품 값을 씀
       const pose = [];
       for (const slot of ["left-shoulder", "right-shoulder"]) {
-        if (!equipped.has(slot)) continue;
+        if (!isArm(equipped, slot)) continue;
         const v = motionValues(equipped.get(slot), "cheer");
         const lift = (1 - Math.cos(t * fullTurn / v.period)) * .5;
         pose.push([slot, "base", v.shoulder], [slot, "side", v.spread - lift * v.spreadLift],

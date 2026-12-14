@@ -27,6 +27,9 @@
 #acquire .acquire-stage { block-size: clamp(185px, 44vh, 420px); block-size: clamp(185px, 44dvh, 420px); cursor: default; }
 #acquire .acquire-stage:has(.spring-root) { cursor: pointer; }
 
+/* 확률 줄을 가운데에 둠 */
+#acquire .acquire-info { text-align: center; }
+
 /* 문구 영역 높이를 고정해 단계와 결과가 바뀌어도 무대·버튼이 움직이지 않음 */
 #acquire .acquire-info, #acquire .acquire-status {
   display: block;

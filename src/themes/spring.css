@@ -42,6 +42,7 @@
 .spring-ball-glint { fill: none; stroke: #fffc; stroke-width: 1.6; stroke-linecap: round; }
 .spring-legend-dot { stroke: #3f5a4f; stroke-width: 1.2; }
 .spring-legend-label { fill: #2f463c; font-size: 11px; font-weight: 800; }
+.spring-legend-chance { fill: #1f362c; font-size: 14px; font-weight: 900; }
 
 .spring-ball-new { animation: spring-drop 440ms both; }
 .spring-root[data-event="empty"] .spring-basket { animation: spring-rattle 300ms ease-out; }

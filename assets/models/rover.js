@@ -543,7 +543,7 @@
         pivot=[0,center[1],center[2]];
         shift=[0,y-center[1],z-center[2]];
         spin=a-trackPoint(start)[2];
-      } else if (byId.get(part)?.articulated || ["arm","robot-arm","claw","spider","leg"].includes(part)) {
+      } else if (byId.get(part)?.articulated || ["arm","robot-arm","claw","rescue-cradle","spider","leg"].includes(part)) {
         const angle=joints.get(slotId) ?? {};
         base=(angle.base ?? 0)*Math.PI/180;
         const hingeZ=part==="leg" ? -13 : part==="arm" ? -11.6 : -11;

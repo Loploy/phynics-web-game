@@ -91,6 +91,20 @@
   }
 
   /**
+   * 용수철의 다음 탱탱볼 등급 확률(백분율). 다음 당기기가 성공했을 때를 전제로 한 값이며
+   * ballGradeWeights의 현재 단계 줄을 합 100으로 환산함. 더 진행할 수 없으면 undefined
+   *
+   * @returns {Object<string, number>|undefined} 등급 ID → 확률(소수 첫째 자리 반올림)
+   * 사용처: acquire.js 용수철 진행 표시
+   */
+  function nextBallGradeChances(run, balance, gradeIds) {
+    if (run.theme !== "spring" || !canStep(run, balance)) return undefined;
+    const weights = balance.spring.ballGradeWeights[stepsDone(run)];
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    return Object.fromEntries(gradeIds.map((id, i) => [id, Math.round(weights[i] / total * 1000) / 10]));
+  }
+
+  /**
    * 풍선 상자 획득 확률(백분율). 누른 횟수(유지 포함) 기준이며 표 끝을 넘으면 마지막 값을 유지함
    *
    * @param {number} clicks 이번 클릭을 포함한 누른 횟수(1부터)
@@ -187,5 +201,5 @@
     return candidates.length ? pick(candidates, rng).id : undefined;
   }
 
-  return { themes, startRun, stepsDone, canStep, nextBreakPercent, nextOutcome, batteryGrade, acquireChance, canCollect, step, collect, drawPart };
+  return { themes, startRun, stepsDone, canStep, nextBreakPercent, nextOutcome, nextBallGradeChances, batteryGrade, acquireChance, canCollect, step, collect, drawPart };
 });

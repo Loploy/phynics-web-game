@@ -408,6 +408,8 @@
   paint-order: stroke;
 }
 
+#camp-acquire .acquire-info { text-align: center; }
+
 #camp-acquire :is(.acquire-info, .acquire-status) {
   min-height: 0;
   margin: 0;
