@@ -146,7 +146,7 @@
   position: absolute;
   inset: 9px 10px;
   display: grid;
-  grid-template-areas: "back neck ornament" "right-arm . left-arm" "right-hip body left-hip";
+  grid-template-areas: "neck . ornament" "right-arm . left-arm" "back body left-hip";
   grid-template-columns: 54px 54px 54px;
   grid-template-rows: repeat(3, 1fr);
   justify-content: space-between;
@@ -179,7 +179,7 @@
   border-radius: 4px; background: #0e1a16cc; color: #bfd0c4; font-size: 9px; line-height: 1.2;
 }
 #camp-workshop-slots button[data-mount="back"] { grid-area: back; }
-#camp-workshop-slots button[data-mount="neck"] { grid-area: neck; align-self: start; }
+#camp-workshop-slots button[data-mount="neck"] { grid-area: neck; }
 #camp-workshop-slots button[data-mount="ornament"] { grid-area: ornament; }
 #camp-workshop-slots button[data-mount="right-shoulder"] { grid-area: right-arm; }
 #camp-workshop-slots button[data-mount="left-shoulder"] { grid-area: left-arm; }
