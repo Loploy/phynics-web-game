@@ -15,7 +15,6 @@
     capturesPerFrame: 3, // 캐시가 비었을 때 한 화면 갱신에서 수행할 합성 횟수
     pauseAfterSeconds: [5, 12],
     exitSpeedPxPerSecond: 16, // 제작소에서 막 나온 로봇은 일반 순찰보다 천천히 걸어 나옴
-    exitFadeSeconds: 1.1, // 문 안쪽 어둠에서 서서히 모습이 드러나는 시간
     exitClearAt: .4, // 문에서 이만큼 걸어 나오면 셔터를 닫기 시작함(0~1)
     waveSeconds: 1.4 // 터치 후 정지해 동작을 기다리는 기본 시간. 실제 동작 길이는 동작마다 다름(robot-motion.js touchActions)
   };
@@ -244,8 +243,12 @@
           continue;
         }
         const p = emerge ? emerge.pos : at(actor.distance);
-        if (emerge) actor.element.style.opacity = emerge.alpha;
+        if (emerge) actor.element.style.opacity = 1;
         place(actor.element, p.x / width * 100, p.y / height * 100);
+        // 문 앞에 서 있는 로봇이 건물에 가려지지 않도록 건물보다 앞 깊이를 줌(건물 지면 y보다 약간 크게)
+        if (emerge?.depthY !== undefined) {
+          actor.element.style.setProperty("--depth", 1 + Math.round(Math.max(p.y / height * 100, emerge.depthY + .3) * 10));
+        }
         const sprite = spriteFor(actor);
         if (!sprite || sprite === actor.lastSprite) continue;
         actor.context ??= actor.canvas.getContext("2d");
@@ -310,19 +313,24 @@
     }
 
     /**
-     * 제작소 문에서 나오는 로봇을 한 프레임 진행함. 문 위치에서 가장 가까운 순찰로까지 천천히 걸어가고,
-     * 도착하면 일반 순찰로 합류함. 문이 열릴 때까지(release 전)는 움직이지 않고 숨어 있음.
+     * 제작소 문에서 나오는 로봇을 한 프레임 진행함. reveal 전에는 숨어 있고, reveal 뒤 walk 전까지는
+     * 문 앞에 정면을 보고 서 있음. walk가 시작되면 가장 가까운 순찰로까지 천천히 걸어가 일반 순찰로 합류함.
      */
     function stepEmerge(actor, dt) {
       const e = actor.emerge;
       if (!e.pos) return;
+      if (!e.walking) {
+        // 서서 기다리는 중: 정면을 보고 걸음을 멈춤
+        const front = wrap(0 - actor.heading + Math.PI, fullTurn) - Math.PI;
+        actor.heading += Math.max(-dt * 4, Math.min(dt * 4, front));
+        actor.strideWeight += Math.max(-dt * 6, Math.min(dt * 6, -actor.strideWeight));
+        return;
+      }
       const total = Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y);
       const shift = Math.min(total - e.travelled, settings.exitSpeedPxPerSecond * dt);
       e.travelled += shift;
-      e.time += dt;
       const t = total ? e.travelled / total : 1;
       e.pos = { x: e.from.x + (e.to.x - e.from.x) * t, y: e.from.y + (e.to.y - e.from.y) * t };
-      e.alpha = Math.min(1, e.time / settings.exitFadeSeconds);
       // 가는 방향을 바라보고 걸음 자세를 이어 감(순찰과 같은 환산식)
       const direction = Math.atan2(e.from.x - e.to.x, (e.to.y - e.from.y) / Math.sin(settings.pitch));
       const angle = wrap(direction - actor.heading + Math.PI, fullTurn) - Math.PI;
@@ -348,21 +356,35 @@
     }
 
     /**
-     * 숨어 있던 로봇을 문 위치에서 걸어 나오게 함
+     * 숨어 있던 로봇을 문 앞에 보이게 함(서서 기다리는 상태). 셔터가 열리기 시작하면 호출함
      *
      * @param {string} id 로봇 id
      * @param {{x:number,y:number}|null} door 문 앞 지면 위치(scene 기준 CSS px). null이면 바로 순찰에 합류
+     * @param {number} [depthY] 건물의 지면 y(scene 높이 대비 %). 이보다 앞 깊이로 그려 건물에 가려지지 않게 함
+     */
+    function reveal(id, door, depthY) {
+      const actor = actors.find(item => item.id === id && item.emerge);
+      if (!actor) return;
+      const from = door ?? at(actor.distance);
+      const target = nearest(from.x, from.y);
+      Object.assign(actor.emerge, { from, to: target, target, pos: from, travelled: 0, walking: !door, depthY });
+      syncLoop();
+    }
+
+    /**
+     * 서 있던 로봇이 순찰로를 향해 걸어 나오기 시작함
+     *
+     * @param {string} id 로봇 id
      * @param {Function} onClear 문에서 충분히 벗어났을 때 호출(셔터 닫기용)
      */
-    function release(id, door, onClear) {
+    function walk(id, onClear) {
       const actor = actors.find(item => item.id === id && item.emerge);
       if (!actor) {
         onClear?.();
         return;
       }
-      const from = door ?? at(actor.distance);
-      const target = nearest(from.x, from.y);
-      Object.assign(actor.emerge, { from, to: target, target, pos: from, alpha: 0, time: 0, travelled: 0, onClear });
+      actor.emerge.walking = true;
+      actor.emerge.onClear = onClear;
       syncLoop();
     }
 
@@ -470,7 +492,7 @@
           const distance = first ? length * (index + .23) / shown.length : spawnDistance();
           const added = add(robot, distance);
           // 방금 제작한 로봇은 움직임 줄이기가 꺼져 있을 때만 제작소 문에서 나오도록 숨겨 둠
-          if (robot.id === emergeId && !reducedMotion.matches) added.emerge = { pos: undefined, alpha: 0 };
+          if (robot.id === emergeId && !reducedMotion.matches) added.emerge = { pos: undefined };
           actors.push(added);
         } else {
           actor.model = loadModel(robot);
@@ -493,7 +515,7 @@
       render();
       syncLoop();
     });
-    return { sync, release, maxRobots: settings.maxRobots };
+    return { sync, reveal, walk, maxRobots: settings.maxRobots };
   }
 
   window.PhynicsCampPatrol = { create };

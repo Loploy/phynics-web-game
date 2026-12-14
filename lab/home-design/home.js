@@ -15,7 +15,8 @@
     // 제작소 문 연출 타이밍(ms). 사용자 요청: 홈에 도착해 잠시 뒤 천천히 열리고 천천히 나옴
     doorDelayMs: 1600, // 캠프에 돌아온 뒤 문이 열리기 시작하기까지 기다리는 시간
     doorOpenMs: 2600, // 셔터가 완전히 올라가는 시간(home.css --door-ms와 같이 씀)
-    doorReleaseAt: .72, // 셔터가 이만큼 열리면 로봇이 모습을 드러내며 걷기 시작함(0~1)
+    doorRevealAt: .3, // 셔터가 이만큼 열리면 문 안에 서 있는 로봇이 보이기 시작함(0~1)
+    doorStandMs: 900, // 셔터가 다 열린 뒤 로봇이 서서 기다리는 시간
     doorCloseMs: 1800, // 로봇이 나간 뒤 셔터가 닫히는 시간
     entryMs: 520,
     speed: 26, // SVG 지도 좌표 기준 초당 이동 거리
@@ -226,14 +227,15 @@
 
   /**
    * 방금 제작한 로봇이 제작소 문에서 나오는 연출
-   * 캠프에 돌아온 뒤 잠시 기다렸다가 셔터가 천천히 열리고, 로봇이 걸어 나오면 셔터가 다시 닫힘
+   * 캠프에 돌아온 뒤 잠시 기다렸다가 셔터가 천천히 열리고, 열리는 중에 안에 서 있는 로봇이 보이며,
+   * 다 열린 뒤 잠시 서 있다가 걸어 나오면 셔터가 다시 닫힘
    * 문 위치는 건물 그림 안의 문 좌표(viewBox 132×112의 x 66.5, 바닥 y 99)에서 화면 좌표로 환산함
    */
   function playEmerge(id) {
     const building = scene.querySelector('[data-building="workshop"]');
     const art = building?.querySelector(".building-art");
     if (!art) {
-      campPatrol.release(id, null);
+      campPatrol.reveal(id, null);
       return;
     }
     const overlay = document.createElementNS(svgNamespace, "svg");
@@ -265,7 +267,9 @@
       setTimeout(() => overlay.remove(), settings.doorCloseMs + 100);
     };
     setTimeout(() => overlay.classList.add("is-open"), settings.doorDelayMs);
-    setTimeout(() => campPatrol.release(id, door, finish), settings.doorDelayMs + settings.doorOpenMs * settings.doorReleaseAt);
+    const depthY = parseFloat(building.style.getPropertyValue("--y"));
+    setTimeout(() => campPatrol.reveal(id, door, depthY), settings.doorDelayMs + settings.doorOpenMs * settings.doorRevealAt);
+    setTimeout(() => campPatrol.walk(id, finish), settings.doorDelayMs + settings.doorOpenMs + settings.doorStandMs);
   }
 
   /** 현재 경로 위치에 로봇의 접지점과 가벼운 보행 동작을 적용함. */
