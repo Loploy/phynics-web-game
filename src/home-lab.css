@@ -561,3 +561,10 @@ body:has(#camp-game:not([hidden])) :is(#dispatch-missions, #dispatch-dialog) but
   .camp-sale-display { height: 64px; }
   .camp-sale-chart svg { height: 28px; }
 }
+
+/* 이동 장치(다리·바퀴 등)는 부품 1개가 좌우 한 쌍이라 같은 그림을 나란히 두 개 보여 줌 */
+.camp-pair-thumb { display: flex; align-items: center; justify-content: center; gap: 1px; width: 100%; height: 100%; min-height: 0; }
+.camp-pair-thumb img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: contain; }
+.camp-pair-thumb img:last-child { transform: scaleX(-1); }
+#camp-robot-parts .camp-pair-thumb { width: 34px; height: 34px; }
+#camp-robot-parts .camp-pair-thumb img { width: auto; height: 100%; }

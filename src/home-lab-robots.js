@@ -19,13 +19,25 @@
   let selected;
   let returnFocus;
 
-  /** 기존 3D 모델을 렌더한 썸네일을 부품과 로봇 카드에 사용함. */
+  /**
+   * 기존 3D 모델을 렌더한 썸네일을 부품과 로봇 카드에 사용함.
+   * 다리·바퀴 같은 이동 장치는 부품 1개가 좌우 한 쌍으로 붙으므로 같은 그림을 좌우 반전해 두 개 보여 줌.
+   */
   function thumbnail(id) {
-    const image = document.createElement("img");
     const folder = gameBalance.freePartIds.includes(id) ? "humanoid/" + id : id;
-    image.src = "assets/models/" + folder + "/thumbnail.png";
-    image.alt = "";
-    return image;
+    /** 썸네일 이미지 한 장을 만듦. */
+    function image() {
+      const element = document.createElement("img");
+      element.src = "assets/models/" + folder + "/thumbnail.png";
+      element.alt = "";
+      return element;
+    }
+    if (parts.find(part => part.id === id)?.fits !== "hip") return image();
+    const pair = document.createElement("span");
+    pair.className = "camp-pair-thumb";
+    pair.title = "한 쌍";
+    pair.append(image(), image());
+    return pair;
   }
 
   /** 완성 로봇과 독립적인 작업대 기록을 목록으로 반환함. */

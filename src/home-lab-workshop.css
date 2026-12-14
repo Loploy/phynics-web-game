@@ -254,7 +254,7 @@
 #camp-workshop-inventory button[data-grade="fine"] { --part-edge: #79ae7c; }
 #camp-workshop-inventory button[data-grade="rare"] { --part-edge: #85b6e4; }
 #camp-workshop-inventory button[data-grade="legend"] { --part-edge: #e0b269; }
-#camp-workshop-inventory button span:not(.camp-skin-swatch) {
+#camp-workshop-inventory button span:not(.camp-skin-swatch, .camp-pair-thumb) {
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
