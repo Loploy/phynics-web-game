@@ -16,13 +16,13 @@
   <link rel="stylesheet" href="src/ui-config.css">
   <link rel="stylesheet" href="src/loading.css?v=loading20">
   <link rel="stylesheet" href="src/styles.css?v=acquire5">
-  <link rel="stylesheet" href="src/acquire.css?v=acquire2">
+  <link rel="stylesheet" href="src/acquire.css?v=camp-activities1">
   <link rel="stylesheet" href="src/mascots.css?v=mascot3">
   <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
-  <link rel="stylesheet" href="src/home-lab.css?v=home-buildings1">
+  <link rel="stylesheet" href="src/home-lab.css?v=camp-activities1">
   <link rel="stylesheet" href="src/home-lab-workshop.css?v=home-buildings1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
@@ -105,14 +105,14 @@
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
   <script src="src/robot-motion.js?v=motion7" defer></script>
   <script src="src/app.js?v=integrated6" defer></script>
-  <script src="src/acquire.js?v=acquire1" defer></script>
-  <script src="src/game.js?v=acquire1" defer></script>
+  <script src="src/acquire.js?v=camp-activities1" defer></script>
+  <script src="src/game.js?v=camp-activities1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=home-buildings1" defer></script>
   <script src="src/home-lab-workshop.js?v=home-buildings1" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
-  <script src="src/home-lab.js?v=home-buildings1" defer></script>
+  <script src="src/home-lab.js?v=camp-activities1" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -166,6 +166,114 @@
       </div>
     </section>
     <section id="home-lab" aria-label="로봇 캠프 시안" hidden>
+      <div id="camp-activities" class="camp-building-view" hidden>
+        <section id="camp-acquire" class="camp-activity" data-lab-title="부품 획득" aria-labelledby="camp-acquire-title" hidden>
+          <header class="camp-building-header">
+            <button id="camp-acquire-back" type="button">
+              <span aria-hidden="true">←</span>
+              <span id="camp-acquire-back-label" class="visually-hidden">캠프로 돌아가기</span>
+            </button>
+            <h1 id="camp-acquire-title" tabindex="-1">부품 획득</h1>
+          </header>
+          <div id="camp-acquire-content" class="camp-acquire-content">
+            <div id="camp-acquire-lab-controls" class="acquire-lab-controls" hidden>
+              <fieldset id="camp-acquire-materials" class="acquire-materials" aria-label="실험 소재">
+                <label><input class="visually-hidden" type="radio" name="camp-acquire-material" value="spring" checked><span>용수철</span></label>
+                <label><input class="visually-hidden" type="radio" name="camp-acquire-material" value="battery"><span>배터리</span></label>
+                <label><input class="visually-hidden" type="radio" name="camp-acquire-material" value="balloon"><span>풍선</span></label>
+              </fieldset>
+              <fieldset id="camp-acquire-balloon-slots" class="acquire-balloon-slots" aria-label="풍선의 시작 부위" hidden>
+                <div id="camp-acquire-balloon-chips" class="acquire-balloon-chips"></div>
+              </fieldset>
+            </div>
+            <div id="camp-acquire-play" class="camp-acquire-play" hidden>
+              <div id="camp-acquire-stage" class="acquire-stage" aria-hidden="true"></div>
+              <output id="camp-acquire-info" class="acquire-info" aria-live="polite"></output>
+            </div>
+            <section id="camp-acquire-inventory-view" class="acquire-inventory-view" aria-label="보관함" hidden>
+              <label class="acquire-filter">부위
+                <select id="camp-acquire-inventory-filter"><option value="">전체</option></select>
+              </label>
+              <p id="camp-acquire-inventory-empty" class="acquire-empty"></p>
+              <div id="camp-acquire-inventory"></div>
+            </section>
+          </div>
+          <footer id="camp-acquire-footer" class="acquire-footer">
+            <p id="camp-acquire-status" class="acquire-status" role="status"></p>
+            <div id="camp-acquire-actions" class="acquire-actions" hidden>
+              <button id="camp-acquire-step" class="camp-primary" type="button">당기기</button>
+              <button id="camp-acquire-collect" type="button">놓기</button>
+            </div>
+            <div class="acquire-utilities">
+              <button id="camp-acquire-show-inventory" type="button">보관함</button>
+              <button id="camp-acquire-open-crate" type="button" aria-haspopup="dialog" aria-controls="camp-acquire-crate-picker">
+                상자 열기 <span id="camp-acquire-crates" class="acquire-crates">0</span>
+              </button>
+            </div>
+          </footer>
+          <dialog id="camp-acquire-crate-picker" class="camp-dialog" aria-labelledby="camp-acquire-crate-title">
+            <h2 id="camp-acquire-crate-title">상자 열기</h2>
+            <div id="camp-acquire-crate-options" class="acquire-crate-grid"></div>
+            <p id="camp-acquire-reward" role="status"></p>
+            <form class="acquire-crate-actions" method="dialog">
+              <button id="camp-acquire-crate-close" type="submit" autofocus>닫기</button>
+              <button id="camp-acquire-open-all" class="camp-primary" type="button">모두 열기</button>
+            </form>
+          </dialog>
+        </section>
+        <section id="camp-game" class="camp-activity" aria-labelledby="camp-game-title" hidden>
+          <header class="camp-building-header">
+            <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>
+            <h1 id="camp-game-title" tabindex="-1">게임</h1>
+          </header>
+          <ul class="camp-building-scroll camp-game-list" aria-label="미니게임">
+            <li>
+              <button id="camp-dispatch-open" class="camp-game-card" type="button" aria-haspopup="dialog" aria-controls="dispatch-missions">
+                <svg class="camp-game-thumb" viewBox="0 0 84 84" aria-hidden="true">
+                  <path class="camp-game-map" d="M-8 22 22 8l22 12 22-12 26 15M-8 39l30-14 22 12 22-12 26 15M-8 56l30-14 22 12 22-12 26 15M-8 73l30-14 22 12 22-12 26 15"/>
+                  <path d="M16 62h14l9-13h14l8-15" fill="none" stroke="#f5ce92" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+                  <circle cx="16" cy="62" r="4" fill="#f4a567"/>
+                  <path d="M60 46V20l16 5-16 5" fill="#f4a567" stroke="#f5ead2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <use href="#icon-robot" x="23" y="20" width="30" height="30"/>
+                </svg>
+                <span class="camp-game-reward"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg>미션 점수</span>
+                <span class="camp-game-label"><strong>파견하기</strong><span aria-hidden="true">›</span></span>
+              </button>
+            </li>
+            <li class="camp-game-card camp-game-soon">
+              <svg class="camp-game-thumb" viewBox="0 0 84 84" aria-hidden="true">
+                <path d="M-4 77 22 47l11 12 19-24 36 40M-4 62l22-23m34 25 15-16" fill="none" stroke="#789486" stroke-width="2"/>
+                <circle cx="47" cy="33" r="14" fill="#583e31" stroke="#e7c09b" stroke-width="2"/>
+                <circle cx="47" cy="33" r="7" fill="none" stroke="#e7c09b" stroke-width="2"/>
+                <circle cx="47" cy="33" r="2.5" fill="#f4a567"/>
+              </svg>
+              <span class="camp-game-reward"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/></svg>코인 예정</span>
+              <span class="camp-game-label"><small>준비 중</small><strong>미션 도전</strong></span>
+            </li>
+            <li class="camp-game-card camp-game-soon">
+              <svg class="camp-game-thumb" viewBox="0 0 84 84" aria-hidden="true">
+                <path d="M0 66q7-5 14 0t14 0 14 0 14 0 14 0 14 0M0 76q7-5 14 0t14 0 14 0 14 0 14 0 14 0" fill="none" stroke="#789e92" stroke-width="2"/>
+                <path d="m15 38 27-19h13v14m0 16v10" fill="none" stroke="#e7c09b" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="50" y="33" width="10" height="16" rx="5" fill="#f4a567" stroke="#f5ead2" stroke-width="2"/>
+                <path d="M50 41h10" stroke="#31544c" stroke-width="2"/>
+              </svg>
+              <span class="camp-game-reward"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg>부품 예정</span>
+              <span class="camp-game-label"><small>준비 중</small><strong>부품 낚시</strong></span>
+            </li>
+          </ul>
+        </section>
+        <nav class="camp-activity-nav" aria-label="게임 메뉴">
+          <button type="button" data-camp-action="acquire">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg>부품 획득
+          </button>
+          <button type="button" data-camp-action="home" class="camp-activity-home">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg></span>홈
+          </button>
+          <button type="button" data-camp-action="game">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pad"/></svg>게임
+          </button>
+        </nav>
+      </div>
       <section id="camp-robots" class="camp-building-view" aria-labelledby="camp-robots-title" hidden>
         <header class="camp-building-header">
           <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>

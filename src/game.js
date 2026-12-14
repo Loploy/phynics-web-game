@@ -49,6 +49,7 @@
   const dispatchMissions = document.querySelector("#dispatch-missions");
   const dispatchOpen = document.querySelector("#dispatch-open");
   const dispatchCount = document.querySelector("#dispatch-count");
+  let dispatchReturn = dispatchOpen;
   const tabButtons = [...document.querySelectorAll("#game-tabs button")];
   let robotSerial = 0;
 
@@ -264,10 +265,21 @@
     return entry;
   }
 
-  /** 미니게임 탭의 파견 카드를 눌러 미션 목록을 엶 */
-  function openDispatchMissions() {
+  /** 파견 카드를 기억하고 기존 미션 목록을 엶 */
+  function openDispatchMissions(opener) {
+    dispatchReturn = opener;
     renderDispatchList();
     dispatchMissions.showModal();
+  }
+
+  /** 일반 게임의 파견 카드에서 미션 목록을 엶 */
+  function openGameDispatch() {
+    openDispatchMissions(dispatchOpen);
+  }
+
+  /** 미션 목록을 닫으면 진입한 파견 카드로 초점을 돌려줌 */
+  function focusDispatchCard() {
+    dispatchReturn.focus();
   }
 
   /** 파견 미션 카드 목록을 그림: 카드마다 미션 이름, 필요한 능력, 이번 접속 최고점 */
@@ -336,8 +348,9 @@
   });
   robotsButton.addEventListener("click", openRobotList);
   robotList.addEventListener("close", () => robotsButton.focus());
-  dispatchOpen.addEventListener("click", openDispatchMissions);
-  dispatchMissions.addEventListener("close", () => dispatchOpen.focus());
+  dispatchOpen.addEventListener("click", openGameDispatch);
+  dispatchMissions.addEventListener("close", focusDispatchCard);
+  window.PhynicsDispatch = { open: openDispatchMissions };
   // 장착이 바뀌면 부품 선택 팝업이 닫히므로 그때 제작 버튼 상태를 갱신함.
   document.querySelector("#part-picker").addEventListener("close", refreshActions);
 })();

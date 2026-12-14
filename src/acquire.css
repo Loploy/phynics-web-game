@@ -96,20 +96,20 @@
 .acquire-inventory-group { margin-block: 16px; }
 .acquire-inventory-group h3 { margin: 0 0 8px; color: var(--acquire-grade); font-size: 1rem; }
 
-#acquire-crate-picker { overflow: auto; }
-#acquire-crate-options, .acquire-inventory-grid {
+:is(#acquire-crate-picker, #camp-acquire-crate-picker) { overflow: auto; }
+:is(#acquire-crate-options, #camp-acquire-crate-options), .acquire-inventory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
   gap: 8px;
 }
 .acquire-inventory-grid { margin: 0; padding: 0; list-style: none; }
-#acquire-crate-options {
+:is(#acquire-crate-options, #camp-acquire-crate-options) {
   max-block-size: min(48svh, 23rem);
   padding: 6px;
   overflow: auto;
   overscroll-behavior: contain;
 }
-#acquire-reward {
+:is(#acquire-reward, #camp-acquire-reward) {
   block-size: 3em;
   margin: 8px 0;
   overflow: auto;
@@ -143,19 +143,19 @@
     linear-gradient(#f9e0a5, #f9e0a5) center / 8px 11px no-repeat,
     linear-gradient(#b58a4c 45%, #76502e 45% 55%, #9b713d 55%);
 }
-#acquire .grade-common, #acquire-crate-picker .grade-common { --acquire-grade: var(--grade-common); }
-#acquire .grade-fine, #acquire-crate-picker .grade-fine { --acquire-grade: var(--grade-fine); }
-#acquire .grade-rare, #acquire-crate-picker .grade-rare { --acquire-grade: var(--grade-rare); }
-#acquire .grade-legend, #acquire-crate-picker .grade-legend { --acquire-grade: var(--grade-legend); }
+:is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-common { --acquire-grade: var(--grade-common); }
+:is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-fine { --acquire-grade: var(--grade-fine); }
+:is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-rare { --acquire-grade: var(--grade-rare); }
+:is(#acquire, #acquire-crate-picker, #camp-acquire) .grade-legend { --acquire-grade: var(--grade-legend); }
 .acquire-part-card img { inline-size: 48px; block-size: 48px; object-fit: contain; }
 .acquire-part-card small { color: var(--acquire-grade); font-weight: 700; }
 .acquire-quantity { color: var(--muted); font-variant-numeric: tabular-nums; }
-#acquire-crate-options .acquire-part-card.grade-legend {
+:is(#acquire-crate-options, #camp-acquire-crate-options) .acquire-part-card.grade-legend {
   border-width: 2px;
   background: color-mix(in srgb, var(--grade-legend) 18%, var(--surface));
   box-shadow: 0 0 8px #ffc85788;
 }
-#acquire-crate-options .acquire-part-card.grade-legend small { font-size: .9em; }
+:is(#acquire-crate-options, #camp-acquire-crate-options) .acquire-part-card.grade-legend small { font-size: .9em; }
 
 /* 실제 획득 등급의 빛을 보여 줌. 전설은 빛을 더 강하고 길게 표시함 */
 .acquire-crate[data-reveal-grade="common"] { --reveal-color: var(--grade-common); }
