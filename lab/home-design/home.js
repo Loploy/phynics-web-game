@@ -43,6 +43,9 @@
   const toast = document.querySelector("#toast");
   const arrivalLight = document.querySelector("#arrival-light");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const embedded = window.parent !== window && new URLSearchParams(location.search).get("embedded") === "1";
+  const origin = window.location.origin;
+  const targetOrigin = origin === "null" ? "*" : origin;
   let entryTimer;
   let toastTimer;
   let activeBuilding;
@@ -65,10 +68,25 @@
     element.style.setProperty("--depth", 1 + Math.round(y * 10));
   }
 
-  /** 건물 입구 강조와 이름 토스트를 재생함. 연속 탭은 마지막 건물을 표시함. */
+  /** 연결된 캠프의 이동을 부모 게임 화면에 전달함. */
+  function requestNavigation(action) {
+    window.parent.postMessage({ type: "home-lab:action", action }, targetOrigin);
+  }
+
+  /** 마지막으로 누른 버튼의 토스트를 잠시 표시함. */
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.classList.add("has-message");
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("has-message");
+      toast.textContent = "";
+    }, settings.toastMs);
+  }
+
+  /** 독립 시안에서는 건물 입구 강조와 이름 토스트를 재생함. */
   function enterBuilding(building, button) {
     clearTimeout(entryTimer);
-    clearTimeout(toastTimer);
     activeBuilding?.classList.remove("is-entering");
     arrivalLight.classList.remove("is-lit");
     arrivalLight.style.left = `${building.x}%`;
@@ -78,16 +96,11 @@
     activeBuilding = button;
     button.classList.add("is-entering");
     arrivalLight.classList.add("is-lit");
-    toast.textContent = `${building.name} 입장`;
-    toast.classList.add("has-message");
+    showToast(`${building.name} 입장`);
     entryTimer = setTimeout(() => {
       button.classList.remove("is-entering");
       arrivalLight.classList.remove("is-lit");
     }, settings.entryMs);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove("has-message");
-      toast.textContent = "";
-    }, settings.toastMs);
   }
 
   /** 건물 두께와 출입구가 그려진 버튼을 무대에 배치함. */
@@ -102,7 +115,11 @@
     label.className = "building-label";
     label.append(building.name, icon("#i-door"));
     button.append(art, label);
-    button.addEventListener("click", () => enterBuilding(building, button));
+    button.addEventListener("click", () => {
+      if (!embedded) enterBuilding(building, button);
+      else if (building.id === "workshop" || building.id === "storage") requestNavigation("game");
+      else showToast("준비 중");
+    });
     place(button, building.x, building.y);
     scene.append(button);
   }
@@ -112,14 +129,18 @@
     for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab === selected));
   }
 
-  /** 저장 로봇 수를 유지하고 알려진 장착점과 부품만 렌더에 사용함. */
-  function readRobots() {
-    let saved;
+  /** 독립 시안은 같은 주소의 게임 저장을 직접 읽음. */
+  function readState() {
     try {
-      saved = JSON.parse(localStorage.getItem(settings.storageKey))?.robots;
+      return JSON.parse(localStorage.getItem(settings.storageKey));
     } catch {
       // 저장 접근이 차단되거나 JSON이 손상된 경우 기본 로봇을 사용함.
+      return null;
     }
+  }
+
+  /** 저장 로봇 수를 유지하고 알려진 장착점과 부품만 렌더에 사용함. */
+  function campRobots(saved) {
     if (!Array.isArray(saved) || saved.length === 0) {
       const equipment = assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]);
       return settings.demoSkins.map(skin => ({ skin, parts: equipment }));
@@ -322,14 +343,43 @@
     }
   }
 
-  const tabs = document.querySelectorAll(".tab");
-  for (const tab of tabs) tab.addEventListener("click", () => selectTab(tabs, tab));
-  place(document.querySelector("#beacon"), 50.3, 55);
-  buildings.forEach(addBuilding);
-  const robots = readRobots();
-  document.querySelector("#robot-count").textContent = robots.length;
-  const actors = robots.map(addRobot);
-  startPatrol(actors);
-  // 스냅샷 준비에 실패해도 이미 배치한 실루엣으로 순찰을 계속함.
-  addSnapshots(robots, actors).catch(() => {});
+  /** 시안을 열 때 받은 저장 상태로 캠프를 구성함. */
+  function startCamp(state) {
+    const tabs = document.querySelectorAll(".tab");
+    for (const tab of tabs) tab.addEventListener("click", () => {
+      const action = tab.dataset.tab;
+      if (embedded && action !== "home") requestNavigation(action);
+      else selectTab(tabs, tab);
+    });
+    if (embedded) {
+      const coins = Number.isSafeInteger(state?.coins) && state.coins >= 0 ? state.coins : 0;
+      const wallet = document.querySelector(".wallet");
+      wallet.querySelector("strong").textContent = String(coins);
+      wallet.setAttribute("aria-label", `코인 ${coins}개`);
+      const back = document.querySelector(".lab-back");
+      back.addEventListener("click", event => {
+        event.preventDefault();
+        requestNavigation("back");
+      });
+      back.focus({ preventScroll: true });
+    }
+    place(document.querySelector("#beacon"), 50.3, 55);
+    buildings.forEach(addBuilding);
+    const robots = campRobots(state?.robots);
+    document.querySelector("#robot-count").textContent = robots.length;
+    const actors = robots.map(addRobot);
+    startPatrol(actors);
+    // 스냅샷 준비에 실패해도 이미 배치한 실루엣으로 순찰을 계속함.
+    addSnapshots(robots, actors).catch(() => {});
+  }
+
+  /** 같은 게임 창에서 보낸 최초 저장 상태만 받음. */
+  function receiveCampState(event) {
+    if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:state") return;
+    window.removeEventListener("message", receiveCampState);
+    startCamp(event.data.state);
+  }
+
+  if (embedded) window.addEventListener("message", receiveCampState);
+  else startCamp(readState());
 })();

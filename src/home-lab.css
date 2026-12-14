@@ -1,0 +1,14 @@
+/* 시안 페이지를 기존 화면의 레이아웃과 분리함. */
+#home-lab {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #12251d;
+}
+
+#home-lab iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
