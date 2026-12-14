@@ -90,6 +90,18 @@
     </g>
   </symbol>
 
+  <!-- 제작소 문 연출용. 닫힌 문 그림(workshop 심벌의 문)과 같은 모양이며 위로 말려 올라가는 셔터와 문 안쪽 -->
+  <symbol id="workshop-door-inside" viewBox="0 0 132 112">
+    <path d="M49 73h35v25H49Z" fill="#2b2418"/>
+    <path d="M51 76h31v21H51Z" fill="#ffd98a" opacity=".38"/>
+    <path d="M54 97h25l-3-9H57Z" fill="#ffe7a8" opacity=".3"/>
+  </symbol>
+  <symbol id="workshop-door-shutter" viewBox="0 0 132 112">
+    <path d="M49 73h35v25H49Z" fill="#8b754c"/>
+    <path d="M51 76h31v21H51Z" fill="url(#window)"/>
+    <path d="M51 80h31m-31 5h31m-31 5h31" stroke="#9c6c46" opacity=".8"/>
+  </symbol>
+
   <symbol id="market" viewBox="0 0 132 112">
     <ellipse cx="64" cy="101" rx="55" ry="8" fill="#20382c" opacity=".4"/>
     <path d="m11 93 18-8h80l13 10-18 10H25Z" fill="#a8b589"/>

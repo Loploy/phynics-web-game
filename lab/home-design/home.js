@@ -12,6 +12,11 @@
     storageKey: "phynics-excavation-v1",
     demoSkins: [0, 3, 5],
     toastMs: 1550,
+    // 제작소 문 연출 타이밍(ms). 사용자 요청: 홈에 도착해 잠시 뒤 천천히 열리고 천천히 나옴
+    doorDelayMs: 1600, // 캠프에 돌아온 뒤 문이 열리기 시작하기까지 기다리는 시간
+    doorOpenMs: 2600, // 셔터가 완전히 올라가는 시간(home.css --door-ms와 같이 씀)
+    doorReleaseAt: .72, // 셔터가 이만큼 열리면 로봇이 모습을 드러내며 걷기 시작함(0~1)
+    doorCloseMs: 1800, // 로봇이 나간 뒤 셔터가 닫히는 시간
     entryMs: 520,
     speed: 26, // SVG 지도 좌표 기준 초당 이동 거리
     maxFrameMs: 50, // 백그라운드 탭에서 복귀할 때 순간 이동 방지
@@ -112,7 +117,7 @@
     button.type = "button";
     button.className = "building depth-item";
     button.dataset.building = building.id;
-    const art = icon(`buildings.svg?v=robot1#${building.id}`, "0 0 132 112");
+    const art = icon(`buildings.svg?v=robot2#${building.id}`, "0 0 132 112");
     art.classList.add("building-art");
     const label = document.createElement("span");
     label.className = "building-label";
@@ -184,7 +189,7 @@
     element.className = "robot depth-item";
     element.setAttribute("aria-hidden", "true");
     element.dataset.render = "silhouette";
-    const sprite = icon("buildings.svg?v=robot1#robot", "0 0 40 44");
+    const sprite = icon("buildings.svg?v=robot2#robot", "0 0 40 44");
     sprite.classList.add("robot-sprite");
     const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
     sprite.style.setProperty("--fallback-paint", `#${paint}`);
@@ -203,7 +208,7 @@
   }
 
   /** 저장 상태에 맞춰 연결 캠프의 보유 로봇과 제작소 안내를 갱신함. */
-  function refreshCampState(state) {
+  function refreshCampState(state, emergeId) {
     const coins = Number.isSafeInteger(state?.coins) && state.coins >= 0 ? state.coins : 0;
     const wallet = document.querySelector(".wallet");
     wallet.querySelector("strong").textContent = String(coins);
@@ -215,7 +220,52 @@
     document.querySelector("#robot-count").textContent = shown;
     document.querySelector("#robot-count-label").textContent = remaining ? "대 활동 중 · 외 " + remaining + "대" : "대 활동 중";
     document.querySelector("#camp-empty").hidden = shown > 0;
-    campPatrol.sync(robots);
+    campPatrol.sync(robots, emergeId);
+    if (emergeId) playEmerge(emergeId);
+  }
+
+  /**
+   * 방금 제작한 로봇이 제작소 문에서 나오는 연출
+   * 캠프에 돌아온 뒤 잠시 기다렸다가 셔터가 천천히 열리고, 로봇이 걸어 나오면 셔터가 다시 닫힘
+   * 문 위치는 건물 그림 안의 문 좌표(viewBox 132×112의 x 66.5, 바닥 y 99)에서 화면 좌표로 환산함
+   */
+  function playEmerge(id) {
+    const building = scene.querySelector('[data-building="workshop"]');
+    const art = building?.querySelector(".building-art");
+    if (!art) {
+      campPatrol.release(id, null);
+      return;
+    }
+    const overlay = document.createElementNS(svgNamespace, "svg");
+    overlay.setAttribute("class", "door-overlay");
+    overlay.setAttribute("viewBox", "0 0 132 112");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.style.setProperty("--door-ms", settings.doorOpenMs + "ms");
+    const inside = document.createElementNS(svgNamespace, "use");
+    inside.setAttribute("href", "buildings.svg?v=robot2#workshop-door-inside");
+    const shutter = document.createElementNS(svgNamespace, "g");
+    shutter.setAttribute("class", "door-shutter");
+    const slat = document.createElementNS(svgNamespace, "use");
+    slat.setAttribute("href", "buildings.svg?v=robot2#workshop-door-shutter");
+    shutter.append(slat);
+    overlay.append(inside, shutter);
+    building.append(overlay);
+
+    // 문 앞 바닥 위치(scene 기준 px). 건물 그림은 가로세로 비율을 유지하며 가운데 정렬되므로 같은 식으로 환산함
+    const sceneBox = scene.getBoundingClientRect();
+    const box = art.getBoundingClientRect();
+    const scale = Math.min(box.width / 132, box.height / 112);
+    const door = {
+      x: box.left - sceneBox.left + (box.width - 132 * scale) / 2 + 66.5 * scale,
+      y: box.top - sceneBox.top + (box.height - 112 * scale) / 2 + 100 * scale + 4,
+    };
+    const finish = () => {
+      overlay.classList.remove("is-open");
+      overlay.style.setProperty("--door-ms", settings.doorCloseMs + "ms");
+      setTimeout(() => overlay.remove(), settings.doorCloseMs + 100);
+    };
+    setTimeout(() => overlay.classList.add("is-open"), settings.doorDelayMs);
+    setTimeout(() => campPatrol.release(id, door, finish), settings.doorDelayMs + settings.doorOpenMs * settings.doorReleaseAt);
   }
 
   /** 현재 경로 위치에 로봇의 접지점과 가벼운 보행 동작을 적용함. */
@@ -410,7 +460,7 @@
   /** 건물에서 돌아오면 코인·로봇을 갱신하고 해당 입구에 포커스를 돌려줌. */
   function refreshOnReturn(event) {
     if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:returned") return;
-    refreshCampState(event.data.state);
+    refreshCampState(event.data.state, event.data.emerge);
     const button = [...scene.querySelectorAll("[data-building]")].find(item => item.dataset.building === event.data.building);
     button?.focus({ preventScroll: true });
   }

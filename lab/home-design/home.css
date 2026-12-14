@@ -435,3 +435,26 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   .building.is-entering .building-art, .arrival-light.is-lit, .robot.is-walking .robot-sprite { animation: none; }
   .toast { transition: none; }
 }
+
+/* 제작소 문 열림 연출: 건물 그림 위에 같은 크기의 오버레이를 얹고 셔터만 위로 말아 올림 */
+.door-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--art-height);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.door-overlay .door-shutter {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transition: transform var(--door-ms, 2400ms) cubic-bezier(.45, .05, .35, 1);
+}
+
+.door-overlay.is-open .door-shutter { transform: scaleY(.04); }
+
+@media (prefers-reduced-motion: reduce) {
+  .door-overlay .door-shutter { transition: none; }
+}

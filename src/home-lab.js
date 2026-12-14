@@ -41,7 +41,7 @@
   function openHome() {
     frame = document.createElement("iframe");
     frame.title = "로봇 캠프";
-    frame.src = "lab/home-design/index.html?embedded=1&v=camp-patrol5";
+    frame.src = "lab/home-design/index.html?embedded=1&v=camp-emerge1";
     frame.addEventListener("load", event => {
       event.currentTarget.contentWindow.postMessage({ type: "home-lab:state", state: readCampState() }, targetOrigin);
     }, { once: true });
@@ -119,7 +119,10 @@
     activities.hidden = true;
     frame.hidden = false;
     frame.focus({ preventScroll: true });
-    frame.contentWindow.postMessage({ type: "home-lab:returned", building, state: readCampState() }, targetOrigin);
+    // 방금 제작한 로봇이 있으면 캠프가 제작소 문에서 나오는 연출을 하도록 id를 함께 보냄(한 번만 사용)
+    const emerge = window.PhynicsCampEmerge;
+    window.PhynicsCampEmerge = undefined;
+    frame.contentWindow.postMessage({ type: "home-lab:returned", building, state: readCampState(), emerge }, targetOrigin);
   }
 
   /** 캠프 전용 실험대에 공유 획득 화면을 엶. */

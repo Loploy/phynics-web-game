@@ -14,6 +14,9 @@
     cachedFramesPerModel: 140, // 모델당 64×64 RGBA 스프라이트 약 2.2 MiB. 동작이 여러 종류라 늘림
     capturesPerFrame: 3, // 캐시가 비었을 때 한 화면 갱신에서 수행할 합성 횟수
     pauseAfterSeconds: [5, 12],
+    exitSpeedPxPerSecond: 16, // 제작소에서 막 나온 로봇은 일반 순찰보다 천천히 걸어 나옴
+    exitFadeSeconds: 1.1, // 문 안쪽 어둠에서 서서히 모습이 드러나는 시간
+    exitClearAt: .4, // 문에서 이만큼 걸어 나오면 셔터를 닫기 시작함(0~1)
     waveSeconds: 1.4 // 터치 후 정지해 동작을 기다리는 기본 시간. 실제 동작 길이는 동작마다 다름(robot-motion.js touchActions)
   };
 
@@ -219,13 +222,29 @@
       syncLoop();
     }
 
+    /** 화면 좌표(scene 기준 CSS px)에서 가장 가까운 순찰로 위치와 그 경로상 거리를 구함. */
+    function nearest(x, y) {
+      let best = points[0];
+      for (const point of points) {
+        if (Math.hypot(point.x - x, point.y - y) < Math.hypot(best.x - x, best.y - y)) best = point;
+      }
+      return best;
+    }
+
     /** 현재 위치를 건물과 같은 지면 깊이로 정렬하고 포즈를 그림. */
     function render() {
       if (!length || !scene.clientWidth) return;
       capturesLeft = reducedMotion.matches ? actors.length : settings.capturesPerFrame;
       for (let index = 0; index < actors.length; index++) {
         const actor = actors[(renderStart + index) % actors.length];
-        const p = at(actor.distance);
+        // 제작소에서 나오는 중인 로봇은 순찰로 대신 문→길 직선 위치를 쓰고, 문이 열리기 전에는 숨김
+        const emerge = actor.emerge;
+        if (emerge && !emerge.pos) {
+          actor.element.style.opacity = 0;
+          continue;
+        }
+        const p = emerge ? emerge.pos : at(actor.distance);
+        if (emerge) actor.element.style.opacity = emerge.alpha;
         place(actor.element, p.x / width * 100, p.y / height * 100);
         const sprite = spriteFor(actor);
         if (!sprite || sprite === actor.lastSprite) continue;
@@ -262,7 +281,7 @@
       const candidate = at(actor.distance + shift);
       // 접지점 사이를 타원으로 비교함. 다른 구간에서 옆으로 지나갈 때도 간격을 유지함.
       for (const other of actors) {
-        if (other === actor) continue;
+        if (other === actor || other.emerge) continue;
         const q = at(other.distance);
         const nextGap = Math.hypot((candidate.x - q.x) / 31, (candidate.y - q.y) / 38);
         if (nextGap < 1 && nextGap < Math.hypot((p.x - q.x) / 31, (p.y - q.y) / 38)) {
@@ -290,6 +309,63 @@
       actor.strideWeight += Math.max(-dt * 6, Math.min(dt * 6, stride - actor.strideWeight));
     }
 
+    /**
+     * 제작소 문에서 나오는 로봇을 한 프레임 진행함. 문 위치에서 가장 가까운 순찰로까지 천천히 걸어가고,
+     * 도착하면 일반 순찰로 합류함. 문이 열릴 때까지(release 전)는 움직이지 않고 숨어 있음.
+     */
+    function stepEmerge(actor, dt) {
+      const e = actor.emerge;
+      if (!e.pos) return;
+      const total = Math.hypot(e.to.x - e.from.x, e.to.y - e.from.y);
+      const shift = Math.min(total - e.travelled, settings.exitSpeedPxPerSecond * dt);
+      e.travelled += shift;
+      e.time += dt;
+      const t = total ? e.travelled / total : 1;
+      e.pos = { x: e.from.x + (e.to.x - e.from.x) * t, y: e.from.y + (e.to.y - e.from.y) * t };
+      e.alpha = Math.min(1, e.time / settings.exitFadeSeconds);
+      // 가는 방향을 바라보고 걸음 자세를 이어 감(순찰과 같은 환산식)
+      const direction = Math.atan2(e.from.x - e.to.x, (e.to.y - e.from.y) / Math.sin(settings.pitch));
+      const angle = wrap(direction - actor.heading + Math.PI, fullTurn) - Math.PI;
+      actor.heading += Math.max(-dt * 4, Math.min(dt * 4, angle));
+      const projection = Math.hypot(Math.sin(direction), Math.cos(direction) * Math.sin(settings.pitch));
+      const travel = shift * assembly.span / (settings.spriteSizePx * projection);
+      actor.phase = wrap(actor.phase + travel / (halfStep * 4), 1);
+      if (actor.model.rollLength) actor.roll = wrap(actor.roll + travel / actor.model.rollLength, 1);
+      actor.strideWeight += Math.max(-dt * 6, Math.min(dt * 6, (shift > 0 ? 1 : 0) - actor.strideWeight));
+      if (!e.cleared && t >= settings.exitClearAt) {
+        e.cleared = true;
+        e.onClear?.();
+      }
+      if (e.travelled >= total) {
+        actor.distance = e.target.distance;
+        actor.speed = settings.speedPxPerSecond * .5;
+        actor.wait = 0;
+        actor.pauseIn = nextPause();
+        actor.element.style.opacity = "";
+        if (!e.cleared) e.onClear?.();
+        actor.emerge = undefined;
+      }
+    }
+
+    /**
+     * 숨어 있던 로봇을 문 위치에서 걸어 나오게 함
+     *
+     * @param {string} id 로봇 id
+     * @param {{x:number,y:number}|null} door 문 앞 지면 위치(scene 기준 CSS px). null이면 바로 순찰에 합류
+     * @param {Function} onClear 문에서 충분히 벗어났을 때 호출(셔터 닫기용)
+     */
+    function release(id, door, onClear) {
+      const actor = actors.find(item => item.id === id && item.emerge);
+      if (!actor) {
+        onClear?.();
+        return;
+      }
+      const from = door ?? at(actor.distance);
+      const target = nearest(from.x, from.y);
+      Object.assign(actor.emerge, { from, to: target, target, pos: from, alpha: 0, time: 0, travelled: 0, onClear });
+      syncLoop();
+    }
+
     /** 로봇마다 순찰 중 쉬는 간격을 다르게 정함. */
     function nextPause() {
       const [min, max] = settings.pauseAfterSeconds;
@@ -300,8 +376,9 @@
     function frame(time) {
       const dt = Math.min(settings.maxFrameMs, time - (lastTime ?? time)) / 1000;
       lastTime = time;
-      const sorted = [...actors].sort((a, b) => a.distance - b.distance);
+      const sorted = actors.filter(actor => !actor.emerge).sort((a, b) => a.distance - b.distance);
       for (const [index, actor] of sorted.entries()) advance(actor, sorted[(index + 1) % sorted.length], dt);
+      for (const actor of actors) if (actor.emerge) stepEmerge(actor, dt);
       render();
       frameId = requestAnimationFrame(frame);
     }
@@ -317,7 +394,7 @@
 
     /** 첫 진입은 고르게 배치하고 복귀 중 추가된 로봇은 가장 빈 구간에 배치함. */
     function spawnDistance() {
-      const occupied = actors.map(actor => actor.distance).sort((a, b) => a - b);
+      const occupied = actors.filter(actor => !actor.emerge).map(actor => actor.distance).sort((a, b) => a - b);
       let widest = 0;
       let middle = 0;
       for (const [index, start] of occupied.entries()) {
@@ -332,13 +409,14 @@
 
     /** 새 로봇을 끼울 자리가 좁으면 캠프 복귀 전에 순찰 간격을 다시 맞춤. */
     function spaceNewActors() {
-      const ordered = [...actors].sort((a, b) => a.distance - b.distance);
+      const ordered = actors.filter(actor => !actor.emerge).sort((a, b) => a.distance - b.distance);
+      if (!ordered.length) return;
       const start = ordered[0].distance;
       const crowded = ordered.some((actor, index) =>
         (ordered[index + 1]?.distance ?? start + length) - actor.distance < settings.gapPx);
       if (!crowded) return;
       for (const [index, actor] of ordered.entries()) {
-        actor.distance = wrap(start + length * index / actors.length, length);
+        actor.distance = wrap(start + length * index / ordered.length, length);
       }
     }
 
@@ -349,7 +427,7 @@
       element.className = "robot camp-patrol-robot depth-item";
       element.setAttribute("aria-label", robot.name || "캠프 로봇");
       element.dataset.render = "silhouette";
-      const fallback = icon("buildings.svg?v=robot1#robot", "0 0 40 44");
+      const fallback = icon("buildings.svg?v=robot2#robot", "0 0 40 44");
       fallback.classList.add("robot-sprite");
       const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
       fallback.style.setProperty("--fallback-paint", "#" + paint);
@@ -376,7 +454,7 @@
     }
 
     /** 보이는 목록의 추가·삭제·조립 변경을 반영하고 그대로인 로봇의 위치를 보존함. */
-    function sync(robots) {
+    function sync(robots, emergeId) {
       const shown = robots.slice(0, settings.maxRobots);
       const saved = new Map(shown.map(robot => [robot.id, robot]));
       actors = actors.filter(actor => {
@@ -390,7 +468,10 @@
         const actor = existing.get(robot.id);
         if (!actor) {
           const distance = first ? length * (index + .23) / shown.length : spawnDistance();
-          actors.push(add(robot, distance));
+          const added = add(robot, distance);
+          // 방금 제작한 로봇은 움직임 줄이기가 꺼져 있을 때만 제작소 문에서 나오도록 숨겨 둠
+          if (robot.id === emergeId && !reducedMotion.matches) added.emerge = { pos: undefined, alpha: 0 };
+          actors.push(added);
         } else {
           actor.model = loadModel(robot);
           actor.element.setAttribute("aria-label", robot.name || "캠프 로봇");
@@ -412,7 +493,7 @@
       render();
       syncLoop();
     });
-    return { sync, maxRobots: settings.maxRobots };
+    return { sync, release, maxRobots: settings.maxRobots };
   }
 
   window.PhynicsCampPatrol = { create };

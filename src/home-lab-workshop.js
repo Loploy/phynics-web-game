@@ -609,6 +609,8 @@
         status.textContent = result.reason + (lack ? " " + lack + " 필요" : "");
         return;
       }
+      // 캠프로 돌아갈 때 제작소 문에서 나오는 연출을 하도록 새 로봇 id를 남김(home-lab.js returnToCamp가 소비함)
+      window.PhynicsCampEmerge = result.state.robots.at(-1).id;
       const next = { ...result.state, workbench: { parts: [], skin: 0 } };
       const saved = store.set(next);
       loadBench(next);
