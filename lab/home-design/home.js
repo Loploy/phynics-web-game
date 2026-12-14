@@ -3,10 +3,10 @@
 
   // 이름과 지면 기준점은 여기서 바꿈. x, y는 무대 너비와 높이의 백분율임.
   const buildings = [
-    { id: "shop", name: "상점", x: 26, y: 33 },
+    { id: "shop", name: "오프라인 매장 · 준비 중", x: 26, y: 33 },
     { id: "workshop", name: "제작소", x: 76, y: 47 },
-    { id: "market", name: "시장", x: 23, y: 67 },
-    { id: "storage", name: "창고", x: 74, y: 85 }
+    { id: "market", name: "판매", x: 23, y: 67 },
+    { id: "storage", name: "내 로봇", x: 74, y: 85 }
   ];
   const settings = {
     storageKey: "phynics-excavation-v1",
@@ -49,6 +49,7 @@
   let entryTimer;
   let toastTimer;
   let activeBuilding;
+  let patrolActors = [];
 
   /** SVG 심벌을 표시할 장식 요소를 만듦. */
   function icon(symbol, viewBox) {
@@ -117,9 +118,8 @@
     button.append(art, label);
     button.addEventListener("click", () => {
       if (!embedded) enterBuilding(building, button);
-      else if (building.id === "workshop") requestNavigation("workshop");
-      else if (building.id === "storage") requestNavigation("game");
-      else showToast("준비 중");
+      else if (building.id === "shop") showToast(building.name);
+      else requestNavigation(building.id);
     });
     place(button, building.x, building.y);
     scene.append(button);
@@ -150,6 +150,7 @@
     const knownParts = new Set(parts.map(part => part.id));
     const knownSlots = new Set(assembly.slots.map(slot => slot.id));
     return saved.map(robot => ({
+      id: robot.id,
       skin: Number.isInteger(robot?.skin) && skinPalettes[robot.skin] ? robot.skin : 0,
       parts: Array.isArray(robot?.parts)
         ? robot.parts.filter(pair => Array.isArray(pair) && knownSlots.has(pair[0]) && knownParts.has(pair[1]))
@@ -184,7 +185,7 @@
     scene.append(element);
 
     const actor = {
-      element, point: starts[index % starts.length], previous: -1, pause: 0,
+      element, robotId: robot.id, point: starts[index % starts.length], previous: -1, pause: 0,
       speed: settings.speed * (.82 + Math.random() * .36)
     };
     chooseLeg(actor);
@@ -192,6 +193,23 @@
     actor.elapsed = actor.duration * ((index * .137) % .76);
     drawActor(actor);
     return actor;
+  }
+
+  /** 저장 코인과 현재 보유 로봇 수를 표시하고 판매·분해된 로봇의 순찰을 끝냄. */
+  function refreshCampState(state) {
+    const coins = Number.isSafeInteger(state?.coins) && state.coins >= 0 ? state.coins : 0;
+    const wallet = document.querySelector(".wallet");
+    wallet.querySelector("strong").textContent = String(coins);
+    wallet.setAttribute("aria-label", `코인 ${coins}개`);
+    const ids = new Set(state?.robots?.map(robot => robot.id));
+    document.querySelector("#robot-count").textContent = ids.size;
+    for (let index = patrolActors.length - 1; index >= 0; index--) {
+      const actor = patrolActors[index];
+      if (actor.robotId && !ids.has(actor.robotId)) {
+        actor.element.remove();
+        patrolActors.splice(index, 1);
+      }
+    }
   }
 
   /** 현재 경로 위치에 로봇의 접지점과 가벼운 보행 동작을 적용함. */
@@ -353,10 +371,6 @@
       else selectTab(tabs, tab);
     });
     if (embedded) {
-      const coins = Number.isSafeInteger(state?.coins) && state.coins >= 0 ? state.coins : 0;
-      const wallet = document.querySelector(".wallet");
-      wallet.querySelector("strong").textContent = String(coins);
-      wallet.setAttribute("aria-label", `코인 ${coins}개`);
       const back = document.querySelector(".lab-back");
       back.addEventListener("click", event => {
         event.preventDefault();
@@ -367,11 +381,12 @@
     place(document.querySelector("#beacon"), 50.3, 55);
     buildings.forEach(addBuilding);
     const robots = campRobots(state?.robots);
-    document.querySelector("#robot-count").textContent = robots.length;
-    const actors = robots.map(addRobot);
-    startPatrol(actors);
+    patrolActors = robots.map(addRobot);
+    if (embedded) refreshCampState(state);
+    else document.querySelector("#robot-count").textContent = robots.length;
+    startPatrol(patrolActors);
     // 스냅샷 준비에 실패해도 이미 배치한 실루엣으로 순찰을 계속함.
-    addSnapshots(robots, actors).catch(() => {});
+    addSnapshots(robots, patrolActors.slice()).catch(() => {});
   }
 
   /** 같은 게임 창에서 보낸 최초 저장 상태만 받음. */
@@ -381,15 +396,17 @@
     startCamp(event.data.state);
   }
 
-  /** 제작소에서 캠프로 돌아오면 입구에 키보드 포커스를 돌려줌. */
-  function restoreWorkshopFocus(event) {
+  /** 건물에서 돌아오면 코인·로봇을 갱신하고 해당 입구에 포커스를 돌려줌. */
+  function refreshOnReturn(event) {
     if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:returned") return;
-    scene.querySelector('[data-building="workshop"]')?.focus({ preventScroll: true });
+    refreshCampState(event.data.state);
+    const button = [...scene.querySelectorAll("[data-building]")].find(item => item.dataset.building === event.data.building);
+    button?.focus({ preventScroll: true });
   }
 
   if (embedded) {
     window.addEventListener("message", receiveCampState);
-    window.addEventListener("message", restoreWorkshopFocus);
+    window.addEventListener("message", refreshOnReturn);
   }
   else startCamp(readState());
 })();

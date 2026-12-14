@@ -10,7 +10,7 @@
   margin-inline: auto;
   padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-rows: 44px clamp(174px, 35dvh, 306px) 44px minmax(0, 1fr) 20px 64px;
+  grid-template-rows: 44px clamp(174px, 35dvh, 306px) 44px minmax(0, 1fr) minmax(20px, auto) 64px;
   gap: 7px;
   overflow: hidden;
   color: var(--garage-paper);
@@ -186,16 +186,16 @@
 .camp-workshop-tools {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 5px;
 }
 
 .camp-workshop-tools button {
-  min-width: 75px;
+  min-width: 44px;
   min-height: 44px;
   border: 1px solid #6c8975;
   border-radius: 999px;
   background: var(--garage-steel);
-  padding: 0 13px;
+  padding: 0 10px;
   font-size: 13px;
   font-weight: 800;
 }
@@ -207,11 +207,13 @@
 }
 
 #camp-workshop-detach { margin-inline-start: auto; border-color: #b68f69; color: #ffce9f; }
+#camp-workshop-dismantle { margin-inline-start: auto; border-color: #b68f69; color: #ffce9f; }
+#camp-workshop-dismantle:disabled { opacity: .6; cursor: default; }
 
 #camp-workshop-inventory {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: clamp(53px, 8.7dvh, 73px);
+  grid-auto-rows: clamp(59px, 9dvh, 76px);
   align-content: start;
   gap: 5px;
   min-width: 0;
@@ -249,7 +251,14 @@
 #camp-workshop-inventory button[data-grade="fine"] { --part-edge: #79ae7c; }
 #camp-workshop-inventory button[data-grade="rare"] { --part-edge: #85b6e4; }
 #camp-workshop-inventory button[data-grade="legend"] { --part-edge: #e0b269; }
-#camp-workshop-inventory button span:not(.camp-skin-swatch) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+#camp-workshop-inventory button span:not(.camp-skin-swatch) {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+}
 #camp-workshop-inventory button[aria-pressed="true"] { background: #4e3d2c; box-shadow: inset 0 0 0 2px var(--garage-orange); }
 #camp-workshop-inventory img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 
@@ -313,9 +322,9 @@
 }
 
 @media (max-height: 690px) {
-  #camp-workshop { grid-template-rows: 44px clamp(158px, 32dvh, 221px) 44px minmax(0, 1fr) 18px 59px; }
+  #camp-workshop { grid-template-rows: 44px clamp(158px, 32dvh, 221px) 44px minmax(0, 1fr) minmax(18px, auto) 59px; }
   #camp-workshop-robot { inset-block: 17% 18%; height: 65%; }
-  #camp-workshop-inventory { grid-auto-rows: 49px; gap: 4px; padding: 5px; }
+  #camp-workshop-inventory { grid-auto-rows: 57px; gap: 4px; padding: 5px; }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {

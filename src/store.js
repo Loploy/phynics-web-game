@@ -3,7 +3,7 @@
  * 부품 수량 차감과 완성 로봇 저장이 한 번에 처리되도록 한 키에 모두 저장함
  * 저장 키는 발굴 MVP와 같아 이전 진행의 crates·counts를 그대로 읽음
  *
- * 상태: { run, crates, counts, robots, workbench?, coins? }
+ * 상태: { run, crates, counts, robots, workbench?, coins?, sale? }
  *   run: 진행 중인 부품 얻기. 없으면 null (형식은 acquire-rules.js 참고)
  *   crates: 미개봉 상자. 이전 저장의 { id, label }도 { id }로 읽음
  *   counts: 부품 ID별 보유 수량
@@ -22,6 +22,7 @@
   const mountFits = new Map(assembly.slots.map(slot => [slot.id, slot.fits]));
   let state = { run: null, crates: [], counts: {}, robots: [] };
   let saveFailed = false;
+  let stored;
 
   /** 등급·부위·부품 ID 중 하나라도 올바르게 정해진 상자만 남기고 알려진 값만 복사함 */
   function restoreCrate(box) {
@@ -78,19 +79,28 @@
     }
     if (Array.isArray(saved?.robots)) {
       next.robots = saved.robots.filter(robot => typeof robot?.id === "string"
-        && typeof robot.name === "string"
+        && (robot.name == null || typeof robot.name === "string")
         && Number.isInteger(robot.skin) && robot.skin >= 0 && robot.skin < skinPalettes.length
         && Array.isArray(robot.parts)
-        && robot.parts.every(pair => Array.isArray(pair) && typeof pair[0] === "string" && byId.has(pair[1])));
+        && robot.parts.every(pair => Array.isArray(pair) && typeof pair[0] === "string" && byId.has(pair[1])))
+        .map(robot => ({ ...robot, name: robot.name ?? "" }));
     }
     const workbench = restoreWorkbench(saved?.workbench);
-    if (workbench) next.workbench = workbench;
+    if (workbench) {
+      const source = next.robots.find(robot => robot.id === saved.workbench.sourceRobotId);
+      if (source && workbench.parts.length) workbench.sourceRobotId = source.id;
+      if (typeof saved.workbench.name === "string") workbench.name = saved.workbench.name;
+      next.workbench = workbench;
+    }
     if (Number.isSafeInteger(saved?.coins) && saved.coins >= 0) next.coins = saved.coins;
+    const sale = window.PhynicsSaleRules.restoreSale(saved?.sale);
+    if (sale) next.sale = sale;
     return next;
   }
 
   try {
-    state = restore(JSON.parse(localStorage.getItem(key)));
+    stored = localStorage.getItem(key);
+    state = restore(JSON.parse(stored));
   } catch {
     // 저장이 불가능하면 현재 탭에서만 플레이함.
   }
@@ -99,12 +109,46 @@
   function set(next) {
     state = next;
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      const serialized = JSON.stringify(next);
+      localStorage.setItem(key, serialized);
+      stored = serialized;
       saveFailed = false;
     } catch {
       saveFailed = true;
     }
     return !saveFailed;
+  }
+
+  /** 캠프 거래 직전에 다른 탭이 저장한 최신 상태를 반영함. 저장 실패 시 이 탭의 상태를 유지함. */
+  function sync() {
+    try {
+      const latest = localStorage.getItem(key);
+      if (!saveFailed && latest !== stored) {
+        state = restore(JSON.parse(latest));
+        stored = latest;
+      }
+    } catch {
+      // 읽지 못하면 이미 복원한 상태를 유지함.
+    }
+    return state;
+  }
+
+  /** 캠프의 교환 작업을 같은 저장 키의 다른 캠프 작업과 직렬화함. */
+  async function runCampAction(action) {
+    let started = false;
+    /** 잠금을 받은 직후 소유권과 거래 상태를 다시 읽음. */
+    function run() {
+      started = true;
+      return action(sync());
+    }
+    if (!navigator.locks) return run();
+    try {
+      return await navigator.locks.request(key, run);
+    } catch (error) {
+      if (started) throw error;
+      // 잠금 사용을 제한한 환경에서도 현재 탭의 저장 거래는 처리함.
+      return run();
+    }
   }
 
   /** 저장된 게임 데이터를 모두 지움. 호출 뒤에는 화면을 새로고침해 처음 상태로 시작해야 함 */
@@ -116,5 +160,5 @@
     }
   }
 
-  window.PhynicsStore = { get: () => state, set, failed: () => saveFailed, restore, restoreWorkbench, clear };
+  window.PhynicsStore = { get: () => state, set, sync, runCampAction, failed: () => saveFailed, restore, restoreWorkbench, clear };
 })();

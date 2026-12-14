@@ -3,13 +3,15 @@
 
   const settings = {
     tapsRequired: 5,
-    maxTapGapMs: 1500, // 제목 탭 사이의 최대 간격
-    storageKey: "phynics-excavation-v1"
+    maxTapGapMs: 1500 // 제목 탭 사이의 최대 간격
   };
   const start = document.querySelector("#start");
   const title = document.querySelector("#test-title");
   const home = document.querySelector("#home-lab");
   const workshop = window.PhynicsHomeWorkshop;
+  const robotsView = window.PhynicsHomeRobots;
+  const sale = window.PhynicsHomeSale;
+  const views = { workshop, storage: robotsView, market: sale };
   const acquireOpen = document.querySelector("#acquire-open");
   const gameOpen = document.querySelector("#game-open");
   const buildTab = document.querySelector('#game-tabs [data-tab="build"]');
@@ -19,22 +21,20 @@
   let taps = 0;
   let lastTap = 0;
   let frame;
+  let view;
+  let building;
 
   /** 현재 저장에서 캠프에 필요한 값만 읽음. */
   function readCampState() {
-    try {
-      const { coins, robots } = JSON.parse(localStorage.getItem(settings.storageKey)) ?? {};
-      return { coins, robots };
-    } catch {
-      return {};
-    }
+    const { coins, robots } = window.PhynicsStore.sync();
+    return { coins, robots };
   }
 
   /** 숨김 진입 후 기존 시안 파일을 불러와 현재 저장을 전달함. */
   function openHome() {
     frame = document.createElement("iframe");
     frame.title = "로봇 캠프";
-    frame.src = "lab/home-design/index.html?embedded=1&v=home-lab1";
+    frame.src = "lab/home-design/index.html?embedded=1&v=home-buildings1";
     frame.addEventListener("load", event => {
       event.currentTarget.contentWindow.postMessage({ type: "home-lab:state", state: readCampState() }, targetOrigin);
     }, { once: true });
@@ -75,33 +75,52 @@
     }
   }
 
-  /** 캠프에서 보낸 이동만 처리함. 제작소를 열 때는 캠프 프레임을 보존함. */
+  /** 캠프에서 보낸 건물과 게임 이동만 처리함. */
   function followCampAction(event) {
     if (!frame || event.source !== frame.contentWindow || event.origin !== origin) return;
-    if (!workshop.element.hidden || event.data?.type !== "home-lab:action") return;
+    if (view || event.data?.type !== "home-lab:action") return;
     const { action } = event.data;
-    if (action === "workshop") {
+    if (Object.hasOwn(views, action)) {
       frame.hidden = true;
-      workshop.open();
+      building = action;
+      view = views[action];
+      view.open();
     } else if (["back", "acquire", "game"].includes(action)) {
       leaveCamp(action);
     }
   }
 
-  /** 제작소 메뉴에서 캠프로 복귀하거나 기존 게임 흐름으로 이동함. */
-  function followWorkshopAction(event) {
+  /** 건물에서 캠프로 복귀하거나 제작소 메뉴의 기존 게임 흐름으로 이동함. */
+  function followBuildingAction(event) {
     const action = event.target.closest("[data-camp-action]")?.dataset.campAction;
-    if (!frame || !action) return;
-    workshop.close();
+    if (!frame || !view || !action) return;
+    view.close();
+    view = undefined;
     if (action === "home") {
       frame.hidden = false;
-      frame.contentWindow.postMessage({ type: "home-lab:returned" }, targetOrigin);
+      frame.contentWindow.postMessage({ type: "home-lab:returned", building, state: readCampState() }, targetOrigin);
     } else {
       leaveCamp(action);
     }
   }
 
+  /** 내 로봇에서 선택한 기록을 제작소로 가져옴. */
+  function openRobotInWorkshop(event) {
+    if (view !== robotsView) return;
+    robotsView.close();
+    view = workshop;
+    workshop.open(event.detail);
+  }
+
+  /** 캠프가 보이는 동안 낙찰되면 건물 포커스 이동 없이 현황만 갱신함. */
+  function updateCampWallet() {
+    if (!frame || view) return;
+    frame.contentWindow.postMessage({ type: "home-lab:returned", state: readCampState() }, targetOrigin);
+  }
+
   document.addEventListener("click", countTitleTap);
   window.addEventListener("message", followCampAction);
-  workshop.element.addEventListener("click", followWorkshopAction);
+  home.addEventListener("click", followBuildingAction);
+  robotsView.element.addEventListener("camp:open-robot", openRobotInWorkshop);
+  sale.element.addEventListener("camp:sale-complete", updateCampWallet);
 })();

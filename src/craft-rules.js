@@ -27,6 +27,33 @@
     return required;
   }
 
+  /** 저장 로봇에서 제작 때 차감한 슬롯 묶음별 부품 수량을 재현함. */
+  function robotMaterials(robot, slots, freeIds) {
+    const mounted = new Map(robot.parts);
+    return requiredParts(slots.map(slot => mounted.get(slot.mounts[0])), freeIds);
+  }
+
+  /** 완성 로봇과 그 로봇을 가리키는 작업대의 사본을 함께 치움. */
+  function removeRobot(state, id) {
+    const robots = state.robots.filter(robot => robot.id !== id);
+    const workbench = state.workbench?.sourceRobotId === id ? { parts: [], skin: 0 } : state.workbench;
+    return workbench ? { ...state, robots, workbench } : { ...state, robots };
+  }
+
+  /** 완성 로봇을 분해하고 실제로 소비했던 부품만 돌려줌. */
+  function dismantleRobot(state, id, slots, freeIds) {
+    const robot = state.robots.find(item => item.id === id);
+    if (!robot) return null;
+    const returned = robotMaterials(robot, slots, freeIds);
+    const counts = { ...state.counts };
+    for (const [partId, amount] of Object.entries(returned)) {
+      const count = (counts[partId] ?? 0) + amount;
+      if (!Number.isSafeInteger(count)) return null;
+      counts[partId] = count;
+    }
+    return { state: { ...removeRobot(state, id), counts }, returned };
+  }
+
   /** 보유 수량이 모자란 부품과 부족 수량을 반환함. 모두 충분하면 빈 객체 */
   function missingParts(required, counts) {
     const missing = {};
@@ -68,5 +95,5 @@
     return { ok: true, state: { ...state, counts, robots: [...state.robots, robot] }, missing: {} };
   }
 
-  return { requiredParts, missingParts, craftRobot };
+  return { requiredParts, missingParts, craftRobot, robotMaterials, removeRobot, dismantleRobot };
 });

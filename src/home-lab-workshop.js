@@ -9,30 +9,25 @@
   const partsButton = document.querySelector("#camp-workshop-parts");
   const skinsButton = document.querySelector("#camp-workshop-skins");
   const detachButton = document.querySelector("#camp-workshop-detach");
+  const dismantleButton = document.querySelector("#camp-workshop-dismantle");
   const status = document.querySelector("#camp-workshop-status");
+  const dismantleDialog = document.querySelector("#camp-dismantle-dialog");
+  const dismantleTarget = document.querySelector("#camp-dismantle-target");
+  const dismantleReturn = document.querySelector("#camp-dismantle-return");
   const store = window.PhynicsStore;
   const workshop = window.PhynicsWorkshop;
+  const craftRules = window.PhynicsCraftRules;
+  const { entries, displayName, thumbnail, mountLabels } = window.PhynicsHomeRobots;
   const { partGrades, gradeLabels } = window.PhynicsGrades;
   const byId = new Map(parts.map(part => [part.id, part]));
   const mountSlots = new Map(workshop.slots.flatMap(slot => slot.mounts.map(mount => [mount, slot])));
-  const mountLabels = {
-    body: "몸통", neck: "머리", "left-shoulder": "왼쪽 어깨", "right-shoulder": "오른쪽 어깨",
-    "left-hip": "왼쪽 골반", "right-hip": "오른쪽 골반", back: "보조장비", ornament: "장식"
-  };
   const slotButtons = new Map();
   let equipment;
   let skin;
+  let benchName;
   let mount;
   let showingSkins;
-
-  /** 기존 모델 썸네일을 표시함. */
-  function thumbnail(id) {
-    const image = document.createElement("img");
-    const folder = ["torso", "head", "arm", "leg"].includes(id) ? "humanoid/" + id : id;
-    image.src = "assets/models/" + folder + "/thumbnail.png";
-    image.alt = "";
-    return image;
-  }
+  let dismantleEntries;
 
   /** 물리 장착점마다 슬롯 버튼을 만듦. 양쪽 팔과 골반은 기존 슬롯 묶음으로 편집함. */
   function createSlotButton(id) {
@@ -158,10 +153,12 @@
 
   /** 장착 상태를 작업대에 저장함. 수량과 완성 로봇은 제작 확정 절차에서만 변경함. */
   function save(message) {
-    const workbench = { parts: [...equipment], skin };
-    const saved = store.set({ ...store.get(), workbench });
+    // 편집하면 완성 기록과 독립된 작업대가 됨. 편집만으로 부품은 소비되지 않음.
+    const workbench = { parts: [...equipment], skin, name: benchName };
+    const saved = store.set({ ...store.sync(), workbench });
     renderRobot();
     renderSelection(true);
+    renderDismantleButton();
     status.textContent = saved ? message : message + " · 이 탭에만 유지";
   }
 
@@ -183,20 +180,99 @@
     save(slot.id === "body" ? "몸통과 연결된 부품 분리" : slot.label + " 해제");
   }
 
-  /** 마지막 작업대를 우선 복원하고, 첫 방문에는 최근 완성 로봇을 불러옴. */
-  function open() {
-    const state = store.get();
-    const draft = state.workbench ?? store.restoreWorkbench(state.robots.at(-1));
+  /** 분해할 저장 기록이 있을 때만 버튼을 활성화함. */
+  function renderDismantleButton() {
+    dismantleButton.disabled = entries(store.get()).length === 0;
+  }
+
+  /** 작업대에 로봇을 표시하고 현재 보관함을 읽음. */
+  function loadBench(state) {
+    const recent = state.robots.at(-1);
+    const draft = state.workbench ?? store.restoreWorkbench(recent);
     equipment = new Map(draft?.parts);
     skin = draft?.skin ?? 0;
+    benchName = state.workbench ? state.workbench.name : recent?.name;
     mount = undefined;
     showingSkins = false;
     document.querySelector("#camp-workshop-coins").textContent = state.coins ?? 0;
-    element.hidden = false;
     renderRobot();
     renderSelection();
+    renderDismantleButton();
     status.textContent = equipment.has("body") ? "부품을 눌러 장착하거나 해제하세요." : "몸통을 장착해 조립을 시작하세요.";
+  }
+
+  /** 선택한 완성 로봇을 작업대에 저장하거나 이전 작업대를 복원함. */
+  function open(entry) {
+    let state = store.sync();
+    if (entry && !entry.draft) {
+      const robot = state.robots.find(item => item.id === entry.robot.id);
+      if (robot) {
+        const workbench = { ...store.restoreWorkbench(robot), sourceRobotId: robot.id, name: robot.name };
+        state = { ...state, workbench };
+        store.set(state);
+      }
+    }
+    element.hidden = false;
+    loadBench(state);
     document.querySelector("#camp-workshop-title").focus({ preventScroll: true });
+  }
+
+  /** 완성 로봇에서 돌려받을 부품과 미완성 작업대 처리 내용을 표시함. */
+  function showDismantleReturns() {
+    const entry = dismantleEntries[dismantleTarget.value];
+    if (entry.draft) {
+      dismantleReturn.textContent = "작업대 장착을 모두 해제합니다. 사용하던 부품은 이미 보관함에 있습니다.";
+      return;
+    }
+    const materials = craftRules.robotMaterials(entry.robot, workshop.slots, gameBalance.freePartIds);
+    const names = Object.entries(materials).map(([id, amount]) => byId.get(id).label + " ×" + amount);
+    dismantleReturn.textContent = names.length ? "보관함으로 반환 · " + names.join(", ") : "반환할 보유 부품이 없습니다.";
+  }
+
+  /** 분해 대상과 반환 내역을 확인하는 팝업을 엶. */
+  function askDismantle() {
+    const state = store.sync();
+    dismantleEntries = entries(state);
+    if (!dismantleEntries.length) return;
+    dismantleTarget.replaceChildren(...dismantleEntries.map((entry, index) =>
+      new Option(displayName(entry) + (entry.draft ? " (작업대)" : " (완성)"), index)));
+    const focused = state.workbench?.sourceRobotId ?? (!state.workbench ? state.robots.at(-1)?.id : undefined);
+    const index = dismantleEntries.findIndex(entry => entry.robot.id === focused && !entry.draft);
+    if (index >= 0) dismantleTarget.selectedIndex = index;
+    showDismantleReturns();
+    dismantleDialog.showModal();
+  }
+
+  /** 확인 시점에 대상을 다시 검증해 기록 제거와 부품 반환을 한 번에 저장함. */
+  async function confirmDismantle() {
+    const entry = dismantleEntries[dismantleTarget.value];
+    dismantleDialog.close();
+    await store.runCampAction(state => dismantle(state, entry));
+  }
+
+  /** 보유 목록에 남은 기록만 분해하고 판매 예약 중인 로봇을 보호함. */
+  function dismantle(state, entry) {
+    const active = state.sale?.active;
+    const onSale = !entry.draft && active?.kind === "robot" && active.id === entry.robot.id;
+    let next;
+    if (entry.draft && state.workbench === entry.robot) {
+      next = { ...state, workbench: { parts: [], skin: 0 } };
+    } else if (!entry.draft && !onSale) {
+      const result = craftRules.dismantleRobot(state, entry.robot.id, workshop.slots, gameBalance.freePartIds);
+      next = result?.state;
+      // 마지막 완성품을 미리 보던 작업대도 분해 직후 빈 상태로 둠.
+      if (next && !state.workbench && state.robots.at(-1)?.id === entry.robot.id) {
+        next.workbench = { parts: [], skin: 0 };
+      }
+    }
+    if (!next) {
+      status.textContent = onSale ? "판매 진행 중인 로봇입니다." : "분해할 수 없는 로봇입니다. 목록을 확인하세요.";
+      return;
+    }
+    const saved = store.set(next);
+    loadBench(next);
+    status.textContent = displayName(entry) + " 분해 완료" + (saved ? "" : " · 이 탭에만 유지");
+    if (dismantleButton.disabled) partsButton.focus({ preventScroll: true });
   }
 
   /** 공유 렌더러의 출력을 기존 작업실 캔버스로 복귀시킴. */
@@ -219,5 +295,8 @@
     status.textContent = "적용할 스킨을 선택하세요.";
   });
   detachButton.addEventListener("click", () => detach(mountSlots.get(mount)));
+  dismantleButton.addEventListener("click", askDismantle);
+  dismantleTarget.addEventListener("change", showDismantleReturns);
+  document.querySelector("#camp-dismantle-confirm").addEventListener("click", confirmDismantle);
   window.PhynicsHomeWorkshop = { element, open, close };
 })();

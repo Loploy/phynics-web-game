@@ -12,3 +12,239 @@
   height: 100%;
   border: 0;
 }
+
+#home-lab {
+  --camp-ink: #f5ead2;
+  --camp-ground: #14271f;
+  --camp-grid: #2b483b;
+  --camp-line: #668574;
+  --camp-orange: #f4a567;
+  --camp-muted: #c5cbbb;
+}
+
+.camp-building-view {
+  width: min(100%, 520px);
+  height: 100%;
+  margin-inline: auto;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--camp-ink);
+  background: linear-gradient(163deg, #29473a, var(--camp-ground) 52%);
+}
+
+.camp-building-header, .camp-building-footer, .camp-robot-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.camp-building-header h1 { margin: 0; font-size: 24px; font-weight: 850; }
+.camp-building-header output { margin-inline-start: auto; color: #ffd6a5; font-size: 14px; font-weight: 800; }
+.camp-building-header button { width: 44px; padding: 0; font-size: 21px; }
+.camp-building-footer { margin-top: auto; }
+.camp-building-footer .camp-primary { flex: 1; }
+.camp-building-footer > button:first-child { min-width: 64px; }
+
+.camp-building-view button, .camp-building-view select, .camp-building-view input,
+.camp-dialog button, .camp-dialog select {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--camp-line);
+  border-radius: 8px;
+  padding-inline: 10px;
+  background: var(--camp-ground);
+  color: var(--camp-ink);
+  font-weight: 750;
+}
+
+#home-lab .camp-primary, .camp-sale-tabs button[aria-pressed="true"] {
+  border-color: #f5c28d;
+  background: var(--camp-orange);
+  color: #292417;
+}
+
+.camp-building-view :is(button, input, select):disabled {
+  opacity: .66;
+  cursor: default;
+}
+
+.camp-building-view button:focus-visible, .camp-dialog button:focus-visible {
+  outline: 2px solid var(--camp-ink);
+  outline-offset: -4px;
+}
+
+.camp-building-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 3px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--camp-line) var(--camp-ground);
+}
+
+#camp-robot-empty { padding: 14px; border: 1px dashed var(--camp-line); border-radius: 8px; }
+
+#camp-robot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#camp-robot-grid button {
+  min-width: 0;
+  min-height: 118px;
+  padding: 8px 10px;
+  display: grid;
+  justify-items: start;
+  align-content: end;
+  gap: 3px;
+  text-align: left;
+  border-bottom: 3px solid #a16b44;
+  background: linear-gradient(0deg, #21372c 41%, transparent 41%), repeating-linear-gradient(90deg, #324e40 0 21px, #2a4538 22px 23px);
+}
+
+#camp-robot-grid img { justify-self: center; width: 100%; height: 67px; object-fit: contain; }
+#camp-robot-grid strong, .camp-robot-detail-heading h2 { overflow-wrap: anywhere; }
+#camp-robot-grid small { color: var(--camp-muted); }
+.camp-robot-detail-heading { justify-content: space-between; margin-bottom: 8px; }
+.camp-robot-detail-heading h2 { margin: 0; font-size: 20px; }
+
+.camp-robot-stage {
+  --platform-size: 17%; /* 2D 격납고 바닥 높이 */
+  height: clamp(132px, 28dvh, 254px);
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--camp-line);
+  border-radius: 9px;
+  background: radial-gradient(ellipse at top, #6b8d73 0, transparent 67%), repeating-linear-gradient(90deg, #263c32 0 46px, #1a3026 47px 49px);
+}
+
+.camp-robot-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--platform-size);
+  z-index: -1;
+  border-top: 3px solid #b98754;
+  background: repeating-linear-gradient(135deg, #43342c 0 12px, #504234 12px 24px);
+}
+
+#camp-robot-preview { width: 90%; height: 94%; filter: drop-shadow(0 5px 5px #171b17aa); }
+#camp-robot-detail h3 { margin: 10px 0 5px; font-size: 15px; }
+#camp-robot-parts { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#camp-robot-parts li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 7px;
+  border-bottom: 1px solid var(--camp-line);
+  background: var(--camp-ground);
+  font-size: 13px;
+}
+
+#camp-robot-parts img { width: 34px; height: 34px; object-fit: contain; }
+#camp-robot-parts strong { overflow-wrap: anywhere; }
+#camp-robot-parts span { color: var(--camp-muted); font-size: 12px; }
+
+.camp-sale-tabs, .camp-sale-kind { display: grid; gap: 5px; }
+.camp-sale-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.camp-sale-tabs button {
+  min-width: 0;
+  padding-inline: 2px;
+  border-radius: 7px 7px 2px 2px;
+  border-bottom-width: 3px;
+  line-height: 1.15;
+  font-size: 12px;
+}
+.camp-sale-tabs small { display: block; margin-top: 2px; color: inherit; font-size: 9px; }
+
+.camp-sale-counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(84px, 26vw, 135px);
+  align-items: center;
+  gap: 7px 10px;
+  min-height: 113px;
+  padding: 14px 12px 9px;
+  border: 1px solid #927b62;
+  border-bottom: 5px solid #8e5e3d;
+  border-radius: 4px 4px 9px 9px;
+  background: linear-gradient(160deg, #402e24, #232820 60%);
+  position: relative;
+  overflow: hidden;
+}
+
+.camp-sale-counter::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, #b97848 0 15px, #f2c697 15px 30px);
+}
+
+.camp-sale-quote { min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.camp-sale-quote p { margin: 0 0 2px; color: var(--camp-muted); font-size: 13px; }
+.camp-sale-quote strong { color: #ffd6a5; font-size: clamp(22px, 7vw, 34px); line-height: 1.15; }
+.camp-sale-quote small { display: block; margin-top: 3px; color: var(--camp-muted); }
+.camp-sale-display {
+  display: grid;
+  place-items: center;
+  height: 80px;
+  position: relative;
+  background: radial-gradient(ellipse at center, #b3875f66, transparent 70%);
+}
+.camp-sale-display canvas, .camp-sale-display img { width: 100%; height: 100%; object-fit: contain; }
+.camp-sale-display span { position: absolute; inset: 0; pointer-events: none; }
+.camp-sale-chart { grid-column: 1 / -1; display: grid; gap: 2px; }
+.camp-sale-chart svg { width: 100%; height: 36px; }
+.camp-sale-chart-grid { fill: none; stroke: #e0c79e50; stroke-width: .7px; }
+.camp-sale-chart polyline { fill: none; stroke: #f7b877; stroke-width: 2px; stroke-linejoin: round; }
+.camp-sale-chart span { justify-self: end; font-size: 11px; color: var(--camp-muted); }
+#camp-sale-guide { margin: 8px 0; min-height: 34px; color: var(--camp-muted); font-size: 13px; line-height: 1.35; }
+
+.camp-sale-fields { display: grid; gap: 5px; }
+.camp-sale-kind { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.camp-sale-kind button[aria-pressed="true"] { background: var(--camp-grid); border-color: #c4cfad; color: var(--camp-ink); }
+.camp-sale-fields label, .camp-dialog label { font-size: 13px; font-weight: 750; }
+.camp-sale-fields small { padding-inline-start: 4px; color: var(--camp-muted); }
+.camp-sale-fields select, .camp-dialog select { width: 100%; min-width: 0; font: inherit; }
+.camp-sale-quantity { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 5px; }
+.camp-sale-quantity input { width: 100%; text-align: center; appearance: textfield; }
+.camp-sale-quantity input::-webkit-inner-spin-button { appearance: none; }
+.camp-sale-notice { margin: 0; padding: 5px 9px; border-left: 3px solid var(--camp-orange); font-size: 13px; overflow-wrap: anywhere; }
+
+.camp-dialog {
+  width: min(100% - 24px, 440px);
+  max-height: 90%;
+  padding: 16px;
+  border: 1px solid var(--camp-line);
+  border-radius: 10px;
+  background: var(--camp-ground);
+  color: var(--camp-ink);
+}
+.camp-dialog::backdrop { background: #0e1a16c9; }
+.camp-dialog h2 { margin: 0 0 12px; font-size: 21px; }
+.camp-dialog select { margin-top: 4px; }
+.camp-dialog form { display: flex; justify-content: end; gap: 8px; }
+
+@media (max-height: 690px) {
+  .camp-building-view { gap: 6px; }
+  #camp-robot-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #camp-robot-parts li {
+    grid-template-columns: 29px minmax(0, 1fr);
+    gap: 1px 5px;
+    min-height: 44px;
+  }
+  #camp-robot-parts img { grid-row: span 2; width: 29px; height: 29px; }
+  #camp-robot-parts strong { align-self: end; }
+  #camp-robot-parts span { align-self: start; font-size: 11px; }
+  #camp-sale-guide { margin-block: 5px; }
+  .camp-sale-counter { padding-block: 8px 5px; min-height: 86px; }
+  .camp-sale-display { height: 64px; }
+  .camp-sale-chart svg { height: 28px; }
+}

@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="src/themes/spring.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
-  <link rel="stylesheet" href="src/home-lab.css?v=home-lab2">
-  <link rel="stylesheet" href="src/home-lab-workshop.css?v=home-lab2">
+  <link rel="stylesheet" href="src/home-lab.css?v=home-buildings1">
+  <link rel="stylesheet" href="src/home-lab-workshop.css?v=home-buildings1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -96,8 +96,10 @@
   <script src="assets/models/rover.js?v=collection5" defer></script>
   <script src="src/part-grades.js?v=acquire1" defer></script>
   <script src="src/acquire-rules.js?v=acquire1" defer></script>
-  <script src="src/craft-rules.js?v=integrated1" defer></script>
-  <script src="src/store.js?v=acquire2" defer></script>
+  <script src="src/craft-rules.js?v=home-buildings1" defer></script>
+  <script src="src/sale-config.js?v=home-buildings1" defer></script>
+  <script src="src/sale-rules.js?v=home-buildings1" defer></script>
+  <script src="src/store.js?v=home-buildings1" defer></script>
   <script src="src/themes/spring.js?v=acquire1" defer></script>
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
@@ -107,8 +109,10 @@
   <script src="src/game.js?v=acquire1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
-  <script src="src/home-lab-workshop.js?v=home-lab2" defer></script>
-  <script src="src/home-lab.js?v=home-lab2" defer></script>
+  <script src="src/home-lab-robots.js?v=home-buildings1" defer></script>
+  <script src="src/home-lab-workshop.js?v=home-buildings1" defer></script>
+  <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
+  <script src="src/home-lab.js?v=home-buildings1" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -162,6 +166,34 @@
       </div>
     </section>
     <section id="home-lab" aria-label="로봇 캠프 시안" hidden>
+      <section id="camp-robots" class="camp-building-view" aria-labelledby="camp-robots-title" hidden>
+        <header class="camp-building-header">
+          <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>
+          <h1 id="camp-robots-title" tabindex="-1">내 로봇</h1>
+        </header>
+        <div class="camp-building-scroll" id="camp-robots-scroll">
+          <div id="camp-robot-list">
+            <p id="camp-robot-empty" hidden>저장된 로봇이 없습니다. 제작소에서 몸통을 장착해 보세요.</p>
+            <div id="camp-robot-grid" aria-label="저장된 로봇"></div>
+          </div>
+          <article id="camp-robot-detail" hidden>
+            <div class="camp-robot-detail-heading">
+              <h2 id="camp-robot-name" tabindex="-1"></h2>
+              <button type="button" id="camp-robot-list-back">목록</button>
+            </div>
+            <div class="camp-robot-stage">
+              <canvas id="camp-robot-preview" role="img" aria-label="로봇 3D 미리보기"></canvas>
+              <p id="camp-robot-fallback" hidden>3D 미리보기를 표시할 수 없습니다.</p>
+            </div>
+            <h3>장착 부품</h3>
+            <ul id="camp-robot-parts"></ul>
+          </article>
+        </div>
+        <footer class="camp-building-footer">
+          <button type="button" data-camp-action="home">홈</button>
+          <button type="button" id="camp-robot-workshop" class="camp-primary" hidden>제작소에서 열기</button>
+        </footer>
+      </section>
       <section id="camp-workshop" aria-labelledby="camp-workshop-title" hidden>
         <header class="camp-workshop-header">
           <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>
@@ -181,9 +213,21 @@
           <button id="camp-workshop-parts" type="button" aria-pressed="true">부품</button>
           <button id="camp-workshop-skins" type="button" aria-pressed="false">스킨</button>
           <button id="camp-workshop-detach" type="button" hidden>해제</button>
+          <button id="camp-workshop-dismantle" type="button" aria-haspopup="dialog">분해</button>
         </div>
         <div id="camp-workshop-inventory" aria-label="부품과 스킨 목록"></div>
         <p id="camp-workshop-status" role="status"></p>
+        <dialog id="camp-dismantle-dialog" class="camp-dialog" aria-labelledby="camp-dismantle-title">
+          <h2 id="camp-dismantle-title">로봇 분해</h2>
+          <label for="camp-dismantle-target">분해할 로봇</label>
+          <select id="camp-dismantle-target"></select>
+          <p id="camp-dismantle-return"></p>
+          <p>분해하면 로봇 기록이 지워집니다. 되돌릴 수 없습니다.</p>
+          <form method="dialog">
+            <button value="cancel" autofocus>취소</button>
+            <button id="camp-dismantle-confirm" type="button" class="camp-primary">분해 확정</button>
+          </form>
+        </dialog>
         <nav class="camp-workshop-nav" aria-label="게임 메뉴">
           <button type="button" data-camp-action="acquire">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM2 4h20v4H2zm7 8h6"/></svg>
@@ -198,6 +242,59 @@
             <span>게임</span>
           </button>
         </nav>
+      </section>
+      <section id="camp-sale" class="camp-building-view" aria-labelledby="camp-sale-title" hidden>
+        <header class="camp-building-header">
+          <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>
+          <h1 id="camp-sale-title" tabindex="-1">판매</h1>
+          <output id="camp-sale-coins" aria-label="보유 코인">0 코인</output>
+        </header>
+        <div class="camp-sale-tabs" role="group" aria-label="판매 방식">
+          <button type="button" data-sale-mode="fixed" aria-pressed="true">기본 판매</button>
+          <button type="button" data-sale-mode="auction" aria-pressed="false">경매</button>
+          <button type="button" data-sale-mode="market" aria-pressed="false">시세 판매</button>
+          <button type="button" data-sale-mode="crash" aria-pressed="false">도박형 판매<small>시험 중</small></button>
+        </div>
+        <div class="camp-building-scroll camp-sale-scroll" id="camp-sale-scroll">
+          <div class="camp-sale-counter">
+            <div class="camp-sale-quote">
+              <p id="camp-sale-price-label">기본 판매가</p>
+              <strong id="camp-sale-price">—</strong>
+              <small id="camp-sale-unit"></small>
+            </div>
+            <div class="camp-sale-display" aria-hidden="true">
+              <canvas id="camp-sale-preview" hidden></canvas>
+              <span id="camp-sale-thumbnail"></span>
+            </div>
+            <div class="camp-sale-chart" id="camp-sale-chart" hidden>
+              <svg viewBox="0 0 240 38" preserveAspectRatio="none" role="img" aria-label="최근 단가 흐름">
+                <path d="M0 9h240M0 20h240M0 31h240" class="camp-sale-chart-grid"/>
+                <polyline id="camp-sale-line" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span id="camp-sale-countdown"></span>
+            </div>
+          </div>
+          <p id="camp-sale-guide"></p>
+          <div class="camp-sale-fields">
+            <div class="camp-sale-kind" role="group" aria-label="판매 대상 유형">
+              <button type="button" data-sale-kind="part" aria-pressed="true">부품</button>
+              <button type="button" data-sale-kind="robot" aria-pressed="false">로봇</button>
+            </div>
+            <label for="camp-sale-target">판매할 품목</label>
+            <select id="camp-sale-target"></select>
+            <label for="camp-sale-quantity">수량 <small id="camp-sale-stock"></small></label>
+            <div class="camp-sale-quantity">
+              <button id="camp-sale-less" type="button" aria-label="수량 줄이기">−</button>
+              <input id="camp-sale-quantity" type="number" inputmode="numeric" min="1" step="1" value="1">
+              <button id="camp-sale-more" type="button" aria-label="수량 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+        <p id="camp-sale-notice" class="camp-sale-notice" role="status" hidden></p>
+        <footer class="camp-building-footer">
+          <button type="button" data-camp-action="home">홈</button>
+          <button type="button" id="camp-sale-submit" class="camp-primary">판매</button>
+        </footer>
       </section>
     </section>
     <section id="workshop" class="workshop" aria-labelledby="workshop-title" hidden>
