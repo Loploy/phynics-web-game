@@ -1,0 +1,335 @@
+(() => {
+  "use strict";
+
+  // 이름과 지면 기준점은 여기서 바꿈. x, y는 무대 너비와 높이의 백분율임.
+  const buildings = [
+    { id: "shop", name: "상점", x: 26, y: 33 },
+    { id: "workshop", name: "제작소", x: 76, y: 47 },
+    { id: "market", name: "시장", x: 23, y: 67 },
+    { id: "storage", name: "창고", x: 74, y: 85 }
+  ];
+  const settings = {
+    storageKey: "phynics-excavation-v1",
+    demoSkins: [0, 3, 5],
+    toastMs: 1550,
+    entryMs: 520,
+    speed: 26, // SVG 지도 좌표 기준 초당 이동 거리
+    maxFrameMs: 50, // 백그라운드 탭에서 복귀할 때 순간 이동 방지
+    pauseMinMs: 420,
+    pauseMaxMs: 1250,
+    pauseChance: .42
+  };
+  // 순환로와 갈림길을 연결함. 경유점마다 직전 방향과 갈 수 있는 방향을 구분함.
+  const waypoints = [
+    { x: 45, y: 26, links: [1] },
+    { x: 47, y: 35, links: [0, 2] },
+    { x: 59, y: 42, links: [1, 3, 10] },
+    { x: 63, y: 49, links: [2, 4, 12] },
+    { x: 58, y: 55, links: [3, 5] },
+    { x: 44, y: 63, links: [4, 6, 11, 13] },
+    { x: 52, y: 72, links: [5, 7, 12] },
+    { x: 62, y: 80, links: [6, 8] },
+    { x: 56, y: 89, links: [7, 9] },
+    { x: 51, y: 94, links: [8] },
+    { x: 40, y: 48, links: [2, 11] },
+    { x: 37, y: 55, links: [5, 10] },
+    { x: 75, y: 61, links: [3, 6] },
+    { x: 35, y: 68, links: [5] }
+  ];
+  const starts = [1, 12, 6, 10, 8, 3, 11, 0, 4, 7, 13, 9, 2, 5];
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const modelsPath = "../../assets/models/";
+  const scene = document.querySelector("#scene");
+  const toast = document.querySelector("#toast");
+  const arrivalLight = document.querySelector("#arrival-light");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let entryTimer;
+  let toastTimer;
+  let activeBuilding;
+
+  /** SVG 심벌을 표시할 장식 요소를 만듦. */
+  function icon(symbol, viewBox) {
+    const svg = document.createElementNS(svgNamespace, "svg");
+    const use = document.createElementNS(svgNamespace, "use");
+    if (viewBox) svg.setAttribute("viewBox", viewBox);
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", symbol);
+    svg.append(use);
+    return svg;
+  }
+
+  /** 지면 기준점의 y가 클수록 앞에 그림. */
+  function place(element, x, y) {
+    element.style.setProperty("--x", `${x}%`);
+    element.style.setProperty("--y", `${y}%`);
+    element.style.setProperty("--depth", 1 + Math.round(y * 10));
+  }
+
+  /** 건물 입구 강조와 이름 토스트를 재생함. 연속 탭은 마지막 건물을 표시함. */
+  function enterBuilding(building, button) {
+    clearTimeout(entryTimer);
+    clearTimeout(toastTimer);
+    activeBuilding?.classList.remove("is-entering");
+    arrivalLight.classList.remove("is-lit");
+    arrivalLight.style.left = `${building.x}%`;
+    arrivalLight.style.top = `${building.y - 1}%`;
+    // 같은 건물을 바로 다시 탭해도 CSS 애니메이션을 처음부터 재생함.
+    void scene.offsetWidth;
+    activeBuilding = button;
+    button.classList.add("is-entering");
+    arrivalLight.classList.add("is-lit");
+    toast.textContent = `${building.name} 입장`;
+    toast.classList.add("has-message");
+    entryTimer = setTimeout(() => {
+      button.classList.remove("is-entering");
+      arrivalLight.classList.remove("is-lit");
+    }, settings.entryMs);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("has-message");
+      toast.textContent = "";
+    }, settings.toastMs);
+  }
+
+  /** 건물 두께와 출입구가 그려진 버튼을 무대에 배치함. */
+  function addBuilding(building) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "building depth-item";
+    button.dataset.building = building.id;
+    const art = icon(`buildings.svg#${building.id}`, "0 0 132 112");
+    art.classList.add("building-art");
+    const label = document.createElement("span");
+    label.className = "building-label";
+    label.append(building.name, icon("#i-door"));
+    button.append(art, label);
+    button.addEventListener("click", () => enterBuilding(building, button));
+    place(button, building.x, building.y);
+    scene.append(button);
+  }
+
+  /** 탭 선택 표시만 갱신함. */
+  function selectTab(tabs, selected) {
+    for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab === selected));
+  }
+
+  /** 저장 로봇 수를 유지하고 알려진 장착점과 부품만 렌더에 사용함. */
+  function readRobots() {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(settings.storageKey))?.robots;
+    } catch {
+      // 저장 접근이 차단되거나 JSON이 손상된 경우 기본 로봇을 사용함.
+    }
+    if (!Array.isArray(saved) || saved.length === 0) {
+      const equipment = assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]);
+      return settings.demoSkins.map(skin => ({ skin, parts: equipment }));
+    }
+
+    const knownParts = new Set(parts.map(part => part.id));
+    const knownSlots = new Set(assembly.slots.map(slot => slot.id));
+    return saved.map(robot => ({
+      skin: Number.isInteger(robot?.skin) && skinPalettes[robot.skin] ? robot.skin : 0,
+      parts: Array.isArray(robot?.parts)
+        ? robot.parts.filter(pair => Array.isArray(pair) && knownSlots.has(pair[0]) && knownParts.has(pair[1]))
+        : []
+    }));
+  }
+
+  /** 한 로봇의 다음 경로와 예상 도착 시간을 정함. */
+  function chooseLeg(actor) {
+    const from = waypoints[actor.point];
+    const forward = from.links.filter(point => point !== actor.previous);
+    const choices = forward.length ? forward : from.links;
+    actor.next = choices[Math.floor(Math.random() * choices.length)];
+    const to = waypoints[actor.next];
+    // 지도의 360×600 좌표로 길이를 계산해 가로와 세로의 체감 속도를 맞춤.
+    actor.duration = Math.hypot((to.x - from.x) * 3.6, (to.y - from.y) * 6) / actor.speed * 1000;
+    actor.elapsed = 0;
+    if (to.x !== from.x) actor.element.style.setProperty("--facing", Math.sign(to.x - from.x));
+  }
+
+  /** 모델 로딩 중에도 보이는 2D 실루엣과 로봇별 경로 상태를 만듦. */
+  function addRobot(robot, index) {
+    const element = document.createElement("div");
+    element.className = "robot depth-item";
+    element.setAttribute("aria-hidden", "true");
+    element.dataset.render = "silhouette";
+    const sprite = icon("buildings.svg#robot", "0 0 40 44");
+    sprite.classList.add("robot-sprite");
+    const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
+    sprite.style.setProperty("--fallback-paint", `#${paint}`);
+    element.append(sprite);
+    scene.append(element);
+
+    const actor = {
+      element, point: starts[index % starts.length], previous: -1, pause: 0,
+      speed: settings.speed * (.82 + Math.random() * .36)
+    };
+    chooseLeg(actor);
+    // 같은 경유점에서 시작하는 로봇은 구간 안에서 출발 위치를 분산함.
+    actor.elapsed = actor.duration * ((index * .137) % .76);
+    drawActor(actor);
+    return actor;
+  }
+
+  /** 현재 경로 위치에 로봇의 접지점과 가벼운 보행 동작을 적용함. */
+  function drawActor(actor) {
+    const from = waypoints[actor.point];
+    const to = waypoints[actor.next];
+    const progress = actor.elapsed / actor.duration;
+    place(actor.element, from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress);
+    actor.element.classList.toggle("is-walking", actor.pause <= 0 && !reducedMotion.matches);
+  }
+
+  /** 보행 중에는 경유점을 향하고 도착하면 잠시 쉬거나 다음 갈림길을 선택함. */
+  function advanceActor(actor, delta) {
+    if (actor.pause > 0) {
+      actor.pause = Math.max(0, actor.pause - delta);
+      if (actor.pause === 0) chooseLeg(actor);
+    } else {
+      actor.elapsed = Math.min(actor.duration, actor.elapsed + delta);
+      if (actor.elapsed === actor.duration) {
+        actor.previous = actor.point;
+        actor.point = actor.next;
+        if (Math.random() < settings.pauseChance) {
+          actor.pause = settings.pauseMinMs + Math.random() * (settings.pauseMaxMs - settings.pauseMinMs);
+        } else {
+          chooseLeg(actor);
+        }
+      }
+    }
+    drawActor(actor);
+  }
+
+  /** 무대 전체에 하나의 애니메이션 루프를 사용함. */
+  function startPatrol(actors) {
+    let frameId;
+    let previousTime;
+
+    /** 백그라운드 탭 복귀 시 지난 시간을 한꺼번에 이동하지 않음. */
+    function frame(time) {
+      const delta = Math.min(settings.maxFrameMs, time - (previousTime ?? time));
+      previousTime = time;
+      for (const actor of actors) advanceActor(actor, delta);
+      frameId = requestAnimationFrame(frame);
+    }
+
+    /** 기기의 움직임 줄이기 설정에 따라 순찰을 정지하거나 재개함. */
+    function syncMotion() {
+      cancelAnimationFrame(frameId);
+      previousTime = undefined;
+      for (const actor of actors) drawActor(actor);
+      if (!reducedMotion.matches) frameId = requestAnimationFrame(frame);
+    }
+
+    reducedMotion.addEventListener("change", syncMotion);
+    syncMotion();
+  }
+
+  /** 기존 부품 메시를 현재 페이지에 읽어 옴. */
+  function loadMesh(folder) {
+    return new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = `${modelsPath}${folder}/mesh.js`;
+      script.addEventListener("load", resolve, { once: true });
+      script.addEventListener("error", resolve, { once: true });
+      document.head.append(script);
+    });
+  }
+
+  /** WebGL 프레임을 복사하고 투명 여백을 제거해 로봇 실루엣의 발을 맞춤. */
+  function captureSprite(source, scratch) {
+    scratch.canvas.width = source.width;
+    scratch.canvas.height = source.height;
+    scratch.drawImage(source, 0, 0);
+    const { width, height } = scratch.canvas;
+    const { data } = scratch.getImageData(0, 0, width, height);
+    let left = width, top = height, right = -1, bottom = -1;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] < 24) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+    if (right < left) return null;
+    // 일시적인 원본 해상도와 무관하게 작은 2D 스프라이트만 유지함.
+    const sprite = document.createElement("canvas");
+    const cropWidth = right - left + 1;
+    const cropHeight = bottom - top + 1;
+    const scale = 88 / Math.max(cropWidth, cropHeight);
+    sprite.width = Math.max(1, Math.round(cropWidth * scale));
+    sprite.height = Math.max(1, Math.round(cropHeight * scale));
+    sprite.getContext("2d").drawImage(scratch.canvas, left, top, cropWidth, cropHeight, 0, 0, sprite.width, sprite.height);
+    return sprite;
+  }
+
+  /** 필요한 모델만 준비하고 한 WebGL 뷰에서 장착과 캡처를 순서대로 수행함. */
+  async function addSnapshots(robots, actors) {
+    if (!window.YesRainRover || !window.WebGLRenderingContext) return;
+    const humanoidIds = new Set(["torso", "head", "arm", "leg"]);
+    const folders = new Set(["humanoid"]);
+    for (const robot of robots) {
+      for (const [, id] of robot.parts) {
+        if (!humanoidIds.has(id)) folders.add(id);
+      }
+    }
+    await Promise.all([...folders].map(loadMesh));
+    if (!globalThis.humanoidPose) return;
+
+    const source = document.createElement("canvas");
+    // 지원 여부는 렌더에 쓰는 동일 캔버스에서 확인함. 이후 호출에서도 같은 컨텍스트를 돌려받음.
+    if (!source.getContext("webgl", { alpha: true, antialias: true })) return;
+    source.className = "snapshot-source";
+    source.setAttribute("aria-hidden", "true");
+    document.body.append(source);
+    const equipped = new Map();
+    const view = window.YesRainRover.createRoverView(source, document.createElement("span"), equipped);
+    const scratch = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const sprites = new Map();
+
+    try {
+      for (const [index, robot] of robots.entries()) {
+        const equipment = robot.parts.filter(([, id]) => globalThis.partModels[id]?.mesh);
+        if (!equipment.length) continue;
+        const key = JSON.stringify([robot.skin, equipment]);
+        if (!sprites.has(key)) {
+          equipped.clear();
+          for (const [slot, id] of equipment) equipped.set(slot, id);
+          view.setSkin(robot.skin);
+          // Rover가 먼저 등록한 draw 직후 복사함. 합성 후에는 WebGL 버퍼가 비워질 수 있음.
+          const sprite = await new Promise((resolve, reject) => requestAnimationFrame(() => {
+            try {
+              resolve(captureSprite(source, scratch));
+            } catch (error) {
+              reject(error);
+            }
+          }));
+          if (sprite) sprites.set(key, sprite);
+        }
+        const savedSprite = sprites.get(key);
+        if (!savedSprite) continue;
+        const sprite = savedSprite.cloneNode();
+        sprite.getContext("2d").drawImage(savedSprite, 0, 0);
+        sprite.className = "robot-sprite";
+        actors[index].element.replaceChildren(sprite);
+        actors[index].element.dataset.render = "snapshot";
+      }
+    } finally {
+      source.remove();
+    }
+  }
+
+  const tabs = document.querySelectorAll(".tab");
+  for (const tab of tabs) tab.addEventListener("click", () => selectTab(tabs, tab));
+  place(document.querySelector("#beacon"), 50.3, 55);
+  buildings.forEach(addBuilding);
+  const robots = readRobots();
+  document.querySelector("#robot-count").textContent = robots.length;
+  const actors = robots.map(addRobot);
+  startPatrol(actors);
+  // 스냅샷 준비에 실패해도 이미 배치한 실루엣으로 순찰을 계속함.
+  addSnapshots(robots, actors).catch(() => {});
+})();

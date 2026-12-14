@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 600" preserveAspectRatio="none">
+  <!-- 숲 능선, 캠프 바닥, 순환로를 고정 지면으로 그림. -->
+  <defs>
+    <linearGradient id="valley" x2=".22" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#294d43"/><stop offset=".46" stop-color="#597951"/><stop offset="1" stop-color="#284e3b"/>
+    </linearGradient>
+    <linearGradient id="bank" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#81925e"/><stop offset="1" stop-color="#446944"/>
+    </linearGradient>
+    <linearGradient id="dust" x2=".4" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#a49972"/><stop offset=".52" stop-color="#b5a57c"/><stop offset="1" stop-color="#827752"/>
+    </linearGradient>
+    <linearGradient id="pine-fill" x2="1" y2=".8" gradientUnits="objectBoundingBox">
+      <stop stop-color="#577c57"/><stop offset="1" stop-color="#254c3e"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#b8b47d" stop-opacity=".5"/><stop offset="1" stop-color="#a9ae7b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grass" width="43" height="49" patternUnits="userSpaceOnUse">
+      <path d="m9 10 2 3 3-5m14 28 3 3 3-6M4 46l4-2m30-25 3-1" fill="none" stroke="#c2c896" stroke-width="1" stroke-linecap="round" opacity=".25"/>
+      <circle cx="21" cy="20" r="1.2" fill="#213e33" opacity=".25"/>
+    </pattern>
+    <pattern id="gravel" width="29" height="31" patternUnits="userSpaceOnUse">
+      <path d="m4 5 4 1m14 9 3-1M7 27l3-1" stroke="#ede0ad" opacity=".37" stroke-linecap="round"/>
+      <path d="m16 4 2-1m-6 13 3 1m9 10h2" stroke="#544e39" opacity=".29" stroke-linecap="round"/>
+    </pattern>
+    <g id="pine">
+      <ellipse cx="22" cy="58" rx="23" ry="7" fill="#152e2b" opacity=".38"/>
+      <path d="M-2 60 1 29h5l1 30Z" fill="#625f49"/>
+      <path d="m3 0-15 24h5l-14 18h8l-14 13c16 3 38 5 57-1L19 42h7L12 24h5Z" fill="url(#pine-fill)" stroke="#234a3a" stroke-width="1.45" stroke-linejoin="round"/>
+      <path d="M3 4 1 22l-12 14 12-3-7 12-13 7c12-1 16-2 25-5l-4-7 4-11-3-8Z" fill="#87a06b" opacity=".43"/>
+      <path d="m4 27 12 6m-14 8 17 6M-9 50l-8 2" stroke="#1d4637" stroke-opacity=".56" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="boulder">
+      <ellipse cx="3" cy="5" rx="15" ry="5" fill="#233f33" opacity=".54"/>
+      <path d="m-12 2 5-9 12-2 10 8-3 6-15 3Z" fill="#576c55"/>
+      <path d="m-12 2 5-9 12-2 6 5-13 5Z" fill="#94a17c"/>
+      <path d="m-3 1 5 2 10-5 3 1-3 6-15 3Z" fill="#415a4a"/>
+    </g>
+    <g id="shrub">
+      <path d="M-14 1q-5-4 2-6 1-7 8-4 3-9 10-2 7-1 8 6 6 3 3 7-17 5-31-1Z" fill="#53794d"/>
+      <path d="m-12-3 7-3 6 5 5-6 8 5" fill="none" stroke="#92a86a" stroke-width="1.5" opacity=".7"/>
+    </g>
+    <g id="lamp">
+      <ellipse cy="3" rx="18" ry="10" fill="url(#halo)"/>
+      <path d="M0 6v-22l6-3" fill="none" stroke="#253e33" stroke-width="3" stroke-linecap="round"/>
+      <path d="M2-19h8l2 4H1Z" fill="#f0b86e" stroke="#5b5842" stroke-width="1.4"/>
+      <path d="M3-15h7" stroke="#ffe2a0" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g id="fence">
+      <path d="M0 0h48M0 5h48" stroke="#82765a" stroke-width="2.5"/>
+      <path d="M0-6V9M16-6V9M32-6V9M48-6V9" stroke="#465846" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M0-6v4m16-4v4m16-4v4m16-4v4" stroke="#a69a71" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <path id="roads" d="M183 68c-27 50-42 97-22 129 21 33 55 33 60 78 5 41-62 67-61 109 2 48 87 56 66 106-14 31-49 44-44 114
+      M84 202q45-2 76-8m62 94q22 12 61-4M81 404q36 17 82-13m60 103q35 26 56 21
+      M219 274c-96-13-107 54-60 101m63 59c53-11 68-64 40-112"/>
+  </defs>
+  <path d="M0 0h360v600H0Z" fill="url(#valley)"/>
+  <ellipse cx="176" cy="240" rx="204" ry="203" fill="url(#halo)"/>
+  <!-- 멀리 있는 능선과 수림을 어두운 색으로 겹침. -->
+  <path d="M0 54 47 12l31 22 44-15 42 30 25-12 64 14 62-44 45 24v89H0Z" fill="#416657"/>
+  <path d="M0 69 39 49l43 5 30-12 60 43 77-16 58-34 53 15v88H0Z" fill="#345c4b"/>
+  <path d="M0 129c36-18 79-15 110-40 33-26 71-20 101-9 53 19 87-20 149 15v30c-39-8-61 3-87 10-43 12-65 4-89-2-51-13-94-4-121 26L0 169Z" fill="#456d52"/>
+  <path d="M0 178C70 147 90 100 170 120c51 13 86 33 147 1l43 9v470H0Z" fill="url(#bank)"/>
+  <path d="M0 239c28-18 23-54 81-76 35-12 52-31 95-24 56 9 74 36 144 11l40 5v445H0Z" fill="#72905c" opacity=".43"/>
+  <path d="M0 346c53-13 44-64 84-85 59-28 117 1 171-10 62-13 79-41 105-30v379H0Z" fill="#668753" opacity=".5"/>
+  <path d="M0 425c36-13 43-18 76-14 53 7 84 34 146 21 67-15 89-65 138-49v217H0Z" fill="#547a4d" opacity=".63"/>
+  <path d="M0 135h360v465H0Z" fill="url(#grass)"/>
+
+  <g opacity=".72">
+    <use href="#pine" transform="translate(13 43) scale(.7)"/><use href="#pine" transform="translate(38 41) scale(1.03)"/>
+    <use href="#pine" transform="translate(72 39) scale(.7)"/><use href="#pine" transform="translate(94 67) scale(.68)"/>
+    <use href="#pine" transform="translate(125 58) scale(.53)"/><use href="#pine" transform="translate(147 69) scale(.56)"/>
+    <use href="#pine" transform="translate(221 69) scale(.62)"/><use href="#pine" transform="translate(250 54) scale(.67)"/>
+    <use href="#pine" transform="translate(283 41) scale(.97)"/><use href="#pine" transform="translate(324 26) scale(1.15)"/>
+    <use href="#pine" transform="translate(351 51) scale(.98)"/><use href="#pine" transform="translate(265 69) scale(.83)"/>
+  </g>
+
+  <!-- 길 가장자리와 자갈 질감을 동일한 도형에 합성함. -->
+  <use href="#roads" fill="none" stroke="#405e42" stroke-width="48" stroke-linecap="round" opacity=".72"/>
+  <use href="#roads" fill="none" stroke="#7c7754" stroke-width="41" stroke-linecap="round"/>
+  <use href="#roads" fill="none" stroke="url(#dust)" stroke-width="34" stroke-linecap="round"/>
+  <use href="#roads" fill="none" stroke="url(#gravel)" stroke-width="33" stroke-linecap="round"/>
+  <path d="M157 188q-17-33 0-76m59 188q-10 21-34 43m-21 48q-13 21 20 48m27 87q-31 20-29 52m53-147q44-18 46-61"
+        fill="none" stroke="#d0bd8f" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="8 6 2 5" opacity=".47"/>
+
+  <!-- 중앙 충전대 바닥. 충전기 본체는 로봇과 같은 깊이로 정렬함. -->
+  <ellipse cx="181" cy="328" rx="49" ry="37" fill="#51674e" stroke="#acaa7a" stroke-width="2"/>
+  <ellipse cx="181" cy="325" rx="43" ry="30" fill="#718260" stroke="#374f43" stroke-width="3"/>
+  <ellipse cx="181" cy="325" rx="37" ry="25" fill="#506b59" stroke="#a8b88e" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <path d="M150 325h62m-31-20v42m-23-36 45 26m-45 0 45-26" stroke="#bac5a5" opacity=".23"/>
+  <path d="m178 354 3 4 3-4m-44-34-4 4 4 4m83-8 4 4-4 4" fill="none" stroke="#e3c081" stroke-width="1.1"/>
+
+  <g opacity=".83">
+    <use href="#fence" transform="translate(65 119) rotate(-12)"/>
+    <use href="#fence" transform="translate(289 178) rotate(18)"/>
+    <use href="#fence" transform="translate(11 312) rotate(-20)"/>
+    <use href="#fence" transform="translate(260 561) rotate(-12)"/>
+    <use href="#boulder" transform="translate(116 102) scale(.7)"/><use href="#boulder" transform="translate(332 205) scale(.84)"/>
+    <use href="#boulder" transform="translate(33 247) scale(.78)"/><use href="#boulder" transform="translate(130 253) scale(.49)"/>
+    <use href="#boulder" transform="translate(236 208) scale(.66)"/><use href="#boulder" transform="translate(312 360) scale(1.22)"/>
+    <use href="#boulder" transform="translate(329 376) scale(.63)"/><use href="#boulder" transform="translate(28 473) scale(.89)"/>
+    <use href="#boulder" transform="translate(138 492) scale(.63)"/><use href="#boulder" transform="translate(108 516) scale(1.03)"/>
+    <use href="#boulder" transform="translate(242 568) scale(.65)"/><use href="#boulder" transform="translate(118 581) scale(.68)"/>
+    <use href="#shrub" transform="translate(27 121)"/><use href="#shrub" transform="translate(117 122) scale(.55)"/>
+    <use href="#shrub" transform="translate(338 138) scale(.85)"/><use href="#shrub" transform="translate(205 173) scale(.65)"/>
+    <use href="#shrub" transform="translate(72 266)"/><use href="#shrub" transform="translate(18 359) scale(.75)"/>
+    <use href="#shrub" transform="translate(330 402)"/><use href="#shrub" transform="translate(118 453) scale(.6)"/>
+    <use href="#shrub" transform="translate(33 479) scale(.85)"/><use href="#shrub" transform="translate(320 583)"/>
+    <use href="#shrub" transform="translate(155 572) scale(.73)"/><use href="#shrub" transform="translate(226 546) scale(.6)"/>
+  </g>
+
+  <g>
+    <use href="#pine" transform="translate(-3 96) scale(1.15)"/><use href="#pine" transform="translate(21 129) scale(.94)"/>
+    <use href="#pine" transform="translate(351 108) scale(1.2)"/><use href="#pine" transform="translate(323 132) scale(.72)"/>
+    <use href="#pine" transform="translate(9 227) scale(.69)"/><use href="#pine" transform="translate(-5 247) scale(1.05)"/>
+    <use href="#pine" transform="translate(353 320) scale(1.1)"/><use href="#pine" transform="translate(342 380) scale(.73)"/>
+    <use href="#pine" transform="translate(12 440) scale(.8)"/><use href="#pine" transform="translate(333 457) scale(.67)"/>
+    <use href="#pine" transform="translate(10 492) scale(1.63)"/><use href="#pine" transform="translate(49 510) scale(1.16)"/>
+    <use href="#pine" transform="translate(76 551) scale(.85)"/><use href="#pine" transform="translate(355 504) scale(1.4)"/>
+    <use href="#pine" transform="translate(333 542) scale(1.28)"/><use href="#pine" transform="translate(298 560) scale(.9)"/>
+  </g>
+  <g fill="#e8c487" opacity=".77">
+    <circle cx="45" cy="228" r="1.7"/><circle cx="53" cy="233" r="1.2"/><circle cx="42" cy="237" r="1.2"/>
+    <circle cx="66" cy="277" r="1.5"/><circle cx="74" cy="273" r="1"/><circle cx="80" cy="281" r="1.6"/>
+    <circle cx="293" cy="385" r="1.7"/><circle cx="304" cy="381" r="1.2"/><circle cx="302" cy="389" r="1.3"/>
+    <circle cx="126" cy="505" r="1.4"/><circle cx="133" cy="508" r="1.15"/><circle cx="134" cy="515" r="1.5"/>
+    <circle cx="273" cy="571" r="1.2"/><circle cx="280" cy="577" r="1.7"/>
+  </g>
+  <use href="#lamp" transform="translate(149 171)"/><use href="#lamp" transform="translate(234 241)"/>
+  <use href="#lamp" transform="translate(132 353)"/><use href="#lamp" transform="translate(197 463)"/>
+  <use href="#lamp" transform="translate(206 562)"/>
+  <path d="M157 584h53m-40-5v10m10-10v10m10-10v10m10-10v10" stroke="#c8b487" stroke-width="2" stroke-linecap="round" opacity=".57"/>
+</svg>
