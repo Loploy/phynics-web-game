@@ -125,7 +125,8 @@
         // 칸 선택 단계에서는 부품 목록으로 가지 않고 장착만 한 뒤 전체 보기로 돌아감
         const part = pendingPart;
         showingSkins = false;
-        equipPart(part, mountSlots.get(id));
+        const done = equipPart(part, mountSlots.get(id));
+        if (!done) return;
         mount = undefined;
         renderSelection();
         flyTo(views.overview);
@@ -167,10 +168,11 @@
     button.addEventListener("click", () => {
       // 빈 칸(+)을 골라 둔 상태에서는 상세 팝업 없이 바로 그 칸에 장착하고 전체 보기로 돌아감
       if (mount && !equipped && !equipment.has(mount) && mountSlots.get(mount) === slot) {
-        equipPart(part, slot);
-        mount = undefined;
-        renderSelection();
-        flyTo(views.overview);
+        if (equipPart(part, slot)) {
+          mount = undefined;
+          renderSelection();
+          flyTo(views.overview);
+        }
         return;
       }
       openPartDetail(part, slot);
@@ -276,10 +278,25 @@
   /** 부품을 슬롯에 장착함. 이미 있던 부품은 자동으로 교체됨. */
   function equipPart(part, slot) {
     setPending();
+    if (remaining(part, slot) <= 0) {
+      status.textContent = part.label + "은(는) 보유한 수량을 모두 사용 중이에요.";
+      return false;
+    }
     const replaced = equipment.has(slot.mounts[0]);
     workshop.attachToSlot(equipment, slot, part);
     save(slot.label + " · " + part.label + (replaced ? " 교체" : " 장착"));
     showMount(mount ?? slot.id);
+    return true;
+  }
+
+  /**
+   * 부품을 이 슬롯에 더 끼울 수 있는 수량. 기본 부품은 무제한.
+   * 다른 슬롯에서 이미 쓰는 만큼 보유 수량에서 뺌. 같은 슬롯의 부품을 바꾸는 것은 사용량에 넣지 않음.
+   */
+  function remaining(part, slot) {
+    if (gameBalance.freePartIds.includes(part.id)) return Infinity;
+    const used = workshop.slots.filter(other => other !== slot && equipment.get(other.mounts[0]) === part.id).length;
+    return (store.get().counts[part.id] ?? 0) - used;
   }
 
   /** 장착 대기 상태를 바꾸고 들어갈 수 있는 칸을 강조함. 인자가 없으면 해제. */
@@ -319,10 +336,12 @@
     partTitle.textContent = part.label;
     partMeta.textContent = [gradeLabels[grade], candidates.length > 1 ? "팔" : slot.label, free ? "기본 부품" : "보유 ×" + owned].filter(Boolean).join(" · ");
     partDesc.textContent = window.PhynicsPartInfo?.[part.id] ?? part.description ?? "";
-    partAction.disabled = equippedAt.length === candidates.length;
+    // 이 부품을 더 끼울 수 있는 칸이 하나도 없으면(이미 다 쓴 경우) 버튼을 막음
+    const usable = candidates.some(item => equipment.get(item.mounts[0]) === part.id ? false : remaining(part, item) > 0);
+    partAction.disabled = !usable;
     const empty = candidates.filter(item => !equipment.has(item.mounts[0])).length;
     // 빈 칸이 있으면 장착, 찬 칸만 있으면 교체, 둘 다 있으면 장착/교체로 표시함
-    partAction.textContent = partAction.disabled ? "장착 중" : !occupied ? "장착" : empty ? "장착/교체" : "교체";
+    partAction.textContent = partAction.disabled ? (equippedAt.length ? "장착 중" : "모두 사용 중") : !occupied ? "장착" : empty ? "장착/교체" : "교체";
     const shown = new Map();
     // 팔은 한쪽씩 장착하므로 한 개만, 이동 장치는 좌우 한 쌍으로 보여 줌
     const mounts = part.fits === "shoulder" ? ["right-shoulder"] : candidates[0].mounts;
