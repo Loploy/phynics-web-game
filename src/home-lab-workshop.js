@@ -159,7 +159,17 @@
     name.textContent = part.label;
     count.textContent = available;
     button.append(thumbnail(part.id), name, count);
-    button.addEventListener("click", () => openPartDetail(part, slot));
+    button.addEventListener("click", () => {
+      // 빈 칸(+)을 골라 둔 상태에서는 상세 팝업 없이 바로 그 칸에 장착하고 전체 보기로 돌아감
+      if (mount && !equipped && !equipment.has(mount) && mountSlots.get(mount) === slot) {
+        equipPart(part, slot);
+        mount = undefined;
+        renderSelection();
+        flyTo(views.overview);
+        return;
+      }
+      openPartDetail(part, slot);
+    });
     return button;
   }
 
