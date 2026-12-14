@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
   <link rel="stylesheet" href="src/home-lab.css?v=pair-thumb1">
-  <link rel="stylesheet" href="src/home-lab-workshop.css?v=pair-thumb1">
+  <link rel="stylesheet" href="src/home-lab-workshop.css?v=part-detail1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -95,6 +95,7 @@
   <script src="src/catalog.js?v=collection2" defer></script>
   <script src="assets/models/rover.js?v=workshop-view1" defer></script>
   <script src="src/part-grades.js?v=acquire1" defer></script>
+  <script src="src/part-info.js?v=part-detail1" defer></script>
   <script src="src/acquire-rules.js?v=acquire1" defer></script>
   <script src="src/craft-rules.js?v=home-buildings1" defer></script>
   <script src="src/sale-config.js?v=home-buildings1" defer></script>
@@ -104,13 +105,13 @@
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
   <script src="src/robot-motion.js?v=camp-patrol1" defer></script>
-  <script src="src/app.js?v=integrated8" defer></script>
+  <script src="src/app.js?v=integrated9" defer></script>
   <script src="src/acquire.js?v=camp-acquire-scene1" defer></script>
   <script src="src/game.js?v=camp-activities1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=pair-thumb1" defer></script>
-  <script src="src/home-lab-workshop.js?v=workshop-view2" defer></script>
+  <script src="src/home-lab-workshop.js?v=part-detail1" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
   <script src="src/home-lab.js?v=camp-patrol1" defer></script>
 </head>
@@ -334,6 +335,16 @@
           <p id="camp-workshop-status" role="status"></p>
           <button id="camp-workshop-craft" type="button" class="camp-primary" aria-haspopup="dialog">제작 확정</button>
         </div>
+        <dialog id="camp-part-dialog" class="camp-dialog camp-part-dialog" aria-labelledby="camp-part-title">
+          <button id="camp-part-close" type="button" class="camp-part-close" aria-label="닫기">×</button>
+          <canvas id="camp-part-canvas" role="img" aria-label="부품 3D 미리보기. 끌어서 돌려 볼 수 있어요"></canvas>
+          <div class="camp-part-info">
+            <h2 id="camp-part-title"></h2>
+            <p id="camp-part-meta"></p>
+            <p id="camp-part-desc"></p>
+          </div>
+          <button id="camp-part-action" type="button" class="camp-primary">장착</button>
+        </dialog>
         <dialog id="camp-craft-dialog" class="camp-dialog" aria-labelledby="camp-craft-title">
           <h2 id="camp-craft-title">로봇 제작</h2>
           <label for="camp-craft-name">이름</label>

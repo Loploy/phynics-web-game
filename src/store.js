@@ -67,7 +67,7 @@
       if (part && mountFits.get(mount) === part.fits) mounted.set(mount, id);
     }
     const skin = Number.isInteger(saved.skin) && skinPalettes[saved.skin] ? saved.skin : 0;
-    return { parts: mounted.has("body") ? [...mounted] : [], skin };
+    return { parts: [...mounted], skin };
   }
 
   /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */

@@ -354,3 +354,18 @@
   .camp-workshop-header, .camp-workshop-nav { grid-column: 1 / -1; }
   .camp-workshop-bench { grid-area: 2 / 1 / 5 / 2; }
 }
+
+/* 부품 상세 팝업: 위 3D 모델, 가운데 설명, 아래 장착·교체 버튼 */
+.camp-part-dialog { position: relative; width: min(100% - 24px, 380px); }
+.camp-part-dialog[open] { display: grid; gap: 12px; }
+#camp-part-canvas { width: 100%; aspect-ratio: 1 / .8; border-radius: 8px; background: #1b2a24; touch-action: none; cursor: grab; }
+.camp-part-info h2 { margin: 0 0 4px; }
+.camp-part-info p { margin: 0; line-height: 1.5; }
+#camp-part-meta { color: var(--camp-muted); font-size: 13px; }
+#camp-part-desc { margin-top: 8px; font-size: 15px; }
+.camp-part-close { position: absolute; top: 8px; right: 8px; z-index: 1; min-width: 44px; min-height: 44px; border: 0; border-radius: 22px; background: #0e1a16b0; color: #fff; font-size: 24px; }
+#camp-part-action { min-height: 48px; font-size: 17px; }
+#camp-part-action:disabled { opacity: .55; }
+#camp-workshop-slots .can-equip { outline: 3px solid var(--garage-orange); animation: camp-can-equip 1s ease-in-out infinite alternate; }
+@keyframes camp-can-equip { to { outline-offset: 3px; } }
+@media (prefers-reduced-motion: reduce) { #camp-workshop-slots .can-equip { animation: none; } }

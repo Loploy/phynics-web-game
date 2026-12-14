@@ -19,6 +19,12 @@
   const craftDialog = document.querySelector("#camp-craft-dialog");
   const craftName = document.querySelector("#camp-craft-name");
   const craftUsed = document.querySelector("#camp-craft-used");
+  const partDialog = document.querySelector("#camp-part-dialog");
+  const partCanvas = document.querySelector("#camp-part-canvas");
+  const partTitle = document.querySelector("#camp-part-title");
+  const partMeta = document.querySelector("#camp-part-meta");
+  const partDesc = document.querySelector("#camp-part-desc");
+  const partAction = document.querySelector("#camp-part-action");
   const store = window.PhynicsStore;
   const workshop = window.PhynicsWorkshop;
   const craftRules = window.PhynicsCraftRules;
@@ -36,6 +42,9 @@
   let robotSerial = 0;
   let cameraFrame = 0;
   let drag;
+  // 상세 팝업에서 장착을 누른 뒤 칸을 고르는 중인 부품. 팔처럼 들어갈 칸이 둘 이상일 때만 사용함.
+  let pendingPart;
+  let detailPart;
 
   // 미리보기 시점. yaw 0은 정면, ±π/2는 옆, π는 뒤. focus는 장착점 좌표(catalog assembly 기준)
   // zoom은 전체 보기를 1로 본 배율. 장착한 부위가 한눈에 보이도록 부위마다 방향을 돌려 둠
@@ -48,7 +57,7 @@
     "left-arm": { yaw: -.95, zoom: 2, focus: [-20.5, 0, 21] },
     "right-arm": { yaw: .95, zoom: 2, focus: [20.5, 0, 21] },
     drive: { yaw: -.26, zoom: 1.5, focus: [0, 0, 3] },
-    "left-hip": { yaw: -.85, zoom: 1.9, focus: [-9, 0, 3] },
+    "left-hip": { yaw: -.26, zoom: 1.5, focus: [0, 0, 3] },
     "right-hip": { yaw: .85, zoom: 1.9, focus: [9, 0, 3] },
     back: { yaw: Math.PI + .35, zoom: 1.9, focus: [0, -9, 16] },
     ornament: { yaw: Math.PI + .5, zoom: 1.8, focus: [0, -10, 9] }
@@ -107,16 +116,24 @@
     button.type = "button";
     button.dataset.mount = id;
     graphic.className = "camp-slot-graphic";
-    label.textContent = mountLabels[id];
+    label.textContent = id === "left-hip" ? "이동 장치" : mountLabels[id];
     button.append(graphic, label);
     button.addEventListener("click", () => {
+      if (pendingPart && mountSlots.get(id)?.fits === pendingPart.fits) {
+        const part = pendingPart;
+        mount = id;
+        showingSkins = false;
+        equipPart(part, mountSlots.get(id));
+        return;
+      }
+      setPending();
       mount = mount === id && !showingSkins ? undefined : id;
       showingSkins = false;
       showMount(mount ?? "overview");
       renderSelection();
       const part = byId.get(equipment.get(id));
       status.textContent = mount
-        ? mountLabels[id] + (part ? " · " + part.label : " · 미장착")
+        ? (id === "left-hip" ? "이동 장치" : mountLabels[id]) + (part ? " · " + part.label : " · 미장착")
         : "부품을 눌러 장착하세요.";
     });
     slotPanel.append(button);
@@ -139,7 +156,7 @@
     name.textContent = part.label;
     count.textContent = available;
     button.append(thumbnail(part.id), name, count);
-    button.addEventListener("click", () => editPart(part, slot, equipped));
+    button.addEventListener("click", () => openPartDetail(part, slot));
     return button;
   }
 
@@ -212,7 +229,7 @@
   function renderRobot() {
     for (const [id, { button, graphic }] of slotButtons) {
       const part = byId.get(equipment.get(id));
-      button.setAttribute("aria-label", mountLabels[id] + " · " + (part?.label ?? "미장착"));
+      button.setAttribute("aria-label", (id === "left-hip" ? "이동 장치" : mountLabels[id]) + " · " + (part?.label ?? "미장착"));
       button.title = button.getAttribute("aria-label");
       button.classList.toggle("has-part", Boolean(part));
       graphic.replaceChildren(part ? thumbnail(part.id) : "+");
@@ -235,24 +252,89 @@
     status.textContent = saved ? message : message + " · 이 탭에만 유지";
   }
 
-  /** 현재 부품을 다시 누르면 분리하고 다른 부품은 기존 장착 규칙으로 교체함. */
-  function editPart(part, slot, equipped) {
-    if (equipped) {
-      detach(slot);
-    } else if (slot.id !== "body" && !equipment.has("body")) {
+  /** 부품을 슬롯에 장착함. 이미 있던 부품은 자동으로 교체됨. */
+  function equipPart(part, slot) {
+    setPending();
+    if (slot.id !== "body" && !equipment.has("body")) {
       status.textContent = "먼저 몸통을 장착하세요.";
-    } else {
-      workshop.attachToSlot(equipment, slot, part);
-      save(part.label + " 장착");
-      showMount(mount ?? slot.id);
+      return;
+    }
+    const replaced = equipment.has(slot.mounts[0]);
+    workshop.attachToSlot(equipment, slot, part);
+    save(slot.label + " · " + part.label + (replaced ? " 교체" : " 장착"));
+    showMount(mount ?? slot.id);
+  }
+
+  /** 장착 대기 상태를 바꾸고 들어갈 수 있는 칸을 강조함. 인자가 없으면 해제. */
+  function setPending(part) {
+    pendingPart = part;
+    for (const [id, { button }] of slotButtons) {
+      button.classList.toggle("can-equip", Boolean(part) && mountSlots.get(id)?.fits === part.fits);
     }
   }
 
-  /** 몸통을 분리하면 기존 작업실과 동일하게 연결된 부품도 분리함. */
+  /** 부품이 들어갈 수 있는 슬롯 목록. 선택한 칸이 맞으면 그 칸만 반환함. */
+  function slotsFor(part) {
+    const selected = mountSlots.get(mount);
+    if (selected?.fits === part.fits) return [selected];
+    return workshop.slots.filter(item => item.fits === part.fits);
+  }
+
+  /** 부품 미리보기 시점. 부위마다 보기 좋은 확대와 방향을 정함. */
+  const partViews = {
+    body: { zoom: 1.5, focus: [0, 0, 12] },
+    neck: { zoom: 2.4, focus: [0, 0, 29] },
+    shoulder: { zoom: 2.2, focus: [20.5, 0, 21] },
+    hip: { zoom: 1.7, focus: [0, 0, 3] },
+    back: { zoom: 2.1, focus: [0, -9, 16] },
+    ornament: { zoom: 2, focus: [0, -10, 9] }
+  };
+
+  /** 부품 상세 팝업을 열고 3D 모델·설명·장착 버튼을 채움. 팝업 동안 미리보기 캔버스를 빌려 씀. */
+  function openPartDetail(part, slot) {
+    detailPart = part;
+    const candidates = slotsFor(part);
+    const owned = store.get().counts[part.id] ?? 0;
+    const free = gameBalance.freePartIds.includes(part.id);
+    const equippedAt = candidates.filter(item => equipment.get(item.mounts[0]) === part.id);
+    const occupied = candidates.some(item => equipment.has(item.mounts[0]));
+    const grade = partGrades[part.id];
+    partTitle.textContent = part.label;
+    partMeta.textContent = [gradeLabels[grade], candidates.length > 1 ? "팔" : slot.label, free ? "기본 부품" : "보유 ×" + owned].filter(Boolean).join(" · ");
+    partDesc.textContent = window.PhynicsPartInfo?.[part.id] ?? part.description ?? "";
+    partAction.disabled = equippedAt.length === candidates.length;
+    partAction.textContent = partAction.disabled ? "장착 중" : occupied ? "교체" : "장착";
+    const shown = new Map();
+    // 팔은 한쪽씩 장착하므로 한 개만, 이동 장치는 좌우 한 쌍으로 보여 줌
+    const mounts = part.fits === "shoulder" ? ["right-shoulder"] : candidates[0].mounts;
+    for (const id of mounts) shown.set(id, part.id);
+    const ready = workshop.preview(partCanvas, shown, skin);
+    partCanvas.hidden = !ready;
+    const view = partViews[part.fits] ?? partViews.body;
+    const side = part.fits === "shoulder" ? 1 : 0;
+    workshop.previewCamera.set({ yaw: part.fits === "back" || part.fits === "ornament" ? Math.PI + .5 : -.5 + side * .1,
+      pitch: roverMotion.frontPitch, zoom: view.zoom * .8, focus: view.focus });
+    partDialog.showModal();
+  }
+
+  /** 팝업의 장착·교체 버튼. 들어갈 칸이 여럿이면 칸을 고르도록 안내하고, 하나면 바로 장착함. */
+  function applyDetail() {
+    const part = detailPart;
+    const candidates = slotsFor(part);
+    partDialog.close();
+    if (candidates.length > 1) {
+      setPending(part);
+      status.textContent = "장착할 칸을 누르세요. (" + candidates.map(item => item.label).join(" / ") + ")";
+      return;
+    }
+    equipPart(part, candidates[0]);
+  }
+
+  /** 현재 부품이 장착된 칸이면 분리함. */
   function detach(slot) {
     workshop.removeFromSlot(equipment, slot);
-    save(slot.id === "body" ? "몸통과 연결된 부품 분리" : slot.label + " 해제");
-    showMount(slot.id === "body" ? "overview" : mount ?? slot.id);
+    save(slot.label + " 해제");
+    showMount(mount ?? slot.id);
   }
 
   /** 분해할 저장 기록이 있을 때만 버튼을 활성화함. */
@@ -413,7 +495,28 @@
     });
   }
 
-  for (const id of Object.keys(mountLabels)) createSlotButton(id);
+  // 이동 장치는 부품 1개가 좌우 한 쌍이라 칸을 하나만 둠. 왼쪽 골반 칸이 한 쌍 전체를 대표함
+  for (const id of Object.keys(mountLabels)) if (id !== "right-hip") createSlotButton(id);
+  partAction.addEventListener("click", applyDetail);
+  document.querySelector("#camp-part-close").addEventListener("click", () => partDialog.close());
+  // 팝업을 닫으면 작업대 미리보기와 시점을 되돌림
+  partDialog.addEventListener("close", () => {
+    renderRobot();
+    showMount(mount ?? "overview");
+  });
+  // 상세 3D 모델을 손가락으로 돌려 볼 수 있게 함
+  let partDrag;
+  partCanvas.addEventListener("pointerdown", event => {
+    partCanvas.setPointerCapture(event.pointerId);
+    partDrag = { x: event.clientX, y: event.clientY };
+  });
+  partCanvas.addEventListener("pointermove", event => {
+    if (!partDrag || !partCanvas.hasPointerCapture(event.pointerId)) return;
+    rotateBy((event.clientX - partDrag.x) * .012, (event.clientY - partDrag.y) * .008);
+    partDrag = { x: event.clientX, y: event.clientY };
+  });
+  partCanvas.addEventListener("pointerup", () => { partDrag = undefined; });
+  partCanvas.addEventListener("pointercancel", () => { partDrag = undefined; });
   craftButton.addEventListener("click", askCraft);
   document.querySelector("#camp-craft-confirm").addEventListener("click", confirmCraft);
   overviewButton.addEventListener("click", () => {

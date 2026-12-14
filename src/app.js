@@ -248,13 +248,9 @@
     picker.close();
   }
 
-  /** 몸통을 분리하면 몸통에 연결된 부품도 함께 해제함. */
+  /** 슬롯의 부품을 분리함. 몸통만 빼도 나머지 부품은 그대로 남겨 몸통을 바꿔 끼울 수 있게 함. */
   function removeFromSlot(equipment, slot) {
-    if (slot.id === "body") {
-      equipment.clear();
-    } else {
-      for (const mount of slot.mounts) equipment.delete(mount);
-    }
+    for (const mount of slot.mounts) equipment.delete(mount);
   }
 
   /** 슬롯 묶음을 해제하고 선택창을 닫음. */
@@ -285,7 +281,7 @@
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "detach";
-      remove.textContent = slot.id === "body" ? "몸통과 연결된 부품 분리" : "부품 분리";
+      remove.textContent = "부품 분리";
       remove.addEventListener("click", () => detachPart(slot));
       options.append(remove);
     }
