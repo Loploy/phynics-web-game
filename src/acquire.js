@@ -98,6 +98,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
   let endingTimer;
   // 놓기·사용·묶기 뒤 무대에 띄운 개봉 대상. 안 연 것은 화면을 떠나거나 다음 행동을 할 때 자동으로 엶
   let reveal = null;
+  // 배터리를 누른 뒤 갈라짐·방전 연출을 보여 주고 부품을 내놓기까지의 시간(ms). CSS 연출 길이와 맞춤
+  const batteryDischargeMs = 700;
 
   /** 소재 선택 바를 쓰는 실험실 또는 숨김 홈인지 확인함 */
   function usesMaterialsBar() {
@@ -540,13 +542,28 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
       button.className = "acquire-reveal-item" + (first.grade ? " grade-" + first.grade : "");
       if (lastRun.theme === "balloon") button.style.setProperty("--reveal-size", String(lastRun.size));
       button.setAttribute("aria-label", themeInfo[lastRun.theme].crate + " 열기");
-      const item = { element: button, crates: group, opened: false };
-      button.addEventListener("click", () => openRevealItem(item));
+      const item = { element: button, crates: group, opened: false, opening: false };
+      button.addEventListener("click", () => {
+        if (item.opening) return;
+        // 배터리는 외피가 갈라지며 방전된 뒤 부품이 나옴. 움직임 줄이기 설정이면 바로 엶
+        if (lastRun.theme !== "battery" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          openRevealItem(item);
+          return;
+        }
+        item.opening = true;
+        const crack = document.createElement("span");
+        crack.className = "acquire-reveal-crack";
+        button.append(crack);
+        button.classList.add("is-discharging");
+        setTimeout(() => openRevealItem(item), batteryDischargeMs);
+      });
       reveal.items.push(item);
       root.append(button);
     }
     stage.removeAttribute("aria-hidden");
     stage.replaceChildren(root);
+    // 개봉 중에는 직전 진행의 확률·안내 줄을 비움
+    info.textContent = "";
   }
 
   /** 귀환 직후와 상자 보기 버튼에서 같은 개봉 팝업을 엶 */

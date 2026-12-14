@@ -402,6 +402,33 @@ body[data-mode="game"] #acquire .acquire-actions button { min-block-size: 48px; 
 }
 @keyframes acquire-reveal-hum { 50% { transform: translateX(2px) scale(1.03); } }
 
+/* 배터리 방전: 떨리다가 외피가 갈라지며 번쩍임. 길이는 acquire.js의 batteryDischargeMs와 맞춤 */
+.acquire-reveal[data-theme="battery"] .acquire-reveal-item.is-discharging {
+  animation: acquire-discharge-shake 700ms linear both;
+  pointer-events: none;
+}
+.acquire-reveal-crack {
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  background: #0c1814;
+  clip-path: polygon(44% 0, 54% 20%, 40% 36%, 60% 54%, 42% 74%, 56% 100%, 48% 100%, 34% 74%, 52% 54%, 32% 36%, 46% 20%, 36% 0);
+  opacity: 0;
+  animation: acquire-discharge-crack 700ms ease-out both;
+}
+@keyframes acquire-discharge-shake {
+  0% { transform: none; filter: none; }
+  10%, 30%, 50% { transform: translateX(-4px) rotate(-1.5deg); }
+  20%, 40%, 60% { transform: translateX(4px) rotate(1.5deg); }
+  75% { transform: scale(1.1); filter: brightness(1.8) saturate(1.4); }
+  100% { transform: scale(1.35); filter: brightness(3); opacity: 0; }
+}
+@keyframes acquire-discharge-crack {
+  0%, 25% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
 /* 연 뒤: 나온 부품 카드가 튀어나옴 */
 .acquire-reveal-result {
   display: flex;
@@ -417,7 +444,7 @@ body[data-mode="game"] #acquire .acquire-actions button { min-block-size: 48px; 
   100% { transform: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .acquire-reveal-item, .acquire-reveal-result { animation: none !important; }
+  .acquire-reveal-item, .acquire-reveal-result, .acquire-reveal-crack { animation: none !important; }
 }
 
 /* 게임·캠프에서는 뽑으면 바로 열므로 보관함·상자 열기 버튼을 쓰지 않음 */
