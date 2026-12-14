@@ -42,7 +42,7 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-inline: 3px;
+  padding-inline: 52px 3px; /* 왼쪽은 메뉴로 돌아가는 ← 버튼 자리 */
   gap: 10px;
 }
 
