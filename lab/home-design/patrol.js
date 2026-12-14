@@ -349,7 +349,7 @@
       element.className = "robot camp-patrol-robot depth-item";
       element.setAttribute("aria-label", robot.name || "캠프 로봇");
       element.dataset.render = "silhouette";
-      const fallback = icon("buildings.svg#robot", "0 0 40 44");
+      const fallback = icon("buildings.svg?v=robot1#robot", "0 0 40 44");
       fallback.classList.add("robot-sprite");
       const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
       fallback.style.setProperty("--fallback-paint", "#" + paint);

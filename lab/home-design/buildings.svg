@@ -69,6 +69,25 @@
     <path d="m62 64 6-5m-2 1 1.5-1.5 3 .3-1.7 2 1.8 1 1.7-1.5-.3 2.7-2.1 1.7-2-.5-3 2.8-2-1.6Z" fill="#ebd69d"/>
     <use href="#box" transform="translate(10 84) scale(.9)"/>
     <circle cx="96" cy="72" r="2.2" fill="#ffe69a"/>
+    <!-- 로봇 느낌 장식: 지붕 위 로봇 머리(안테나·눈)와 벽의 톱니바퀴 -->
+    <path d="M62 15V6" stroke="#3c524b" stroke-width="1.6"/>
+    <circle cx="62" cy="5" r="2.6" fill="#ffd978" stroke="#3c524b" stroke-width="1"/>
+    <path d="M49 15h26v17H49Z" fill="#cfd8c8" stroke="#3c524b" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M49 15h26l-3 3H52Z" fill="#eef2e6"/>
+    <path d="M53 21h18v7H53Z" fill="#1f3b3a"/>
+    <circle cx="58" cy="24.5" r="2" fill="#8ff0d8"/>
+    <circle cx="66" cy="24.5" r="2" fill="#8ff0d8"/>
+    <path d="M45 20v8m34-8v8" stroke="#3c524b" stroke-width="2.2" stroke-linecap="round"/>
+    <g transform="translate(13 64)">
+      <circle r="8" fill="none" stroke="#c9a15a" stroke-width="4" stroke-dasharray="3.2 3.2"/>
+      <circle r="6" fill="#d8b46c" stroke="#7b5d33" stroke-width="1.2"/>
+      <circle r="2.4" fill="#4c5a45"/>
+    </g>
+    <g transform="translate(116 84)">
+      <circle r="5.5" fill="none" stroke="#b9925a" stroke-width="3" stroke-dasharray="2.4 2.4"/>
+      <circle r="4" fill="#c9a468" stroke="#7b5d33" stroke-width="1"/>
+      <circle r="1.6" fill="#4c5a45"/>
+    </g>
   </symbol>
 
   <symbol id="market" viewBox="0 0 132 112">
