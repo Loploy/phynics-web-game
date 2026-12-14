@@ -10,7 +10,7 @@
   margin-inline: auto;
   padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-rows: 44px clamp(174px, 35dvh, 306px) 44px minmax(0, 1fr) minmax(20px, auto) 64px;
+  grid-template-rows: 44px clamp(174px, 35dvh, 306px) 44px minmax(0, 1fr) auto 64px;
   gap: 7px;
   overflow: hidden;
   color: var(--garage-paper);
@@ -124,9 +124,12 @@
 
 #camp-workshop-robot {
   position: absolute;
-  inset: 10% 17% 14%;
-  width: 66%;
-  height: 76%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* 끌어서 돌려 보는 영역. 확대해도 잘리지 않게 작업대 전체를 씀 */
+  touch-action: none;
+  cursor: grab;
   filter: drop-shadow(0 8px 8px #171b17aa);
 }
 
@@ -282,7 +285,23 @@
 }
 
 .camp-workshop-empty { grid-column: 1 / -1; align-self: center; margin: 0; text-align: center; font-size: 13px; }
-#camp-workshop-status { align-self: center; margin: 0; color: var(--garage-muted); font-size: 12px; }
+#camp-workshop-status { align-self: center; flex: 1; min-width: 0; margin: 0; color: var(--garage-muted); font-size: 12px; }
+.camp-workshop-craftbar { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+#camp-workshop-craft {
+  flex: none;
+  min-width: 112px;
+  min-height: 44px;
+  border: 1px solid #ffd297;
+  border-radius: 999px;
+  background: var(--garage-orange);
+  color: #282419;
+  font-size: 15px;
+  font-weight: 900;
+}
+#camp-workshop-craft:disabled { opacity: .5; }
+#camp-craft-name { width: 100%; min-height: 44px; box-sizing: border-box; margin: 4px 0 10px; padding: 0 12px; font: inherit; }
+#camp-craft-used { margin: 0 0 14px; font-size: 13px; color: var(--garage-muted); }
+#camp-workshop-overview { border-color: #9fc2b0; }
 
 .camp-workshop-nav {
   display: grid;

@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
   <link rel="stylesheet" href="src/home-lab.css?v=camp-acquire-scene1">
-  <link rel="stylesheet" href="src/home-lab-workshop.css?v=home-buildings1">
+  <link rel="stylesheet" href="src/home-lab-workshop.css?v=workshop-view1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=workshop2" defer></script>
@@ -93,7 +93,7 @@
   <script src="assets/models/rex-tail/mesh.js" defer></script>
   <script src="assets/models/brachio-tail/mesh.js" defer></script>
   <script src="src/catalog.js?v=collection2" defer></script>
-  <script src="assets/models/rover.js?v=camp-patrol1" defer></script>
+  <script src="assets/models/rover.js?v=workshop-view1" defer></script>
   <script src="src/part-grades.js?v=acquire1" defer></script>
   <script src="src/acquire-rules.js?v=acquire1" defer></script>
   <script src="src/craft-rules.js?v=home-buildings1" defer></script>
@@ -104,13 +104,13 @@
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=acquire1" defer></script>
   <script src="src/robot-motion.js?v=camp-patrol1" defer></script>
-  <script src="src/app.js?v=integrated6" defer></script>
+  <script src="src/app.js?v=integrated7" defer></script>
   <script src="src/acquire.js?v=camp-acquire-scene1" defer></script>
   <script src="src/game.js?v=camp-activities1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=home-buildings1" defer></script>
-  <script src="src/home-lab-workshop.js?v=home-buildings1" defer></script>
+  <script src="src/home-lab-workshop.js?v=workshop-view1" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
   <script src="src/home-lab.js?v=camp-patrol1" defer></script>
 </head>
@@ -326,10 +326,24 @@
           <button id="camp-workshop-parts" type="button" aria-pressed="true">부품</button>
           <button id="camp-workshop-skins" type="button" aria-pressed="false">스킨</button>
           <button id="camp-workshop-detach" type="button" hidden>해제</button>
+          <button id="camp-workshop-overview" type="button" title="로봇 전체 보기">전체 보기</button>
           <button id="camp-workshop-dismantle" type="button" aria-haspopup="dialog">분해</button>
         </div>
         <div id="camp-workshop-inventory" aria-label="부품과 스킨 목록"></div>
-        <p id="camp-workshop-status" role="status"></p>
+        <div class="camp-workshop-craftbar">
+          <p id="camp-workshop-status" role="status"></p>
+          <button id="camp-workshop-craft" type="button" class="camp-primary" aria-haspopup="dialog">제작 확정</button>
+        </div>
+        <dialog id="camp-craft-dialog" class="camp-dialog" aria-labelledby="camp-craft-title">
+          <h2 id="camp-craft-title">로봇 제작</h2>
+          <label for="camp-craft-name">이름</label>
+          <input id="camp-craft-name" type="text" maxlength="12" autocomplete="off">
+          <p id="camp-craft-used"></p>
+          <form method="dialog">
+            <button value="cancel" autofocus>취소</button>
+            <button id="camp-craft-confirm" type="button" class="camp-primary">제작 확정</button>
+          </form>
+        </dialog>
         <dialog id="camp-dismantle-dialog" class="camp-dialog" aria-labelledby="camp-dismantle-title">
           <h2 id="camp-dismantle-title">로봇 분해</h2>
           <label for="camp-dismantle-target">분해할 로봇</label>

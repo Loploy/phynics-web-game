@@ -14,6 +14,11 @@
   const dismantleDialog = document.querySelector("#camp-dismantle-dialog");
   const dismantleTarget = document.querySelector("#camp-dismantle-target");
   const dismantleReturn = document.querySelector("#camp-dismantle-return");
+  const overviewButton = document.querySelector("#camp-workshop-overview");
+  const craftButton = document.querySelector("#camp-workshop-craft");
+  const craftDialog = document.querySelector("#camp-craft-dialog");
+  const craftName = document.querySelector("#camp-craft-name");
+  const craftUsed = document.querySelector("#camp-craft-used");
   const store = window.PhynicsStore;
   const workshop = window.PhynicsWorkshop;
   const craftRules = window.PhynicsCraftRules;
@@ -28,6 +33,70 @@
   let mount;
   let showingSkins;
   let dismantleEntries;
+  let robotSerial = 0;
+  let cameraFrame = 0;
+  let drag;
+
+  // 미리보기 시점. yaw 0은 정면, ±π/2는 옆, π는 뒤. focus는 장착점 좌표(catalog assembly 기준)
+  // zoom은 전체 보기를 1로 본 배율. 장착한 부위가 한눈에 보이도록 부위마다 방향을 돌려 둠
+  const views = {
+    overview: { yaw: -.26, zoom: 1, focus: assembly.focus },
+    body: { yaw: -.26, zoom: 1.35, focus: [0, 0, 12] },
+    neck: { yaw: -.3, zoom: 2.1, focus: [0, 0, 29] },
+    arms: { yaw: -.26, zoom: 1.5, focus: [0, 0, 21] },
+    "left-shoulder": { yaw: -.95, zoom: 2, focus: [-20.5, 0, 21] },
+    "right-shoulder": { yaw: .95, zoom: 2, focus: [20.5, 0, 21] },
+    drive: { yaw: -.26, zoom: 1.5, focus: [0, 0, 3] },
+    "left-hip": { yaw: -.85, zoom: 1.9, focus: [-9, 0, 3] },
+    "right-hip": { yaw: .85, zoom: 1.9, focus: [9, 0, 3] },
+    back: { yaw: Math.PI + .35, zoom: 1.9, focus: [0, -9, 16] },
+    ornament: { yaw: Math.PI + .5, zoom: 1.8, focus: [0, -10, 9] }
+  };
+
+  /** 캔버스가 작업대 전체를 쓰므로, 예전 로봇 영역(가로 66%, 세로 76%)과 같은 크기로 보이게 하는 배율 */
+  function baseZoom() {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return .76;
+    return Math.min(w * .66, h * .76) / Math.min(w, h);
+  }
+
+  /** 카메라를 부드럽게 옮김. 사용자가 끌기 시작하면 그 자리에서 멈춤. */
+  function flyTo(view, immediate = false) {
+    cancelAnimationFrame(cameraFrame);
+    const from = workshop.previewCamera.get();
+    const to = { yaw: view.yaw, pitch: roverMotion.frontPitch, zoom: baseZoom() * view.zoom, focus: view.focus };
+    // 가까운 방향으로 돌도록 각도 차이를 -π~π로 맞춤
+    const turn = ((to.yaw - from.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    const duration = immediate || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520;
+    const start = performance.now();
+    /** 시간에 맞춰 시점을 보간함. */
+    function step(now) {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      const e = 1 - (1 - t) ** 3;
+      workshop.previewCamera.set({
+        yaw: from.yaw + turn * e,
+        pitch: from.pitch + (to.pitch - from.pitch) * e,
+        zoom: from.zoom + (to.zoom - from.zoom) * e,
+        focus: from.focus.map((value, index) => value + (to.focus[index] - value) * e)
+      });
+      if (t < 1) cameraFrame = requestAnimationFrame(step);
+    }
+    step(start);
+  }
+
+  /** 선택·장착·해제한 슬롯 쪽으로 카메라를 돌려 무엇이 바뀌는지 보여줌. */
+  function showMount(id) {
+    flyTo(views[id] ?? views.overview);
+  }
+
+  /** 끌어서 자유롭게 돌려 봄. 위아래는 시야가 뒤집히지 않도록 제한함. */
+  function rotateBy(dx, dy) {
+    const camera = workshop.previewCamera.get();
+    workshop.previewCamera.set({
+      yaw: camera.yaw - dx,
+      pitch: Math.max(-.2, Math.min(1.2, camera.pitch + dy))
+    });
+  }
 
   /** 물리 장착점마다 슬롯 버튼을 만듦. 양쪽 팔과 골반은 기존 슬롯 묶음으로 편집함. */
   function createSlotButton(id) {
@@ -42,6 +111,7 @@
     button.addEventListener("click", () => {
       mount = mount === id && !showingSkins ? undefined : id;
       showingSkins = false;
+      showMount(mount ?? "overview");
       renderSelection();
       const part = byId.get(equipment.get(id));
       status.textContent = mount
@@ -148,6 +218,7 @@
     const hasBody = equipment.has("body");
     const ready = workshop.preview(canvas, equipment, skin);
     canvas.hidden = !hasBody || !ready;
+    craftButton.disabled = !hasBody;
     stage.dataset.preview = hasBody ? (ready ? "ready" : "unavailable") : "empty";
   }
 
@@ -171,6 +242,7 @@
     } else {
       workshop.attachToSlot(equipment, slot, part);
       save(part.label + " 장착");
+      showMount(mount ?? slot.id);
     }
   }
 
@@ -178,6 +250,7 @@
   function detach(slot) {
     workshop.removeFromSlot(equipment, slot);
     save(slot.id === "body" ? "몸통과 연결된 부품 분리" : slot.label + " 해제");
+    showMount(slot.id === "body" ? "overview" : mount ?? slot.id);
   }
 
   /** 분해할 저장 기록이 있을 때만 버튼을 활성화함. */
@@ -198,7 +271,7 @@
     renderRobot();
     renderSelection();
     renderDismantleButton();
-    status.textContent = equipment.has("body") ? "부품을 눌러 장착하거나 해제하세요." : "몸통을 장착해 조립을 시작하세요.";
+    status.textContent = equipment.has("body") ? "부품을 눌러 장착하거나 해제하세요. 로봇은 끌어서 돌려 볼 수 있어요." : "몸통을 장착해 조립을 시작하세요.";
   }
 
   /** 선택한 완성 로봇을 작업대에 저장하거나 이전 작업대를 복원함. */
@@ -214,6 +287,7 @@
     }
     element.hidden = false;
     loadBench(state);
+    flyTo(views.overview, true);
     document.querySelector("#camp-workshop-title").focus({ preventScroll: true });
   }
 
@@ -281,7 +355,90 @@
     element.hidden = true;
   }
 
+  /** 필요한 부품의 이름과 수량을 줄 목록으로 만듦. */
+  function describe(required) {
+    return Object.entries(required).map(([id, need]) => byId.get(id).label + " ×" + need).join(", ");
+  }
+
+  /** 슬롯 묶음별 장착 부품 ID. 제작 규칙의 입력임. */
+  function groupIds() {
+    return workshop.slots.map(slot => equipment.get(slot.mounts[0]));
+  }
+
+  /** 제작 가능 여부를 확인하고 이름 입력 팝업을 엶. 부품이 모자라면 부족한 목록을 알림. */
+  function askCraft() {
+    if (!equipment.has("body")) {
+      status.textContent = "먼저 몸통을 장착하세요.";
+      return;
+    }
+    const state = store.sync();
+    const required = craftRules.requiredParts(groupIds(), gameBalance.freePartIds);
+    const missing = craftRules.missingParts(required, state.counts);
+    if (Object.keys(missing).length) {
+      status.textContent = "부품이 부족합니다. " + describe(missing) + " 필요";
+      return;
+    }
+    craftName.value = "로봇 " + (state.robots.length + 1);
+    craftUsed.textContent = "소비 부품: " + (describe(required) || "소비하는 부품 없음");
+    craftDialog.showModal();
+    craftName.select();
+  }
+
+  /** 확인 시점에 수량을 다시 검증해 부품 차감과 로봇 등록을 한 번에 저장함. 제작 뒤 작업대는 비움. */
+  async function confirmCraft() {
+    const name = craftName.value.trim();
+    craftDialog.close();
+    await store.runCampAction(state => {
+      robotSerial += 1;
+      const result = craftRules.craftRobot(state, {
+        id: "robot-" + Date.now().toString(36) + "-" + robotSerial,
+        name: name || "로봇 " + (state.robots.length + 1),
+        parts: [...equipment],
+        skin,
+        groupIds: groupIds(),
+        freeIds: gameBalance.freePartIds
+      });
+      if (!result.ok) {
+        const lack = describe(result.missing);
+        status.textContent = result.reason + (lack ? " " + lack + " 필요" : "");
+        return;
+      }
+      const next = { ...result.state, workbench: { parts: [], skin: 0 } };
+      const saved = store.set(next);
+      loadBench(next);
+      flyTo(views.overview, true);
+      status.textContent = "제작 완료! " + result.state.robots.at(-1).name + " · 내 로봇에서 볼 수 있어요" + (saved ? "" : " · 이 탭에만 유지");
+    });
+  }
+
   for (const id of Object.keys(mountLabels)) createSlotButton(id);
+  craftButton.addEventListener("click", askCraft);
+  document.querySelector("#camp-craft-confirm").addEventListener("click", confirmCraft);
+  overviewButton.addEventListener("click", () => {
+    mount = undefined;
+    renderSelection();
+    flyTo(views.overview);
+  });
+  canvas.addEventListener("pointerdown", event => {
+    if (drag || event.button !== 0) return;
+    cancelAnimationFrame(cameraFrame);
+    canvas.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    // 손가락 한 픽셀당 약 0.6도. 화면 폭을 가로지르면 한 바퀴 가까이 돎
+    rotateBy((event.clientX - drag.x) * .011, (event.clientY - drag.y) * .008);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = undefined; });
+  canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+    const camera = workshop.previewCamera.get();
+    const zoom = camera.zoom * (event.deltaY < 0 ? 1.1 : .9);
+    workshop.previewCamera.set({ zoom: Math.max(baseZoom() * .8, Math.min(baseZoom() * 3, zoom)) });
+  }, { passive: false });
   partsButton.addEventListener("click", () => {
     showingSkins = false;
     mount = undefined;

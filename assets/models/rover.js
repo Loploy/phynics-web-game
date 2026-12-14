@@ -191,6 +191,20 @@
       assemble();
     }
 
+    // 제작소 미리보기 카메라. 시점 각도, 확대 배율, 바라보는 점을 바깥에서 바꿈
+    const previewCamera = { yaw: -.26, pitch: roverMotion.frontPitch, zoom: 1, focus: [...assembly.focus] };
+
+    /** 제작소 미리보기 카메라를 갱신함. 넘긴 항목만 바뀜. */
+    function setPreviewCamera(next) {
+      Object.assign(previewCamera, next, next.focus ? { focus: [...next.focus] } : {});
+      scheduleDraw();
+    }
+
+    /** 제작소 미리보기 카메라의 현재 값을 복사해 반환함. */
+    function getPreviewCamera() {
+      return { ...previewCamera, focus: [...previewCamera.focus] };
+    }
+
     /** 기존 WebGL 출력을 제작소의 2D 캔버스에 복사하도록 전환함. */
     function setPreview(target, equipment, previewSkin) {
       if (preview && preview.target !== target) resizeObserver.unobserve(preview.target);
@@ -431,17 +445,18 @@
       if (canvas.width !== bufferWidth) canvas.width = bufferWidth;
       if (canvas.height !== bufferHeight) canvas.height = bufferHeight;
       if (!preview) updateMotion(time);
-      const size = Math.min(width,height) * 2 / assembly.span;
+      const cameraView = preview && !snapshot ? previewCamera : undefined;
+      const size = Math.min(width,height) * 2 / assembly.span * (cameraView?.zoom ?? 1);
       // 작업대에서 좌우 장착과 외장 깊이를 함께 볼 수 있게 시점을 살짝 틀어 둠.
-      const viewYaw = snapshot?.yaw ?? (preview ? -.26 : yaw);
-      const viewPitch = snapshot?.pitch ?? (preview ? roverMotion.frontPitch : pitch);
+      const viewYaw = snapshot?.yaw ?? cameraView?.yaw ?? yaw;
+      const viewPitch = snapshot?.pitch ?? cameraView?.pitch ?? pitch;
       const [c,s,cp,sp] = [Math.cos(viewYaw),Math.sin(viewYaw),Math.cos(viewPitch),Math.sin(viewPitch)];
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(renderer.right,c,-s,0);
       gl.uniform3f(renderer.up,-s*sp,-c*sp,cp);
       gl.uniform3f(renderer.toward,s*cp,c*cp,sp);
-      gl.uniform3fv(renderer.focus,snapshot?.focus ?? assembly.focus);
+      gl.uniform3fv(renderer.focus,snapshot?.focus ?? cameraView?.focus ?? assembly.focus);
       gl.uniform2f(renderer.scale,size/width,size/height);
       const pose = globalThis.humanoidPose;
       const elapsed = preview || poseStart === undefined ? 0 : time - poseStart;
@@ -541,7 +556,7 @@
     }
     document.addEventListener("visibilitychange", resetIdleRotation);
     reducedMotion.addEventListener("change", resetIdleRotation);
-    return { assemble, setPreview, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint, buildGeometry, drawSnapshot,
+    return { assemble, setPreview, setPreviewCamera, getPreviewCamera, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint, buildGeometry, drawSnapshot,
       getJoint: (slot,axis) => joints.get(slot)?.[axis] ?? 0 };
   }
 
