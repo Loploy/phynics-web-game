@@ -154,5 +154,5 @@
     return { play, stop };
   }
 
-  window.PhynicsRobotMotion = { createMotionPlayer, names: Object.keys(motions) };
+  window.PhynicsRobotMotion = { createMotionPlayer, names: Object.keys(motions), sampleWave: motions.wave };
 })();

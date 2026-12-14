@@ -7,10 +7,12 @@
   <title>PhyNIcS · 로봇 캠프</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../src/ui-config.css">
-  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="home.css?v=camp-patrol1">
   <script src="../../src/catalog.js" defer></script>
-  <script src="../../assets/models/rover.js?v=collection5" defer></script>
-  <script src="home.js?v=home-buildings1" defer></script>
+  <script src="../../assets/models/rover.js?v=camp-patrol1" defer></script>
+  <script src="../../src/robot-motion.js?v=camp-patrol1" defer></script>
+  <script src="patrol.js?v=camp-patrol1" defer></script>
+  <script src="home.js?v=camp-patrol1" defer></script>
 </head>
 <body>
   <style>.lab-back{position:fixed;top:8px;left:8px;z-index:50;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 22px/1 sans-serif;text-decoration:none}</style>
@@ -60,10 +62,13 @@
     <section class="camp" aria-labelledby="camp-heading">
       <header class="camp-header">
         <h1 id="camp-heading">로봇 캠프</h1>
-        <div class="camp-count"><span aria-hidden="true"></span><strong id="robot-count">3</strong>대 활동 중</div>
+        <div class="camp-count" hidden><span aria-hidden="true"></span><strong id="robot-count">0</strong><span id="robot-count-label">대 활동 중</span></div>
       </header>
       <div class="scene" id="scene">
         <img class="terrain" src="camp.svg" alt="">
+        <button class="camp-empty" id="camp-empty" type="button" hidden>
+          아직 로봇이 없어요.<br>제작소에서 만들어 보세요 <span aria-hidden="true">↗</span>
+        </button>
         <div class="beacon depth-item" id="beacon" aria-hidden="true">
           <svg viewBox="0 0 80 82"><use href="buildings.svg#beacon"/></svg>
         </div>

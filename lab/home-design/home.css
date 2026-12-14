@@ -114,7 +114,30 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   line-height: 1;
 }
 
-.camp-count span {
+.camp-count[hidden] { display: none; }
+
+.camp-empty {
+  position: absolute;
+  z-index: 1100;
+  inset: 12px auto auto 50%;
+  translate: -50% 0;
+  min-height: 44px;
+  max-width: calc(100% - 24px);
+  padding: 7px 15px;
+  border: 1px solid #b6ae83;
+  border-radius: 12px;
+  background: #203a2b;
+  box-shadow: 0 2px 0 #132c24c7;
+  color: #f3efda;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.camp-empty span { color: var(--orange); }
+
+.camp-count > [aria-hidden] {
   width: 6px;
   height: 6px;
   margin-right: 6px;
@@ -259,6 +282,27 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   50% { transform: translateY(-3px) scaleX(var(--facing, 1)) rotate(3deg); }
 }
 
+.camp-patrol-robot {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.camp-patrol-robot .robot-sprite { pointer-events: none; }
+
+/* 카메라 기준 지면이 스프라이트 아래에서 20px 위에 있음. */
+.camp-patrol-robot canvas.robot-sprite {
+  inset: auto auto -20px 50%;
+  width: 64px;
+  height: 64px;
+  transform: translateX(-50%);
+}
+
 /* WebGL 원본은 레이아웃에 남겨 0이 아닌 크기로 그리고 합성에서는 숨김. */
 .snapshot-source {
   position: fixed;
@@ -268,6 +312,8 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   height: 180px;
   pointer-events: none;
 }
+
+.patrol-source { width: 96px; height: 96px; }
 
 .arrival-light {
   position: absolute;

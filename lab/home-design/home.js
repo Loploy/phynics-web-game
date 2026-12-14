@@ -49,7 +49,9 @@
   let entryTimer;
   let toastTimer;
   let activeBuilding;
-  let patrolActors = [];
+  let campPatrol;
+
+  const count = document.querySelector(".camp-count");
 
   /** SVG 심벌을 표시할 장식 요소를 만듦. */
   function icon(symbol, viewBox) {
@@ -121,6 +123,9 @@
       else if (building.id === "shop") showToast(building.name);
       else requestNavigation(building.id);
     });
+    if (embedded && building.id === "workshop") {
+      document.querySelector("#camp-empty").addEventListener("click", () => button.click());
+    }
     place(button, building.x, building.y);
     scene.append(button);
   }
@@ -135,7 +140,7 @@
     try {
       return JSON.parse(localStorage.getItem(settings.storageKey));
     } catch {
-      // 저장 접근이 차단되거나 JSON이 손상된 경우 기본 로봇을 사용함.
+      // 독립 시안에서는 읽을 수 있는 저장이 없으면 예시 로봇을 사용함.
       return null;
     }
   }
@@ -143,14 +148,16 @@
   /** 저장 로봇 수를 유지하고 알려진 장착점과 부품만 렌더에 사용함. */
   function campRobots(saved) {
     if (!Array.isArray(saved) || saved.length === 0) {
+      if (embedded) return [];
       const equipment = assembly.slots.filter(slot => slot.initial).map(slot => [slot.id, slot.initial]);
       return settings.demoSkins.map(skin => ({ skin, parts: equipment }));
     }
 
     const knownParts = new Set(parts.map(part => part.id));
     const knownSlots = new Set(assembly.slots.map(slot => slot.id));
-    return saved.map(robot => ({
+    return saved.filter(robot => robot && (!embedded || typeof robot.id === "string")).map(robot => ({
       id: robot.id,
+      name: robot.name,
       skin: Number.isInteger(robot?.skin) && skinPalettes[robot.skin] ? robot.skin : 0,
       parts: Array.isArray(robot?.parts)
         ? robot.parts.filter(pair => Array.isArray(pair) && knownSlots.has(pair[0]) && knownParts.has(pair[1]))
@@ -185,7 +192,7 @@
     scene.append(element);
 
     const actor = {
-      element, robotId: robot.id, point: starts[index % starts.length], previous: -1, pause: 0,
+      element, point: starts[index % starts.length], previous: -1, pause: 0,
       speed: settings.speed * (.82 + Math.random() * .36)
     };
     chooseLeg(actor);
@@ -195,21 +202,20 @@
     return actor;
   }
 
-  /** 저장 코인과 현재 보유 로봇 수를 표시하고 판매·분해된 로봇의 순찰을 끝냄. */
+  /** 저장 상태에 맞춰 연결 캠프의 보유 로봇과 제작소 안내를 갱신함. */
   function refreshCampState(state) {
     const coins = Number.isSafeInteger(state?.coins) && state.coins >= 0 ? state.coins : 0;
     const wallet = document.querySelector(".wallet");
     wallet.querySelector("strong").textContent = String(coins);
     wallet.setAttribute("aria-label", `코인 ${coins}개`);
-    const ids = new Set(state?.robots?.map(robot => robot.id));
-    document.querySelector("#robot-count").textContent = ids.size;
-    for (let index = patrolActors.length - 1; index >= 0; index--) {
-      const actor = patrolActors[index];
-      if (actor.robotId && !ids.has(actor.robotId)) {
-        actor.element.remove();
-        patrolActors.splice(index, 1);
-      }
-    }
+    const robots = campRobots(state?.robots);
+    const shown = Math.min(robots.length, campPatrol.maxRobots);
+    const remaining = robots.length - shown;
+    count.hidden = shown === 0;
+    document.querySelector("#robot-count").textContent = shown;
+    document.querySelector("#robot-count-label").textContent = remaining ? "대 활동 중 · 외 " + remaining + "대" : "대 활동 중";
+    document.querySelector("#camp-empty").hidden = shown > 0;
+    campPatrol.sync(robots);
   }
 
   /** 현재 경로 위치에 로봇의 접지점과 가벼운 보행 동작을 적용함. */
@@ -380,13 +386,18 @@
     }
     place(document.querySelector("#beacon"), 50.3, 55);
     buildings.forEach(addBuilding);
+    if (embedded) {
+      campPatrol = window.PhynicsCampPatrol.create(scene, { icon, place, loadMesh, reducedMotion });
+      refreshCampState(state);
+      return;
+    }
     const robots = campRobots(state?.robots);
-    patrolActors = robots.map(addRobot);
-    if (embedded) refreshCampState(state);
-    else document.querySelector("#robot-count").textContent = robots.length;
+    const patrolActors = robots.map(addRobot);
+    document.querySelector("#robot-count").textContent = robots.length;
+    count.hidden = false;
     startPatrol(patrolActors);
     // 스냅샷 준비에 실패해도 이미 배치한 실루엣으로 순찰을 계속함.
-    addSnapshots(robots, patrolActors.slice()).catch(() => {});
+    addSnapshots(robots, patrolActors).catch(() => {});
   }
 
   /** 같은 게임 창에서 보낸 최초 저장 상태만 받음. */

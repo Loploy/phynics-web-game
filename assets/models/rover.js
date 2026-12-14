@@ -12,8 +12,7 @@
     let poseStart;
     let skin = 0;
     let preview;
-    const ranges = [];
-    const transparentRanges = [];
+    let geometry = { ranges: [], transparentRanges: [] };
     const joints = new Map();
     let driving = false;
     let driveTime = 0;
@@ -203,7 +202,8 @@
     }
 
     /** Blender 메시를 슬롯 기준으로 배치하고 면 방향에 따라 명암을 적용함. */
-    function mountMesh(vertices, model, slotId, at, part, palette) {
+    function mountMesh(geometry, model, slotId, at, part, palette) {
+      const { vertices, ranges, transparentRanges } = geometry;
       const mirror = slotId.startsWith("left-") ? -1 : 1;
       for (const piece of model.mesh) {
         const {points, faces, color: originalColor, group} = piece;
@@ -241,14 +241,10 @@
       scheduleDraw();
     }
 
-    // 장착 슬롯의 방향과 기존 부품 모델 좌표를 적용함.
-    function assemble() {
-      if (!preview) poseStart = undefined;
-      const equipment = preview?.equipment ?? equipped;
-      const palette = skinPalettes[preview?.skin ?? skin].colors;
-      ranges.length = 0;
-      transparentRanges.length = 0;
-      const vertices = [];
+    /** 장착점과 스킨을 적용한 메시를 만듦. 캠프에서는 같은 조립에 반복 사용함. */
+    function buildGeometry(equipment, skin) {
+      const palette = skinPalettes[skin].colors;
+      const next = { skin, ranges: [], transparentRanges: [], vertices: [] };
       for (const slot of assembly.slots) {
         const part = byId.get(equipment.get(slot.id));
         if (!part) continue;
@@ -263,11 +259,22 @@
           at = accessoryMount(slot.id, part.id, equipment.get("body"));
         }
         const model = globalThis.partModels[part.id];
-        mountMesh(vertices, model, slot.id, at, part.id, palette);
+        mountMesh(next, model, slot.id, at, part.id, palette);
       }
+      next.vertices = new Float32Array(next.vertices);
+      return next;
+    }
 
+    /** 현재 조립 메시를 기존 WebGL 버퍼에 올림. */
+    function uploadGeometry(next) {
+      geometry = next;
+      if (renderer) gl.bufferData(gl.ARRAY_BUFFER, next.vertices, gl.STATIC_DRAW);
+    }
 
-      if (renderer) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+    /** 작업실 또는 미리보기의 장착 변경을 다음 프레임에 그리도록 예약함. */
+    function assemble() {
+      if (!preview) poseStart = undefined;
+      uploadGeometry(buildGeometry(preview?.equipment ?? equipped, preview?.skin ?? skin));
       scheduleDraw();
       return Boolean(renderer && equipped.get("right-hip") === "leg");
     }
@@ -410,7 +417,7 @@
     }
 
     // 화면 크기와 카메라 각도에 맞춰 직교 투영을 갱신함.
-    function draw(time) {
+    function draw(time, snapshot) {
       frame = 0;
       if (!renderer) return;
       const output = preview?.target ?? canvas;
@@ -426,15 +433,15 @@
       if (!preview) updateMotion(time);
       const size = Math.min(width,height) * 2 / assembly.span;
       // 작업대에서 좌우 장착과 외장 깊이를 함께 볼 수 있게 시점을 살짝 틀어 둠.
-      const viewYaw = preview ? -.26 : yaw;
-      const viewPitch = preview ? roverMotion.frontPitch : pitch;
+      const viewYaw = snapshot?.yaw ?? (preview ? -.26 : yaw);
+      const viewPitch = snapshot?.pitch ?? (preview ? roverMotion.frontPitch : pitch);
       const [c,s,cp,sp] = [Math.cos(viewYaw),Math.sin(viewYaw),Math.cos(viewPitch),Math.sin(viewPitch)];
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(renderer.right,c,-s,0);
       gl.uniform3f(renderer.up,-s*sp,-c*sp,cp);
       gl.uniform3f(renderer.toward,s*cp,c*cp,sp);
-      gl.uniform3fv(renderer.focus,assembly.focus);
+      gl.uniform3fv(renderer.focus,snapshot?.focus ?? assembly.focus);
       gl.uniform2f(renderer.scale,size/width,size/height);
       const pose = globalThis.humanoidPose;
       const elapsed = preview || poseStart === undefined ? 0 : time - poseStart;
@@ -447,9 +454,10 @@
         if (driving && lastDriveFrame !== undefined) driveTime+=Math.min(100,time-lastDriveFrame)/1000;
         lastDriveFrame=time;
       }
-      gl.uniform1f(renderer.motif, skinPalettes[preview?.skin ?? skin].pattern ?? 0);
-      const angles = preview ? stillJoints : joints;
-      const spinTime = preview ? 0 : driveTime;
+      gl.uniform1f(renderer.motif, skinPalettes[snapshot?.geometry.skin ?? preview?.skin ?? skin].pattern ?? 0);
+      const angles = snapshot?.joints ?? (preview ? stillJoints : joints);
+      const spinTime = snapshot?.driveTime ?? (preview ? 0 : driveTime);
+      const { ranges, transparentRanges } = geometry;
       for (const range of ranges) drawPiece(range, angles, spinTime);
       if (transparentRanges.length) {
         // 코어와 외장 깊이를 먼저 기록하고 투명 덮개 색을 마지막에 합성함.
@@ -475,6 +483,13 @@
     // 드래그와 크기 변경은 화면 갱신 한 번으로 묶음.
     function scheduleDraw() {
       if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    /** 캠프의 스프라이트용 자세를 현재 컨텍스트에 즉시 그림. */
+    function drawSnapshot(snapshot) {
+      if (frame) cancelAnimationFrame(frame);
+      if (geometry !== snapshot.geometry) uploadGeometry(snapshot.geometry);
+      draw(performance.now(), snapshot);
     }
 
     // 정면 위아래까지 확인할 수 있도록 피치를 제한함.
@@ -526,7 +541,7 @@
     }
     document.addEventListener("visibilitychange", resetIdleRotation);
     reducedMotion.addEventListener("change", resetIdleRotation);
-    return { assemble, setPreview, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint,
+    return { assemble, setPreview, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint, buildGeometry, drawSnapshot,
       getJoint: (slot,axis) => joints.get(slot)?.[axis] ?? 0 };
   }
 
