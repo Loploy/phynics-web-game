@@ -127,7 +127,8 @@
         return;
       }
       setPending();
-      mount = mount === id && !showingSkins ? undefined : id;
+      // 부품이 있는 칸은 다시 눌러도 선택을 풀지 않고 상세 정보를 보여 줌
+      mount = mount === id && !showingSkins && !equipment.has(id) ? undefined : id;
       showingSkins = false;
       showMount(mount ?? "overview");
       renderSelection();
@@ -135,6 +136,8 @@
       status.textContent = mount
         ? (id === "left-hip" ? "이동 장치" : mountLabels[id]) + (part ? " · " + part.label : " · 미장착")
         : "부품을 눌러 장착하세요.";
+      // 장착된 부품이 있는 칸을 누르면 그 부품의 상세 정보를 보여 줌
+      if (part) openPartDetail(part, mountSlots.get(id));
     });
     slotPanel.append(button);
     slotButtons.set(id, { button, graphic });
@@ -324,7 +327,9 @@
     partDialog.close();
     if (candidates.length > 1) {
       setPending(part);
-      status.textContent = "장착할 칸을 누르세요. (" + candidates.map(item => item.label).join(" / ") + ")";
+      const replacing = candidates.every(item => equipment.has(item.mounts[0]));
+      status.textContent = (replacing ? "교체할 칸을 누르세요. (" : "장착할 칸을 누르세요. (") +
+        candidates.map(item => item.label).join(" / ") + ")";
       return;
     }
     equipPart(part, candidates[0]);
