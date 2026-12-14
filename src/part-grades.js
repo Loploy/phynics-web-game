@@ -14,18 +14,22 @@
 })(globalThis, function () {
   "use strict";
 
-  // 낮은 등급부터 높은 등급 순서. 이 순서가 배터리 등급 상승 방향임.
+  // 등급 ID 목록. 낮은 등급 → 높은 등급 순서이며, 배터리 등급이 오르는 방향도 이 순서를 따름.
+  // 순서를 바꾸거나 등급을 추가하면 balance-config.js의 4칸짜리 가중치 표도 함께 맞춰야 함.
   const gradeIds = ["common", "fine", "rare", "legend"];
   const gradeLabels = { common: "일반", fine: "고급", rare: "희귀", legend: "전설" };
 
-  // 부위 이름. 키는 catalog.js 부품의 fits 값과 같음.
+  // 부위 이름. 키는 catalog.js 부품의 fits 값과 같고, 화면의 분류 이름으로 표시됨.
   const slotIds = ["body", "neck", "shoulder", "hip", "back", "ornament"];
   const slotLabels = { body: "몸통", neck: "머리", shoulder: "팔·장비", hip: "이동장치", back: "보조장비", ornament: "장식" };
 
-  // 등급을 무작위로 뽑을 때의 가중치. 임시값이며 확정 전 조정함.
+  // 상자에서 등급을 뽑을 때의 가중치(합 100 기준 확률).
+  // 일반 60 / 고급 25 / 희귀 12 / 전설 3 → 전설은 약 3%. 숫자를 바꾸면 희귀한 부품이 나오는 빈도가 달라짐.
   const gradeDrawWeights = { common: 60, fine: 25, rare: 12, legend: 3 };
 
-  // 부품 ID를 등급별로 나열함. 임시 배정이며 모든 부품이 한 번씩만 나와야 함.
+  // 부품 ID를 등급별로 나열함. 등급은 얻기 어려운 정도일 뿐 성능과 무관함.
+  // 부품을 다른 등급으로 옮기려면 ID를 그 줄로 옮김. 모든 부품이 정확히 한 번씩만 나와야 함(테스트가 검사함).
+  // 새 부품을 catalog.js에 추가하면 여기에도 반드시 등급을 배정해야 함.
   const gradeParts = {
     // 일반 16종
     common: [

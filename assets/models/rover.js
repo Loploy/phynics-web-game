@@ -13,6 +13,7 @@
     let skin = 0;
     let preview;
     let spread = 0;
+    let spreadGoal = 0;
     let spreadFrame = 0;
     let geometry = { ranges: [], transparentRanges: [] };
     const joints = new Map();
@@ -214,7 +215,11 @@
       // 같은 캔버스에서 장착만 바뀌면 흩어짐 상태를 이어 가야 몸통이 붙는 연출이 됨
       const fresh = !preview || preview.target !== target;
       preview = context ? { target, context, equipment, skin: previewSkin, scatter } : undefined;
-      if (fresh) spread = scatterTarget();
+      if (fresh) {
+        // 캔버스가 바뀌면 진행 중이던 연출을 끊고 목표 상태로 바로 맞춤. 중간 상태로 멈추는 것을 막음
+        cancelAnimationFrame(spreadFrame);
+        spread = spreadGoal = scatterTarget();
+      }
       if (preview) resizeObserver.observe(target);
       assemble();
       return Boolean(renderer && preview);
@@ -281,19 +286,21 @@
     /** 흩어짐 값을 목표까지 부드럽게 바꾸며 매 프레임 메시를 다시 만듦. 몸통이 붙을 때와 빠질 때의 연출. */
     function startSpread(goal) {
       cancelAnimationFrame(spreadFrame);
+      spreadGoal = goal;
       const from = spread;
       const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520;
       const start = performance.now();
       /** 시간에 맞춰 spread를 보간함. */
-      function step(now) {
-        const t = duration ? Math.min(1, (now - start) / duration) : 1;
-        spread = from + (goal - from) * (1 - (1 - t) ** 3);
+      function step() {
+        const t = duration ? Math.max(0, Math.min(1, (performance.now() - start) / duration)) : 1;
+        // 끝에서는 오차 없이 목표값으로 확정함
+        spread = t >= 1 ? goal : from + (goal - from) * (1 - (1 - t) ** 3);
         if (preview) uploadGeometry(buildGeometry(preview.equipment, preview.skin, spread));
         scheduleDraw();
-        if (t < 1 && preview) spreadFrame = requestAnimationFrame(step);
+        if (t < 1) spreadFrame = requestAnimationFrame(step);
       }
       spread = from;
-      step(start);
+      step();
     }
 
     /**
@@ -363,7 +370,8 @@
     function assemble() {
       if (!preview) poseStart = undefined;
       const goal = scatterTarget();
-      if (goal !== spread) startSpread(goal);
+      // 이미 같은 목표로 진행 중이면 다시 시작하지 않음. 호출이 잦아도 연출이 끝까지 감
+      if (goal !== spreadGoal) startSpread(goal);
       uploadGeometry(buildGeometry(preview?.equipment ?? equipped, preview?.skin ?? skin, spread));
       scheduleDraw();
       return Boolean(renderer && equipped.get("right-hip") === "leg");
