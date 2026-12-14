@@ -3,11 +3,12 @@
  * 부품 수량 차감과 완성 로봇 저장이 한 번에 처리되도록 한 키에 모두 저장함
  * 저장 키는 발굴 MVP와 같아 이전 진행의 crates·counts를 그대로 읽음
  *
- * 상태: { run, crates, counts, robots }
+ * 상태: { run, crates, counts, robots, workbench?, coins? }
  *   run: 진행 중인 부품 얻기. 없으면 null (형식은 acquire-rules.js 참고)
  *   crates: 미개봉 상자. 이전 저장의 { id, label }도 { id }로 읽음
  *   counts: 부품 ID별 보유 수량
  *   robots: 완성 로봇
+ *   workbench: 숨김 제작소에서 마지막으로 저장한 조립 상태
  * 이전 저장의 발굴 진행(pending, depth)은 임시 보관분이라 복원하지 않음
  *
  * 사용처: acquire.js(부품 얻기·상자·수량), game.js(제작·로봇 목록)
@@ -18,6 +19,7 @@
   const key = "phynics-excavation-v1";
   const grades = window.PhynicsGrades;
   const byId = new Map(parts.map(part => [part.id, part]));
+  const mountFits = new Map(assembly.slots.map(slot => [slot.id, slot.fits]));
   let state = { run: null, crates: [], counts: {}, robots: [] };
   let saveFailed = false;
 
@@ -53,6 +55,20 @@
     return { theme: "balloon", slot: run.slot, size: run.size, crates, clicks };
   }
 
+  /** 조립 작업대의 장착점과 스킨을 검증함. 몸통이 없으면 빈 작업대로 복원함. */
+  function restoreWorkbench(saved) {
+    if (!Array.isArray(saved?.parts)) return undefined;
+    const mounted = new Map();
+    for (const pair of saved.parts) {
+      if (!Array.isArray(pair)) continue;
+      const [mount, id] = pair;
+      const part = byId.get(id);
+      if (part && mountFits.get(mount) === part.fits) mounted.set(mount, id);
+    }
+    const skin = Number.isInteger(saved.skin) && skinPalettes[saved.skin] ? saved.skin : 0;
+    return { parts: mounted.has("body") ? [...mounted] : [], skin };
+  }
+
   /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */
   function restore(saved) {
     const next = { run: restoreRun(saved?.run), crates: [], counts: {}, robots: [] };
@@ -67,6 +83,9 @@
         && Array.isArray(robot.parts)
         && robot.parts.every(pair => Array.isArray(pair) && typeof pair[0] === "string" && byId.has(pair[1])));
     }
+    const workbench = restoreWorkbench(saved?.workbench);
+    if (workbench) next.workbench = workbench;
+    if (Number.isSafeInteger(saved?.coins) && saved.coins >= 0) next.coins = saved.coins;
     return next;
   }
 
@@ -97,5 +116,5 @@
     }
   }
 
-  window.PhynicsStore = { get: () => state, set, failed: () => saveFailed, restore, clear };
+  window.PhynicsStore = { get: () => state, set, failed: () => saveFailed, restore, restoreWorkbench, clear };
 })();

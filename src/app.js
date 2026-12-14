@@ -43,6 +43,7 @@
   const equipped = new Map(initialEquipment);
   // 마지막으로 보여 준 모드. 모드가 바뀔 때만 장착을 초기화해 부품 얻기에서 돌아와도 조립 중인 상태가 유지됨.
   let shownMode = null;
+  let appliedWorkbench;
   const slotButtons = new Map();
   const byId = new Map(parts.map(part => [part.id, part]));
   // 조작 슬롯 하나를 모델의 좌우 장착점에 연결함.
@@ -69,6 +70,13 @@
     else motionPlayer.play(name);
   });
   const skinPicker = document.querySelector("#skin");
+  let selectedSkin = 0;
+  /** 화면에 선택지가 없는 저장 스킨도 렌더와 작업대 상태에 유지함. */
+  function setWorkshopSkin(skin) {
+    selectedSkin = skin;
+    skinPicker.value = String(skin);
+    view.setSkin(skin);
+  }
   // 통합 게임에서 보유한 스킨 번호. 스킨을 얻는 방법이 아직 없어서 비어 있음(스킨 획득 요소가 생기면 채움)
   const ownedSkins = new Set();
   /** 스킨 선택 목록을 모드에 맞게 채움. 테스트는 전체, 통합 게임은 보유한 스킨만(없으면 "스킨 없음") */
@@ -84,9 +92,9 @@
     }
     skinPicker.disabled = !available.length;
     if (!available.length) skinPicker.value = "0";
-    view?.setSkin(Number(skinPicker.value));
+    setWorkshopSkin(Number(skinPicker.value));
   }
-  skinPicker.addEventListener("change", () => view.setSkin(Number(skinPicker.value)));
+  skinPicker.addEventListener("change", () => setWorkshopSkin(Number(skinPicker.value)));
   const posePanel = document.querySelector("#pose-panel");
   const jointPanel = document.querySelector("#joint-controls");
   document.querySelector("#pose-open").addEventListener("click", () => {
@@ -147,7 +155,13 @@
     if (mode !== shownMode) {
       fillSkinPicker(mode);
       resetEquipment(mode);
+      appliedWorkbench = undefined;
       shownMode = mode;
+    }
+    const savedWorkbench = window.PhynicsStore.get().workbench;
+    if (mode === "game" && savedWorkbench && savedWorkbench !== appliedWorkbench) {
+      applyRobot(savedWorkbench.parts, savedWorkbench.skin);
+      appliedWorkbench = savedWorkbench;
     }
     // 게임 화면에는 구동부 회전이 없음. 모델 테스트에서 켜 둔 구동을 끔
     if (mode === "game" && driveToggle.checked) {
@@ -225,23 +239,33 @@
     return part.fits === "shoulder" && !part.paired && !["arm", "robot-arm"].includes(part.id);
   }
 
-  /** 지정 슬롯에 해당 부품을 장착하고 선택창을 닫음. */
-  function equipPart(slot, part) {
+  /** 슬롯 묶음과 보조 팔 규칙을 현재 화면의 장착 상태에 적용함. */
+  function attachToSlot(equipment, slot, part) {
     for (const mount of slot.mounts) {
       const supportArm = usesSupportArm(part) && mount === "left-shoulder";
-      equipped.set(mount, supportArm ? "arm" : part.id);
+      equipment.set(mount, supportArm ? "arm" : part.id);
     }
+  }
+
+  /** 지정 슬롯에 해당 부품을 장착하고 선택창을 닫음. */
+  function equipPart(slot, part) {
+    attachToSlot(equipped, slot, part);
     refreshAssembly(slot.label + "에 " + part.label + " 장착 완료");
     picker.close();
   }
 
   /** 몸통을 분리하면 몸통에 연결된 부품도 함께 해제함. */
-  function detachPart(slot) {
+  function removeFromSlot(equipment, slot) {
     if (slot.id === "body") {
-      equipped.clear();
+      equipment.clear();
     } else {
-      for (const mount of slot.mounts) equipped.delete(mount);
+      for (const mount of slot.mounts) equipment.delete(mount);
     }
+  }
+
+  /** 슬롯 묶음을 해제하고 선택창을 닫음. */
+  function detachPart(slot) {
+    removeFromSlot(equipped, slot);
     refreshAssembly(slot.label + " 장착 해제");
     picker.close();
   }
@@ -410,13 +434,23 @@
   }
   picker.addEventListener("close", restoreFocus);
 
-  /**
-   * 통합 게임이 작업실을 제어하는 연결부
-   * equipped와 slots는 읽기 전용으로 쓰고, 장착 변경은 applyRobot으로만 함
-   */
+  /** 저장된 장착점·부품·스킨을 작업대에 불러옴. 부품 수량은 소비하지 않음. */
+  function applyRobot(pairs, skin) {
+    equipped.clear();
+    for (const [mount, id] of pairs) equipped.set(mount, id);
+    setWorkshopSkin(skin);
+    refreshAssembly();
+  }
+
+  /** 통합 게임과 숨김 제작소가 작업실 규칙과 렌더러를 공유하는 연결부임. */
   window.PhynicsWorkshop = {
     equipped,
     slots,
+    attachToSlot,
+    removeFromSlot,
+    applyRobot,
+    /** 기존 렌더러를 제작소 미리보기에 연결하거나 작업실로 복귀시킴. */
+    preview: (canvas, equipment, skin) => view.setPreview(canvas, equipment, skin),
     show: enterWorkshop,
     /** 작업실을 숨기고 회전 연출을 멈춤 */
     hide() {
@@ -425,16 +459,8 @@
     },
     /** 부품 목록 제한 규칙을 지정함. 함수는 (part, slot)을 받아 null 또는 {left, text}를 반환함 */
     setPartRule(rule) { partRule = rule; },
-    /** 저장된 로봇의 장착점·부품·스킨을 작업대에 불러옴. 부품 수량은 소비하지 않음 */
-    applyRobot(pairs, skin) {
-      equipped.clear();
-      for (const [mount, id] of pairs) equipped.set(mount, id);
-      skinPicker.value = String(skin);
-      view.setSkin(skin);
-      refreshAssembly();
-    },
     /** 현재 작업대 상태를 저장 가능한 형태로 반환함 */
-    snapshot: () => ({ parts: [...equipped], skin: Number(skinPicker.value) }),
+    snapshot: () => ({ parts: [...equipped], skin: selectedSkin }),
     /** 작업대를 비움. 제작을 마친 뒤 다음 조립을 빈 상태에서 시작하게 함 */
     clear() {
       equipped.clear();

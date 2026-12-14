@@ -117,7 +117,8 @@
     button.append(art, label);
     button.addEventListener("click", () => {
       if (!embedded) enterBuilding(building, button);
-      else if (building.id === "workshop" || building.id === "storage") requestNavigation("game");
+      else if (building.id === "workshop") requestNavigation("workshop");
+      else if (building.id === "storage") requestNavigation("game");
       else showToast("준비 중");
     });
     place(button, building.x, building.y);
@@ -380,6 +381,15 @@
     startCamp(event.data.state);
   }
 
-  if (embedded) window.addEventListener("message", receiveCampState);
+  /** 제작소에서 캠프로 돌아오면 입구에 키보드 포커스를 돌려줌. */
+  function restoreWorkshopFocus(event) {
+    if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:returned") return;
+    scene.querySelector('[data-building="workshop"]')?.focus({ preventScroll: true });
+  }
+
+  if (embedded) {
+    window.addEventListener("message", receiveCampState);
+    window.addEventListener("message", restoreWorkshopFocus);
+  }
   else startCamp(readState());
 })();

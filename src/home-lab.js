@@ -9,6 +9,7 @@
   const start = document.querySelector("#start");
   const title = document.querySelector("#test-title");
   const home = document.querySelector("#home-lab");
+  const workshop = window.PhynicsHomeWorkshop;
   const acquireOpen = document.querySelector("#acquire-open");
   const gameOpen = document.querySelector("#game-open");
   const buildTab = document.querySelector('#game-tabs [data-tab="build"]');
@@ -57,12 +58,7 @@
   }
 
   /** 캠프를 닫고 시작 메뉴의 기존 진입 버튼으로 연결함. */
-  function followCampAction(event) {
-    if (!frame || event.source !== frame.contentWindow || event.origin !== origin) return;
-    if (event.data?.type !== "home-lab:action") return;
-    const { action } = event.data;
-    if (action !== "back" && action !== "acquire" && action !== "game") return;
-
+  function leaveCamp(action) {
     // 프레임을 닫으면 캠프의 순찰과 스냅샷 작업도 끝남.
     frame.remove();
     frame = undefined;
@@ -79,6 +75,33 @@
     }
   }
 
+  /** 캠프에서 보낸 이동만 처리함. 제작소를 열 때는 캠프 프레임을 보존함. */
+  function followCampAction(event) {
+    if (!frame || event.source !== frame.contentWindow || event.origin !== origin) return;
+    if (!workshop.element.hidden || event.data?.type !== "home-lab:action") return;
+    const { action } = event.data;
+    if (action === "workshop") {
+      frame.hidden = true;
+      workshop.open();
+    } else if (["back", "acquire", "game"].includes(action)) {
+      leaveCamp(action);
+    }
+  }
+
+  /** 제작소 메뉴에서 캠프로 복귀하거나 기존 게임 흐름으로 이동함. */
+  function followWorkshopAction(event) {
+    const action = event.target.closest("[data-camp-action]")?.dataset.campAction;
+    if (!frame || !action) return;
+    workshop.close();
+    if (action === "home") {
+      frame.hidden = false;
+      frame.contentWindow.postMessage({ type: "home-lab:returned" }, targetOrigin);
+    } else {
+      leaveCamp(action);
+    }
+  }
+
   document.addEventListener("click", countTitleTap);
   window.addEventListener("message", followCampAction);
+  workshop.element.addEventListener("click", followWorkshopAction);
 })();

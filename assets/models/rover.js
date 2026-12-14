@@ -10,14 +10,14 @@
     let drag;
     let renderer;
     let poseStart;
-    let palette = skinPalettes[0].colors;
+    let skin = 0;
+    let preview;
     const ranges = [];
     const transparentRanges = [];
     const joints = new Map();
     let driving = false;
     let driveTime = 0;
     let lastDriveFrame;
-    let pattern = 0;
     let frame = 0;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let idleTimer;
@@ -188,13 +188,22 @@
 
     /** 팔레트 선택을 전체 조립 메시로 반영함. */
     function setSkin(index) {
-      palette = skinPalettes[index].colors;
-      pattern = skinPalettes[index].pattern ?? 0;
+      skin = index;
       assemble();
     }
 
+    /** 기존 WebGL 출력을 제작소의 2D 캔버스에 복사하도록 전환함. */
+    function setPreview(target, equipment, previewSkin) {
+      if (preview && preview.target !== target) resizeObserver.unobserve(preview.target);
+      const context = target?.getContext("2d");
+      preview = context ? { target, context, equipment, skin: previewSkin } : undefined;
+      if (preview) resizeObserver.observe(target);
+      assemble();
+      return Boolean(renderer && preview);
+    }
+
     /** Blender 메시를 슬롯 기준으로 배치하고 면 방향에 따라 명암을 적용함. */
-    function mountMesh(vertices, model, slotId, at, part) {
+    function mountMesh(vertices, model, slotId, at, part, palette) {
       const mirror = slotId.startsWith("left-") ? -1 : 1;
       for (const piece of model.mesh) {
         const {points, faces, color: originalColor, group} = piece;
@@ -234,25 +243,27 @@
 
     // 장착 슬롯의 방향과 기존 부품 모델 좌표를 적용함.
     function assemble() {
-      poseStart = undefined;
+      if (!preview) poseStart = undefined;
+      const equipment = preview?.equipment ?? equipped;
+      const palette = skinPalettes[preview?.skin ?? skin].colors;
       ranges.length = 0;
       transparentRanges.length = 0;
       const vertices = [];
       for (const slot of assembly.slots) {
-        const part = byId.get(equipped.get(slot.id));
+        const part = byId.get(equipment.get(slot.id));
         if (!part) continue;
         // 외발 포크가 골반 중앙 하나를 공유함.
         if (part.id === "mono-wheel" && slot.id === "left-hip") continue;
         const placement = { yaw: 0, at: slot.at, ...slot.mounts?.[part.id] };
-        const heightOffset = assembly.bodySlotHeightOffset[equipped.get("body")]?.[slot.id] ?? 0;
+        const heightOffset = assembly.bodySlotHeightOffset[equipment.get("body")]?.[slot.id] ?? 0;
         const [x, y, z] = placement.at;
         let at = [x, y, z + heightOffset];
         if (part.id === "mono-wheel") at = [0,0,3];
         if (slot.id === "back" || slot.id === "ornament") {
-          at = accessoryMount(slot.id, part.id);
+          at = accessoryMount(slot.id, part.id, equipment.get("body"));
         }
         const model = globalThis.partModels[part.id];
-        mountMesh(vertices, model, slot.id, at, part.id);
+        mountMesh(vertices, model, slot.id, at, part.id, palette);
       }
 
 
@@ -262,8 +273,8 @@
     }
 
     /** 현재 몸통 단면에서 장착 방향의 바깥 면을 찾음. 얇은 차체는 높이를 비례 조정함. */
-    function accessoryMount(slotId, part) {
-      const mesh = globalThis.partModels[equipped.get("body")]?.mesh;
+    function accessoryMount(slotId, part, body) {
+      const mesh = globalThis.partModels[body]?.mesh;
       if (!mesh?.length) return [0,-9,12];
       const top = ["beacon","crown","flag","bent-antenna"].includes(part);
       const front = ["fish-charm","name-tag"].includes(part);
@@ -310,7 +321,7 @@
     }
 
     /** 부품의 고정 외장과 가동 조각에 각각 회전축과 변위를 지정함. */
-    function drawPiece(range) {
+    function drawPiece(range, joints, driveTime) {
       const {part, slotId, group, centerZ, at, center, name} = range;
       const shoulder=slotId.endsWith("-shoulder");
       const mirrored=slotId.startsWith("left") ? -1 : 1;
@@ -402,8 +413,9 @@
     function draw(time) {
       frame = 0;
       if (!renderer) return;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+      const output = preview?.target ?? canvas;
+      const width = output.clientWidth;
+      const height = output.clientHeight;
       if (!width || !height) return;
       // 고밀도 화면에서 외장 윤곽을 표현하며 픽셀 처리량을 제한함.
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -411,9 +423,12 @@
       const bufferHeight = Math.round(height * ratio);
       if (canvas.width !== bufferWidth) canvas.width = bufferWidth;
       if (canvas.height !== bufferHeight) canvas.height = bufferHeight;
-      updateMotion(time);
+      if (!preview) updateMotion(time);
       const size = Math.min(width,height) * 2 / assembly.span;
-      const [c,s,cp,sp] = [Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch)];
+      // 작업대에서 좌우 장착과 외장 깊이를 함께 볼 수 있게 시점을 살짝 틀어 둠.
+      const viewYaw = preview ? -.26 : yaw;
+      const viewPitch = preview ? roverMotion.frontPitch : pitch;
+      const [c,s,cp,sp] = [Math.cos(viewYaw),Math.sin(viewYaw),Math.cos(viewPitch),Math.sin(viewPitch)];
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(renderer.right,c,-s,0);
@@ -422,27 +437,39 @@
       gl.uniform3fv(renderer.focus,assembly.focus);
       gl.uniform2f(renderer.scale,size/width,size/height);
       const pose = globalThis.humanoidPose;
-      const elapsed = poseStart === undefined ? 0 : time - poseStart;
+      const elapsed = preview || poseStart === undefined ? 0 : time - poseStart;
       const progress = Math.min(1, Math.max(0, elapsed / pose.durationMs));
       const radians = (1 - Math.cos(progress * fullTurn)) * .5 * Math.PI / 180;
       gl.uniform2f(renderer.angles, pose.hipDegrees*radians, pose.kneeDegrees*radians);
       gl.uniform3fv(renderer.hip, pose.hip);
       gl.uniform3fv(renderer.knee, pose.knee);
-      if (driving && lastDriveFrame !== undefined) driveTime+=Math.min(100,time-lastDriveFrame)/1000;
-      lastDriveFrame=time;
-      gl.uniform1f(renderer.motif,pattern);
-      ranges.forEach(drawPiece);
+      if (!preview) {
+        if (driving && lastDriveFrame !== undefined) driveTime+=Math.min(100,time-lastDriveFrame)/1000;
+        lastDriveFrame=time;
+      }
+      gl.uniform1f(renderer.motif, skinPalettes[preview?.skin ?? skin].pattern ?? 0);
+      const angles = preview ? stillJoints : joints;
+      const spinTime = preview ? 0 : driveTime;
+      for (const range of ranges) drawPiece(range, angles, spinTime);
       if (transparentRanges.length) {
         // 코어와 외장 깊이를 먼저 기록하고 투명 덮개 색을 마지막에 합성함.
         gl.enable(gl.BLEND);
         gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
-        transparentRanges.forEach(drawPiece);
+        for (const range of transparentRanges) drawPiece(range, angles, spinTime);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
-      if (progress === 1) poseStart = undefined;
-      if (driving || motion || poseStart !== undefined) scheduleDraw();
+      if (preview) {
+        // 합성 뒤 비워지는 WebGL 버퍼를 같은 프레임에서 복사함.
+        if (output.width !== bufferWidth) output.width = bufferWidth;
+        if (output.height !== bufferHeight) output.height = bufferHeight;
+        preview.context.clearRect(0, 0, bufferWidth, bufferHeight);
+        preview.context.drawImage(canvas, 0, 0);
+      } else {
+        if (progress === 1) poseStart = undefined;
+        if (driving || motion || poseStart !== undefined) scheduleDraw();
+      }
     }
 
     // 드래그와 크기 변경은 화면 갱신 한 번으로 묶음.
@@ -486,7 +513,9 @@
       resetIdleRotation();
       rotate(...delta);
     });
-    new ResizeObserver(scheduleDraw).observe(canvas);
+    const stillJoints = new Map();
+    const resizeObserver = new ResizeObserver(scheduleDraw);
+    resizeObserver.observe(canvas);
     try {
       renderer = initGL();
     } catch (error) {
@@ -497,7 +526,7 @@
     }
     document.addEventListener("visibilitychange", resetIdleRotation);
     reducedMotion.addEventListener("change", resetIdleRotation);
-    return { assemble, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint,
+    return { assemble, setPreview, setIdleRotation, playKneeCheck, setSkin, setDrive, setJoint,
       getJoint: (slot,axis) => joints.get(slot)?.[axis] ?? 0 };
   }
 
