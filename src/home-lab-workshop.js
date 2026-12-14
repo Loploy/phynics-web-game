@@ -581,21 +581,22 @@
     renderSelection();
     flyTo(views.overview);
   });
-  canvas.addEventListener("pointerdown", event => {
-    if (drag || event.button !== 0) return;
+  stage.addEventListener("pointerdown", event => {
+    // 슬롯 버튼을 누르는 동작은 회전 끌기로 보지 않음
+    if (drag || event.button !== 0 || event.target.closest("button")) return;
     cancelAnimationFrame(cameraFrame);
-    canvas.setPointerCapture(event.pointerId);
+    stage.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
-  canvas.addEventListener("pointermove", event => {
+  stage.addEventListener("pointermove", event => {
     if (drag?.id !== event.pointerId) return;
     // 손가락 한 픽셀당 약 0.6도. 화면 폭을 가로지르면 한 바퀴 가까이 돎
     rotateBy((event.clientX - drag.x) * .011, (event.clientY - drag.y) * .008);
     drag.x = event.clientX;
     drag.y = event.clientY;
   });
-  canvas.addEventListener("lostpointercapture", () => { drag = undefined; });
-  canvas.addEventListener("wheel", event => {
+  stage.addEventListener("lostpointercapture", () => { drag = undefined; });
+  stage.addEventListener("wheel", event => {
     event.preventDefault();
     const camera = workshop.previewCamera.get();
     const zoom = camera.zoom * (event.deltaY < 0 ? 1.1 : .9);

@@ -127,9 +127,9 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  /* 끌어서 돌려 보는 영역. 확대해도 잘리지 않게 작업대 전체를 씀 */
-  touch-action: none;
-  cursor: grab;
+  /* 확대해도 잘리지 않게 작업대 전체를 쓰고, 로봇이 슬롯 버튼보다 위에 그려짐. 끌기는 작업대가 받음 */
+  z-index: 2;
+  pointer-events: none;
   filter: drop-shadow(0 8px 8px #171b17aa);
 }
 
@@ -142,8 +142,11 @@
   pointer-events: none;
 }
 
+.camp-workshop-bench { touch-action: none; cursor: grab; }
+
 #camp-workshop-slots {
   position: absolute;
+  z-index: 1;
   inset: 9px 10px;
   display: grid;
   grid-template-areas: "neck . ornament" "right-arm . left-arm" "back body left-hip";
@@ -204,9 +207,10 @@
   border: 1px solid #6c8975;
   border-radius: 999px;
   background: var(--garage-steel);
-  padding: 0 10px;
-  font-size: 13px;
+  padding: 0 9px;
+  font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .camp-workshop-tools button[aria-pressed="true"] {
@@ -215,7 +219,7 @@
   color: #282419;
 }
 
-#camp-workshop-detach { margin-inline-start: auto; border-color: #b68f69; color: #ffce9f; }
+#camp-workshop-detach { margin-inline-start: 0; border-color: #b68f69; color: #ffce9f; }
 #camp-workshop-reset:disabled { opacity: .6; cursor: default; }
 #camp-workshop-reset { margin-inline-start: auto; }
 #camp-workshop-dismantle { margin-inline-start: 0; border-color: #b68f69; color: #ffce9f; }
