@@ -447,14 +447,19 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   pointer-events: none;
 }
 
-.door-overlay .door-shutter {
+.door-shutter-layer {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.door-shutter-layer .door-shutter {
   transform-box: fill-box;
   transform-origin: 50% 0;
   transition: transform var(--door-ms, 2400ms) cubic-bezier(.45, .05, .35, 1);
 }
 
-.door-overlay.is-open .door-shutter { transform: scaleY(.04); }
+.door-shutter-layer.is-open .door-shutter { transform: scaleY(.04); }
 
 @media (prefers-reduced-motion: reduce) {
-  .door-overlay .door-shutter { transition: none; }
+  .door-shutter-layer .door-shutter { transition: none; }
 }

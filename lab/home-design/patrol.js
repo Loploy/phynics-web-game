@@ -15,6 +15,8 @@
     capturesPerFrame: 3, // 캐시가 비었을 때 한 화면 갱신에서 수행할 합성 횟수
     pauseAfterSeconds: [5, 12],
     exitSpeedPxPerSecond: 16, // 제작소에서 막 나온 로봇은 일반 순찰보다 천천히 걸어 나옴
+    exitStartScale: .5, // 문 안에 서 있을 때 로봇 크기 비율(문 안쪽에서 멀리 있는 느낌)
+    exitFullAt: .6, // 걸어 나오는 거리의 이만큼에서 원래 크기가 됨(0~1)
     exitClearAt: .4, // 문에서 이만큼 걸어 나오면 셔터를 닫기 시작함(0~1)
     waveSeconds: 1.4 // 터치 후 정지해 동작을 기다리는 기본 시간. 실제 동작 길이는 동작마다 다름(robot-motion.js touchActions)
   };
@@ -243,7 +245,12 @@
           continue;
         }
         const p = emerge ? emerge.pos : at(actor.distance);
-        if (emerge) actor.element.style.opacity = 1;
+        if (emerge) {
+          actor.element.style.opacity = 1;
+          // 발밑(배치 기준점)을 중심으로 크기만 바꿈
+          actor.element.style.transformOrigin = "0 0";
+          actor.element.style.scale = emerge.scale ?? settings.exitStartScale;
+        }
         place(actor.element, p.x / width * 100, p.y / height * 100);
         // 문 앞에 서 있는 로봇이 건물에 가려지지 않도록 건물보다 앞 깊이를 줌(건물 지면 y보다 약간 크게)
         if (emerge?.depthY !== undefined) {
@@ -331,6 +338,9 @@
       e.travelled += shift;
       const t = total ? e.travelled / total : 1;
       e.pos = { x: e.from.x + (e.to.x - e.from.x) * t, y: e.from.y + (e.to.y - e.from.y) * t };
+      // 문에서 멀어질수록 원래 크기로 커짐(시작과 끝에서 완만하게)
+      const grow = Math.min(1, t / settings.exitFullAt);
+      e.scale = settings.exitStartScale + (1 - settings.exitStartScale) * grow * grow * (3 - 2 * grow);
       // 가는 방향을 바라보고 걸음 자세를 이어 감(순찰과 같은 환산식)
       const direction = Math.atan2(e.from.x - e.to.x, (e.to.y - e.from.y) / Math.sin(settings.pitch));
       const angle = wrap(direction - actor.heading + Math.PI, fullTurn) - Math.PI;
@@ -350,6 +360,8 @@
         actor.wait = 0;
         actor.pauseIn = nextPause();
         actor.element.style.opacity = "";
+        actor.element.style.scale = "";
+        actor.element.style.transformOrigin = "";
         if (!e.cleared) e.onClear?.();
         actor.emerge = undefined;
       }
@@ -449,7 +461,7 @@
       element.className = "robot camp-patrol-robot depth-item";
       element.setAttribute("aria-label", robot.name || "캠프 로봇");
       element.dataset.render = "silhouette";
-      const fallback = icon("buildings.svg?v=robot2#robot", "0 0 40 44");
+      const fallback = icon("buildings.svg?v=robot3#robot", "0 0 40 44");
       fallback.classList.add("robot-sprite");
       const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
       fallback.style.setProperty("--fallback-paint", "#" + paint);

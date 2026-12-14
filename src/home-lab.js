@@ -41,7 +41,7 @@
   function openHome() {
     frame = document.createElement("iframe");
     frame.title = "로봇 캠프";
-    frame.src = "lab/home-design/index.html?embedded=1&v=camp-emerge3";
+    frame.src = "lab/home-design/index.html?embedded=1&v=camp-emerge4";
     frame.addEventListener("load", event => {
       event.currentTarget.contentWindow.postMessage({ type: "home-lab:state", state: readCampState() }, targetOrigin);
     }, { once: true });

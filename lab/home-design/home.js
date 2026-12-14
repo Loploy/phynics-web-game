@@ -118,7 +118,7 @@
     button.type = "button";
     button.className = "building depth-item";
     button.dataset.building = building.id;
-    const art = icon(`buildings.svg?v=robot2#${building.id}`, "0 0 132 112");
+    const art = icon(`buildings.svg?v=robot3#${building.id}`, "0 0 132 112");
     art.classList.add("building-art");
     const label = document.createElement("span");
     label.className = "building-label";
@@ -190,7 +190,7 @@
     element.className = "robot depth-item";
     element.setAttribute("aria-hidden", "true");
     element.dataset.render = "silhouette";
-    const sprite = icon("buildings.svg?v=robot2#robot", "0 0 40 44");
+    const sprite = icon("buildings.svg?v=robot3#robot", "0 0 40 44");
     sprite.classList.add("robot-sprite");
     const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
     sprite.style.setProperty("--fallback-paint", `#${paint}`);
@@ -238,38 +238,64 @@
       campPatrol.reveal(id, null);
       return;
     }
-    const overlay = document.createElementNS(svgNamespace, "svg");
-    overlay.setAttribute("class", "door-overlay");
-    overlay.setAttribute("viewBox", "0 0 132 112");
-    overlay.setAttribute("aria-hidden", "true");
-    overlay.style.setProperty("--door-ms", settings.doorOpenMs + "ms");
-    const inside = document.createElementNS(svgNamespace, "use");
-    inside.setAttribute("href", "buildings.svg?v=robot2#workshop-door-inside");
-    const shutter = document.createElementNS(svgNamespace, "g");
-    shutter.setAttribute("class", "door-shutter");
-    const slat = document.createElementNS(svgNamespace, "use");
-    slat.setAttribute("href", "buildings.svg?v=robot2#workshop-door-shutter");
-    shutter.append(slat);
-    overlay.append(inside, shutter);
-    building.append(overlay);
+    // 문 안쪽 어둠은 건물 안에, 셔터는 scene 위에 따로 둠. 로봇은 둘 사이에 있어서
+    // 셔터가 올라간 만큼(아래쪽부터) 로봇이 보임. 걸어 나오기 시작하면 셔터를 로봇 뒤로 내림
+    const makeLayer = (className, ...children) => {
+      const layer = document.createElementNS(svgNamespace, "svg");
+      layer.setAttribute("class", className);
+      layer.setAttribute("viewBox", "0 0 132 112");
+      layer.setAttribute("aria-hidden", "true");
+      layer.style.setProperty("--door-ms", settings.doorOpenMs + "ms");
+      layer.append(...children);
+      return layer;
+    };
+    const symbol = id => {
+      const use = document.createElementNS(svgNamespace, "use");
+      use.setAttribute("href", "buildings.svg?v=robot3#" + id);
+      return use;
+    };
+    const shutterGroup = document.createElementNS(svgNamespace, "g");
+    shutterGroup.setAttribute("class", "door-shutter");
+    shutterGroup.append(symbol("workshop-door-shutter"));
+    const inside = makeLayer("door-overlay", symbol("workshop-door-inside"));
+    const shutterLayer = makeLayer("door-shutter-layer depth-item", shutterGroup);
+    building.append(inside);
 
     // 문 앞 바닥 위치(scene 기준 px). 건물 그림은 가로세로 비율을 유지하며 가운데 정렬되므로 같은 식으로 환산함
     const sceneBox = scene.getBoundingClientRect();
     const box = art.getBoundingClientRect();
     const scale = Math.min(box.width / 132, box.height / 112);
+    // 셔터 층은 건물 그림과 같은 크기·위치로 scene에 얹음
+    shutterLayer.style.left = box.left - sceneBox.left + "px";
+    shutterLayer.style.top = box.top - sceneBox.top + "px";
+    shutterLayer.style.width = box.width + "px";
+    shutterLayer.style.height = box.height + "px";
+    const depthY = parseFloat(building.style.getPropertyValue("--y"));
+    const buildingDepth = 1 + Math.round(depthY * 10);
+    const standingDepth = 1 + Math.round((depthY + .3) * 10); // patrol.js가 서 있는 로봇에 주는 깊이와 같은 식
+    shutterLayer.style.setProperty("--depth", standingDepth + 1);
+    scene.append(shutterLayer);
+    // 문 안쪽 문턱에 서 있는 위치(문 바닥 y 98보다 살짝 위)
     const door = {
       x: box.left - sceneBox.left + (box.width - 132 * scale) / 2 + 66.5 * scale,
-      y: box.top - sceneBox.top + (box.height - 112 * scale) / 2 + 100 * scale + 4,
+      y: box.top - sceneBox.top + (box.height - 112 * scale) / 2 + 96 * scale,
     };
     const finish = () => {
-      overlay.classList.remove("is-open");
-      overlay.style.setProperty("--door-ms", settings.doorCloseMs + "ms");
-      setTimeout(() => overlay.remove(), settings.doorCloseMs + 100);
+      for (const layer of [inside, shutterLayer]) {
+        layer.classList.remove("is-open");
+        layer.style.setProperty("--door-ms", settings.doorCloseMs + "ms");
+      }
+      setTimeout(() => {
+        inside.remove();
+        shutterLayer.remove();
+      }, settings.doorCloseMs + 100);
     };
-    setTimeout(() => overlay.classList.add("is-open"), settings.doorDelayMs);
-    const depthY = parseFloat(building.style.getPropertyValue("--y"));
+    setTimeout(() => shutterLayer.classList.add("is-open"), settings.doorDelayMs);
     setTimeout(() => campPatrol.reveal(id, door, depthY), settings.doorDelayMs + settings.doorOpenMs * settings.doorRevealAt);
-    setTimeout(() => campPatrol.walk(id, finish), settings.doorDelayMs + settings.doorOpenMs + settings.doorStandMs);
+    setTimeout(() => {
+      shutterLayer.style.setProperty("--depth", buildingDepth);
+      campPatrol.walk(id, finish);
+    }, settings.doorDelayMs + settings.doorOpenMs + settings.doorStandMs);
   }
 
   /** 현재 경로 위치에 로봇의 접지점과 가벼운 보행 동작을 적용함. */
