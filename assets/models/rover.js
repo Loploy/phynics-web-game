@@ -218,7 +218,10 @@
       if (fresh) {
         // 캔버스가 바뀌면 진행 중이던 연출을 끊고 목표 상태로 바로 맞춤. 중간 상태로 멈추는 것을 막음
         cancelAnimationFrame(spreadFrame);
+        cancelAnimationFrame(dropFrame);
+        drops.clear();
         spread = spreadGoal = scatterTarget();
+        previousParts = new Map(equipment);
       }
       if (preview) resizeObserver.observe(target);
       assemble();
@@ -295,7 +298,7 @@
         const t = duration ? Math.max(0, Math.min(1, (performance.now() - start) / duration)) : 1;
         // 끝에서는 오차 없이 목표값으로 확정함
         spread = t >= 1 ? goal : from + (goal - from) * (1 - (1 - t) ** 3);
-        if (preview) uploadGeometry(buildGeometry(preview.equipment, preview.skin, spread));
+        if (preview) uploadGeometry(buildGeometry(preview.equipment, preview.skin, spread, currentDrops()));
         scheduleDraw();
         if (t < 1) spreadFrame = requestAnimationFrame(step);
       }
@@ -303,10 +306,64 @@
       step();
     }
 
+    // 새로 끼운 부품 하나가 위에서 떨어져 제자리에 앉는 연출. 슬롯 ID → 시작 시각(ms)
+    const drops = new Map();
+    const dropHeight = 34;   // 떨어지기 시작하는 높이(모델 좌표 단위)
+    const dropDuration = 520; // 떨어지는 시간(ms)
+    let dropFrame = 0;
+    let previousParts = new Map();
+
+    /** 이전 장착과 비교해 새로 끼워지거나 바뀐 슬롯에만 떨어지는 연출을 시작함. 제작소 메인 미리보기에서만 동작. */
+    function detectNewParts() {
+      if (!preview?.scatter) return;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (const [slotId, partId] of preview.equipment) {
+        if (previousParts.get(slotId) !== partId && !reduced) drops.set(slotId, performance.now());
+      }
+      previousParts = new Map(preview.equipment);
+      if (drops.size && !dropFrame) dropFrame = requestAnimationFrame(stepDrops);
+    }
+
+    /** 슬롯별 현재 떨어지는 높이(위로 얼마나 떠 있는지). 바닥에 닿으며 한 번 튕김. */
+    function currentDrops() {
+      const offsets = new Map();
+      const now = performance.now();
+      for (const [slotId, start] of drops) {
+        const t = Math.min(1, (now - start) / dropDuration);
+        if (t >= 1) { drops.delete(slotId); continue; }
+        // easeOutBounce: 떨어져 닿은 뒤 작게 튕기며 안정됨
+        const n = 7.5625, d = 2.75;
+        let x = t, y;
+        if (x < 1 / d) y = n * x * x;
+        else if (x < 2 / d) { x -= 1.5 / d; y = n * x * x + .75; }
+        else if (x < 2.5 / d) { x -= 2.25 / d; y = n * x * x + .9375; }
+        else { x -= 2.625 / d; y = n * x * x + .984375; }
+        offsets.set(slotId, dropHeight * (1 - y));
+      }
+      return offsets;
+    }
+
+    /** 떨어지는 연출이 끝날 때까지 매 프레임 메시를 다시 만듦. */
+    function stepDrops() {
+      dropFrame = 0;
+      if (!preview) return;
+      uploadGeometry(buildGeometry(preview.equipment, preview.skin, spread, currentDrops()));
+      scheduleDraw();
+      if (drops.size) dropFrame = requestAnimationFrame(stepDrops);
+    }
+
     /**
      * 방금 만든 부품 메시를 눕혀 바닥 위치로 옮김. amount 0이면 붙은 자세, 1이면 바닥에 누운 자세.
      * 눕히는 각도와 위치를 같은 비율로 보간하므로 몸통이 붙을 때 일어서며 제자리로 돌아감.
      */
+    /** 방금 만든 부품 메시를 위로 lift만큼 띄움. 떨어지는 연출용. */
+    function liftPart(next, firstVertex, firstRange, lift) {
+      const v = next.vertices;
+      for (let i = firstVertex; i < v.length; i += 7) v[i + 2] += lift;
+      next.ranges.slice(firstRange[0]).concat(next.transparentRanges.slice(firstRange[1]))
+        .forEach(range => { range.at = [range.at[0], range.at[1], range.at[2] + lift]; });
+    }
+
     function scatterPart(next, firstVertex, firstRange, at, spot, amount, falling) {
       // 막대형은 뒤로 눕히고, 바퀴형은 바퀴 축이 위를 향하도록 옆으로 넘어뜨림
       const tilt = (falling ? 0 : -Math.PI / 2 + spot[3] * .5) * amount;
@@ -333,7 +390,7 @@
       next.ranges.slice(firstRange[0]).concat(next.transparentRanges.slice(firstRange[1])).forEach(range => { range.at = placed; });
     }
 
-    function buildGeometry(equipment, skin, spreadAmount = 0) {
+    function buildGeometry(equipment, skin, spreadAmount = 0, dropOffsets = new Map()) {
       const palette = skinPalettes[skin].colors;
       const next = { skin, ranges: [], transparentRanges: [], vertices: [] };
       for (const slot of assembly.slots) {
@@ -355,6 +412,8 @@
         const firstRange = [next.ranges.length, next.transparentRanges.length];
         mountMesh(next, model, slot.id, at, part.id, palette);
         if (spreadAmount && spot) scatterPart(next, firstVertex, firstRange, at, spot, spreadAmount, fallingParts.includes(part.id));
+        const lift = dropOffsets.get(slot.id);
+        if (lift) liftPart(next, firstVertex, firstRange, lift);
       }
       next.vertices = new Float32Array(next.vertices);
       return next;
@@ -369,10 +428,11 @@
     /** 작업실 또는 미리보기의 장착 변경을 다음 프레임에 그리도록 예약함. */
     function assemble() {
       if (!preview) poseStart = undefined;
+      detectNewParts();
       const goal = scatterTarget();
       // 이미 같은 목표로 진행 중이면 다시 시작하지 않음. 호출이 잦아도 연출이 끝까지 감
       if (goal !== spreadGoal) startSpread(goal);
-      uploadGeometry(buildGeometry(preview?.equipment ?? equipped, preview?.skin ?? skin, spread));
+      uploadGeometry(buildGeometry(preview?.equipment ?? equipped, preview?.skin ?? skin, spread, currentDrops()));
       scheduleDraw();
       return Boolean(renderer && equipped.get("right-hip") === "leg");
     }
