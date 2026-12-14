@@ -7,9 +7,10 @@
   grid-template-rows: auto 1fr auto;
   overflow: hidden;
   color: #fff5db;
+    /* 격자 선이 화면 가장자리(맨 위·왼쪽 1px)에 걸려 밝은 줄처럼 보이지 않도록 반 칸(14px) 밀어 둠 */
   background:
-    linear-gradient(rgba(131, 165, 146, .16) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(131, 165, 146, .16) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(rgba(131, 165, 146, .16) 1px, transparent 1px) 14px 14px / 28px 28px,
+    linear-gradient(90deg, rgba(131, 165, 146, .16) 1px, transparent 1px) 14px 14px / 28px 28px,
     radial-gradient(circle at 50% 38%, #2f5c4d 0%, #1b332c 62%, #12231e 100%);
   transition: opacity .5s ease;
 }
