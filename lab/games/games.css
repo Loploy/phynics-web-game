@@ -1,0 +1,27 @@
+/* 게임 모음 페이지. 색과 글꼴은 src/ui-config.css의 변수를 씀 */
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-block-size: 100svh;
+  background: linear-gradient(160deg, #385f50, var(--page-background) 69%);
+  color: var(--ink); font-family: var(--base-font); font-size: var(--base-font-size);
+}
+/* 다른 lab 페이지와 같은 위치·크기의 메뉴 복귀 버튼. 터치 영역 44px 확보 */
+.back {
+  position: fixed; top: 8px; left: 8px; z-index: 50; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: rgba(0, 0, 0, .55); color: #fff; font: 700 22px/1 sans-serif; text-decoration: none;
+}
+.games { max-inline-size: 520px; margin-inline: auto; padding: 64px 20px 32px; display: grid; gap: 12px; }
+.games h1 { margin: 0; font-size: 1.6rem; }
+.lead { margin: 0 0 8px; color: var(--muted); line-height: 1.5; }
+.game-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.game-card {
+  display: grid; gap: 4px; min-block-size: 100px; padding: 16px; align-content: center;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--surface);
+  color: var(--ink); text-decoration: none;
+}
+.game-card strong { font-size: 1.25rem; }
+.game-card small, .game-card span { color: var(--muted); }
+/* 아직 열 수 없는 게임: 점선 테두리로 구분 */
+.game-card.is-soon { border-style: dashed; opacity: .65; }
+a.game-card:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }

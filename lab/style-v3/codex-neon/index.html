@@ -1,0 +1,646 @@
+<!--
+  컨셉 어두운 숲속 연구 기지에서 청록 유도선과 발광 용수철을 강조함.
+  팔레트 심야 남색 #0c1425 / 안개 흰색 #edf6ff / 광원 청록 #75fae7 / 표시 보라 #dda1ff
+  글꼴 Segoe UI·맑은 고딕, 수치는 Cascadia Mono. 11~13px 라벨, 16px 입력, 17~27px 버튼·제목.
+  모서리·그림자 4~20px 모서리와 얇은 경계선. 주요 버튼·홈·코일에 청록 글로우를 적용함.
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070c19">
+  <title>PhyNIcs | 네온 실험실</title>
+  <link rel="icon" href="data:,">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root { font-synthesis: none; }
+    body { min-width: 0; margin: 0; background: var(--page); color: var(--ink); font: 500 15px/1.45 var(--body-font); }
+    h1, h2, p, dl, dd { margin: 0; }
+    button, input { font: inherit; }
+    button { min-height: 44px; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; position: relative; z-index: 3; }
+    svg { display: block; }
+    .library { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    .showcase { width: min(100% - 24px, 390px); margin-inline: auto; padding-block: 25px 34px; }
+    .preview-header { margin-block-end: 18px; }
+    .preview-header h1 { margin-block-end: 10px; font-size: 20px; line-height: 1.2; }
+    .preview-menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .preview-menu button { padding: 3px; font-size: 12px; font-weight: 750; }
+    .screens { display: grid; gap: 22px; align-items: start; }
+    .phone { position: relative; display: none; width: 100%; height: 800px; overflow: hidden; background: var(--paper); color: var(--ink); isolation: isolate; }
+    .phone[data-selected] { display: flex; flex-direction: column; }
+    .phone h2 { font-size: 27px; line-height: 1.18; letter-spacing: -.045em; }
+    .login-hero { position: relative; display: grid; place-items: center; min-height: 285px; isolation: isolate; }
+    .login-forest { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    .identity { text-align: center; }
+    .wordmark { color: var(--ink); font-size: 50px; font-weight: 800; line-height: 1.08; letter-spacing: -.085em; }
+    .wordmark span { color: var(--brand); }
+    .identity p { margin-top: 9px; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .13em; }
+    .login-body { display: flex; flex: 1; flex-direction: column; padding: 20px 24px; }
+    .account-tabs, .materials, .actions { display: grid; }
+    .account-tabs { grid-template-columns: repeat(2, 1fr); margin-bottom: 22px; }
+    .account-tabs button, .materials button { font-weight: 750; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 750; }
+    input { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; background: var(--field); color: var(--ink); font-size: 16px; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    #login-form input { margin-bottom: 17px; }
+    .primary, .secondary { min-height: 51px; padding: 9px 12px; font-size: 17px; font-weight: 800; }
+    .login-submit, #profile-form .primary { width: 100%; }
+    .guest { align-self: center; margin-top: 10px; padding-inline: 14px; border: 0; background: transparent; color: var(--muted); font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+    .login-note { margin-top: auto; padding-top: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .camp-layout { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; padding: 16px 15px 14px; }
+    .hud { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
+    .profile-button { display: flex; align-items: center; gap: 9px; max-width: 70%; padding: 0; border: 0; background: transparent; text-align: left; }
+    .avatar { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 auto; }
+    .avatar svg { width: 25px; height: 25px; }
+    .profile-label { display: flex; flex-direction: column; min-width: 0; }
+    .profile-label span { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .07em; }
+    .profile-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+    .wallet { display: flex; align-items: center; gap: 6px; padding: 7px 9px; white-space: nowrap; font-size: 12px; }
+    .wallet svg { width: 19px; height: 19px; color: var(--gold); }
+    .wallet strong { font-size: 16px; }
+    .map { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; }
+    .map-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .map-note { position: absolute; z-index: 1; top: 12px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 7px 12px; text-align: center; font-size: 12px; }
+    .building { position: absolute; transform: translate(-50%, -50%); width: max-content; min-width: 56px; padding: 0 10px; font-size: 13px; font-weight: 800; }
+    .building:focus-visible { position: absolute; }
+    .shop { left: 24%; top: 31%; }
+    .workshop { left: 75%; top: 46%; }
+    .market { left: 24%; top: 69%; }
+    .storage { left: 75%; top: 85%; }
+
+    .game-tabs { display: grid; grid-template-columns: 1fr .82fr 1fr; flex: 0 0 auto; align-items: center; gap: 3px; min-height: 64px; }
+    .game-tab { display: grid; place-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 1px 4px; border: 0; background: transparent; font-size: 11px; font-weight: 800; }
+    .game-tab svg { width: 21px; height: 21px; }
+    .game-tab .disc { display: grid; place-items: center; width: 44px; height: 44px; margin-top: -12px; border-radius: 50%; }
+    .game-tab:disabled { color: var(--muted); }
+
+    .acquire { gap: 13px; padding: 15px 15px 14px; }
+    .acquire-header { display: flex; align-items: center; gap: 10px; }
+    .back, .close { display: grid; place-items: center; width: 44px; min-width: 44px; padding: 0; font-size: 22px; line-height: 1; }
+    .materials { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .materials button { padding: 2px 3px; }
+    .materials button:disabled { color: var(--muted); }
+    .instrument { margin-top: auto; }
+    .rig { width: 100%; max-height: 315px; }
+    .readout { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 12px; font-weight: 750; }
+    .readout output { font: 800 15px/1.3 var(--number-font); }
+    .grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .grades div { padding: 7px 5px 6px; text-align: center; }
+    .grades dt { font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .grades dt::before { content: ""; display: inline-block; vertical-align: 1px; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--rank); }
+    .grades dd { font: 800 17px/1.4 var(--number-font); }
+    .common { --rank: var(--grey); }
+    .uncommon { --rank: var(--green); }
+    .rare { --rank: var(--blue); }
+    .legendary { --rank: var(--gold); }
+    .next-stage { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding: 8px 10px; }
+    .next-stage strong { font-size: 12px; flex: 0 0 auto; }
+    .next-stage dl { display: flex; gap: 10px; }
+    .next-stage dl div { display: flex; gap: 4px; align-items: baseline; }
+    .next-stage dt { color: var(--muted); font-size: 11px; }
+    .next-stage dd { font: 750 14px/1.3 var(--number-font); }
+    #chance { color: var(--green); }
+    #hold { color: var(--gold); }
+    .actions { grid-template-columns: 1.45fr 1fr; gap: 8px; }
+    .actions button:disabled { background: var(--field); color: var(--muted); }
+    .rig .tick { stroke: var(--ruler); }
+    .rig .tick-number { fill: var(--muted); font: 750 13px var(--number-font); }
+    .rig .coil { fill: none; stroke: var(--coil); stroke-width: var(--coil-width, 4); stroke-linecap: var(--coil-cap, round); stroke-linejoin: var(--coil-join, round); }
+    .rig .measure { fill: var(--coil); }
+    .rig .rail { stroke: var(--rail); stroke-width: 6; }
+    .rig .machine { fill: var(--machine); stroke: var(--rail); stroke-width: 2; }
+    .rig .plate { fill: var(--plate); stroke: var(--rail); stroke-width: 2; }
+    .rig .bolt { fill: var(--ruler); }
+
+    .profile-screen { justify-content: center; padding: 19px; }
+    .backdrop, .scrim { position: absolute; inset: 0; }
+    .backdrop { display: flex; }
+    .scrim { background: var(--scrim); }
+    .dialog { position: relative; width: 100%; padding: 15px 17px 18px; background: var(--paper); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .dialog-header h2 { font-size: 23px; }
+    .profile-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 12px; }
+    .profile-fields .avatar { width: 65px; height: 65px; }
+    .profile-fields .avatar svg { width: 34px; height: 34px; }
+    .details { height: 123px; margin: 16px 0; background: var(--field); }
+
+    @media (min-width: 850px) {
+      .showcase { width: 802px; padding-top: 32px; }
+      .preview-header { display: flex; align-items: center; justify-content: space-between; }
+      .preview-header h1 { margin: 0; }
+      .preview-menu { width: 390px; }
+      .screens { grid-template-columns: repeat(2, 390px); }
+      .phone { display: flex; flex-direction: column; }
+    }
+    @media (min-width: 1660px) {
+      .showcase { width: 1626px; }
+      .screens { grid-template-columns: repeat(4, 390px); }
+    }
+    @media (max-width: 355px) {
+      .login-body { padding-inline: 16px; }
+      .camp-layout, .acquire { padding-inline: 10px; }
+    }
+    :root {
+      --page: #070c19; --paper: #0c1425; --ink: #edf6ff; --muted: #9eb0c5;
+      --brand: #6effec; --focus: #ff9bdc; --field: #111e32; --scrim: #040716be;
+      --edge: #38506b; --line: #24405b; --teal: #75fae7; --lilac: #dda1ff;
+      --grey: #acbeda; --green: #91e8a2; --blue: #8bbbff; --gold: #ffd47f;
+      --machine: #0a1627; --rail: #376a87; --ruler: #759fb1; --plate: #113952; --coil: #8affef;
+      --body-font: "Segoe UI", "Malgun Gothic", sans-serif;
+      --number-font: "Cascadia Mono", Consolas, monospace;
+    }
+    body { background-image: radial-gradient(ellipse at 50% 0%, #202344 0%, transparent 56%); }
+    .preview-header h1 { color: #b5fff4; font-weight: 650; }
+    .preview-menu button { border: 1px solid #354766; border-radius: 6px; background: #101b32; }
+    .preview-menu button[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); box-shadow: 0 0 10px #74fae72b, inset 0 0 8px #74fae719; }
+    .phone { border: 1px solid #3b5470; border-radius: 18px; box-shadow: 0 18px 46px #040715b8; }
+    .phone h2 { letter-spacing: -.04em; font-weight: 690; }
+    .login-hero { min-height: 302px; align-items: end; padding-bottom: 23px; background: #0a1021; }
+    .login-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0c1425 4%, #0c142542 56%, transparent 100%); }
+    .identity .wordmark { font-weight: 760; text-shadow: 0 0 22px #66e6ff50; }
+    .identity .wordmark span { text-shadow: 0 0 16px #6effec96; }
+    .identity p { color: #b1c5df; }
+    .login-body { padding-top: 14px; }
+    .account-tabs { border-bottom: 1px solid var(--edge); }
+    .account-tabs button, .materials button { border: 1px solid transparent; background: transparent; }
+    .account-tabs button[aria-pressed="true"] { border-bottom-color: var(--teal); color: var(--teal); box-shadow: 0 5px 8px -7px var(--teal); }
+    input, .secondary, .back, .close { border: 1px solid var(--edge); border-radius: 5px; background: var(--field); }
+    .primary { border: 1px solid #b2fff5; border-radius: 5px; background: var(--teal); color: #082e35; box-shadow: 0 0 17px #66efd350; }
+    .primary:active:not(:disabled) { background: #d7fff8; }
+    .avatar { border: 1px solid #518a9c; border-radius: 8px; background: #113143; color: #9bffed; box-shadow: inset 0 0 14px #73fee51f; }
+    .wallet { border: 1px solid var(--edge); border-radius: 6px; background: #141d32; }
+    .camp-title { border-left: 3px solid var(--teal); padding-left: 10px; }
+    .map { border: 1px solid #3c7383; border-radius: 6px 20px 6px 20px; background: #0a1528; box-shadow: 0 0 20px #69f9e017; }
+    .map-note { border: 1px solid #6a87aa; border-radius: 6px; background: #0e1e35f5; color: #edf7ff; }
+    .map-note::after { content: ""; position: absolute; top: 100%; left: 50%; width: 10px; height: 7px; background: #92f7e7; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .building { border: 1px solid #63b8be; border-radius: 4px; background: #102b40f5; color: #c7fff5; box-shadow: 0 0 12px #55f7e42b; }
+    .building:active { background: #1b4a57; }
+    .game-tabs { border: 1px solid var(--line); border-radius: 10px; background: #101d31; }
+    .game-tab[aria-current="page"] { color: var(--teal); }
+    .game-tab[aria-current="page"]:not(.tab-home) { background: #133145; border-radius: 6px; box-shadow: inset 0 -2px var(--teal); }
+    .game-tab .disc { border: 1px solid var(--teal); background: #1a4556; color: #bcffef; box-shadow: 0 0 13px #75fae759; }
+    .acquire { background-image: radial-gradient(ellipse at 50% 38%, #1b2b4a, transparent 59%); }
+    .materials { padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: #090f20; }
+    .materials button { border-radius: 4px; }
+    .materials button[aria-pressed="true"] { border-color: #3e7a88; background: #163443; color: var(--teal); }
+    .instrument { position: relative; padding: 7px; border: 1px solid #477786; border-radius: 6px 18px 6px 18px; background: #081526; box-shadow: inset 0 0 26px #376b932b; }
+    .rig .coil { filter: drop-shadow(0 0 4px #55ffd6) drop-shadow(0 0 7px #50dfee); }
+    .rig .measure { filter: drop-shadow(0 0 4px #55ffd6); }
+    .readout { border-top: 1px solid #22485b; color: #b0c5da; }
+    .readout output { color: var(--teal); }
+    .grades div { border: 1px solid var(--line); border-top: 2px solid var(--rank); background: #101e33; }
+    .grades dt { color: var(--rank); }
+    .next-stage { border-top: 1px solid var(--edge); border-bottom: 1px solid var(--line); }
+    .dialog { border: 1px solid #69869e; border-radius: 7px 20px 7px 20px; box-shadow: 0 0 30px #62c5ed32; }
+    .dialog-header h2 { color: var(--teal); }
+    .details { border: 1px dashed #55708b; border-radius: 5px; background-image: linear-gradient(#25405b55 1px, transparent 1px), linear-gradient(90deg, #25405b55 1px, transparent 1px); background-size: 16px 16px; }
+  </style>
+</head>
+<body>
+  <svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="robot" viewBox="0 0 24 24">
+      <path d="M12 7V3m-2 0h4M4 12H2v5h2m16-5h2v5h-2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <rect x="4" y="7" width="16" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M8 13h2v2H8zm6 0h2v2h-2z" fill="currentColor"/>
+    </symbol>
+    <symbol id="coin" viewBox="0 0 24 24">
+      <path d="m12 2 8 5v10l-8 5-8-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="m13 6-5 7h4l-1 5 5-7h-4z" fill="currentColor"/>
+    </symbol>
+    <symbol id="crate" viewBox="0 0 24 24">
+      <path d="m12 3 9 5v9l-9 5-9-5V8zm-9 5 9 5 9-5m-9 5v9m-4.5-16.5 9 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="home" viewBox="0 0 24 24">
+      <path d="m2 11 10-9 10 9h-3v10h-5v-7h-4v7H5V11z" fill="currentColor"/>
+    </symbol>
+    <symbol id="game" viewBox="0 0 24 24">
+      <path d="M8 7h8a4.5 4.5 0 0 1 4.2 3l1.5 5a2.7 2.7 0 0 1-4.3 2.7L15 16H9l-2.4 1.7A2.7 2.7 0 0 1 2.3 15l1.5-5A4.5 4.5 0 0 1 8 7Zm0 3v5m-2.5-2.5h5m4.5-.5h.1m2.5 2h.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <defs>
+      <linearGradient id="night" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#162348"/><stop offset=".56" stop-color="#101f38"/><stop offset="1" stop-color="#091a2a"/>
+      </linearGradient>
+      <radialGradient id="beacon-aura">
+        <stop stop-color="#8bf9f2" stop-opacity=".55"/><stop offset="1" stop-color="#55fbe4" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="survey-grid" width="19" height="19" patternUnits="userSpaceOnUse">
+        <path d="M19 0H0v19" fill="none" stroke="#456786" stroke-opacity=".36"/>
+      </pattern>
+      <g id="night-pine">
+        <path d="M25 0 42 27h-8l13 17H3l13-17H8z" fill="#102c3c" stroke="#3c8c91" stroke-width="1.4"/>
+        <path d="M25 12v38m0-15-8-6m8 11 9-6" fill="none" stroke="#3c777d" stroke-width="1.2"/>
+      </g>
+      <g id="night-lamp">
+        <path d="M2 20V4l9-4 6 4" fill="none" stroke="#6594a6" stroke-width="1.8"/>
+        <ellipse cx="15" cy="6" rx="14" ry="9" fill="url(#beacon-aura)"/>
+        <path d="m11 4 7 2" stroke="#b5fff0" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+    </defs>
+    <symbol id="camp-art" viewBox="0 0 360 520">
+      <path d="M0 0h360v520H0z" fill="url(#night)"/>
+      <path d="m0 82 36-35 28 14 28-33 45 39 39-20 42 18 58-46 39 42 24-16 21 22v90H0z" fill="#192c4d" stroke="#415e82"/>
+      <path d="M0 150q88-40 163-11 86 29 197-17v398H0z" fill="#142b3d"/>
+      <path d="M0 102h360v418H0z" fill="url(#survey-grid)"/>
+      <g fill="none" stroke="#336173" stroke-opacity=".72">
+        <path d="M0 235q40 22 83 3t86-13 112 12 79-5M0 245q40 22 83 3t86-13 112 12 79-5M0 255q40 22 83 3t86-13 112 12 79-5"/>
+        <path d="M0 391q58-34 96-12t95 8 111-21 58 7M0 402q58-34 96-12t95 8 111-21 58 7M0 413q58-34 96-12t95 8 111-21 58 7"/>
+        <path d="M0 451q35-21 83 4t118 8 159-1M0 463q35-21 83 4t118 8 159-1M0 475q35-21 83 4t118 8 159-1"/>
+      </g>
+      <!-- 숲의 순환로에 발광 유도선과 지도 등고선을 겹침. -->
+      <path d="M154 522q14-62 53-94t68-73q39-65-9-103t-78-57q-19-21-13-55l12-80M170 156H83q-21 0-20-22m145 81q28-25 77-20M118 416q-42-38-23-83t85-52q55 0 79 41m-83 127q63-28 111-5" fill="none" stroke="#1b4258" stroke-width="21"/>
+      <path d="M154 522q14-62 53-94t68-73q39-65-9-103t-78-57q-19-21-13-55l12-80M170 156H83q-21 0-20-22m145 81q28-25 77-20M118 416q-42-38-23-83t85-52q55 0 79 41m-83 127q63-28 111-5" fill="none" stroke="#4a9ba8" stroke-width="1.5" stroke-dasharray="4 7"/>
+      <use href="#night-pine" x="-9" y="65"/><use href="#night-pine" x="32" y="58"/><use href="#night-pine" x="92" y="61"/>
+      <use href="#night-pine" x="223" y="62"/><use href="#night-pine" x="282" y="52"/><use href="#night-pine" x="321" y="69"/>
+      <use href="#night-pine" x="-11" y="188"/><use href="#night-pine" x="326" y="234"/>
+      <use href="#night-pine" x="-6" y="414"/><use href="#night-pine" x="34" y="445"/><use href="#night-pine" x="-12" y="477"/>
+      <use href="#night-pine" x="317" y="444"/><use href="#night-pine" x="276" y="473"/><use href="#night-pine" x="329" y="483"/>
+      <use href="#night-lamp" x="133" y="139"/><use href="#night-lamp" x="226" y="317"/>
+      <use href="#night-lamp" x="195" y="411"/><use href="#night-lamp" x="154" y="475"/>
+
+      <!-- 상점과 판매대는 보랏빛, 제작소와 창고는 청록빛으로 표시함. -->
+      <g transform="translate(42 85)" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M0 55 12 62h70l14-8-19-10H23z" fill="#1d3450" stroke="#465e80"/>
+        <path d="M13 25h68v29H13z" fill="#26334d" stroke="#8874aa"/>
+        <path d="M4 25 22 6h57l14 19-13 5H13z" fill="#3a3158" stroke="#c68ad4"/>
+        <path d="M15 28h66M25 13h49" stroke="#fab1e5"/>
+        <path d="M25 35h12v10H25zm30 0h12v10H55z" fill="#f0abd8"/>
+        <path d="M41 54V37h11v17" fill="#617194" stroke="#a484a9"/>
+      </g>
+      <g transform="translate(221 161)" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M0 59 12 66h70l16-8-20-10H21z" fill="#1c3e51" stroke="#4b7992"/>
+        <path d="M14 29h70v30H14z" fill="#18394e" stroke="#6ca3b2"/>
+        <path d="m5 28 19-21h52l18 22-10 5H14z" fill="#1f4c60" stroke="#82c9ce"/>
+        <path d="M29 15h19v8H22zM54 15h17l8 8H54z" fill="#8eeade"/>
+        <path d="M30 58V40h40v18M31 45h38m-38 6h38" fill="none" stroke="#82fee9"/>
+        <path d="M76 11V1h8l3 18" fill="#30536d" stroke="#84a7bb"/>
+      </g>
+      <g transform="translate(42 293)" stroke-width="1.65" stroke-linejoin="round">
+        <path d="M0 49 11 56h72l13-8-21-10H21z" fill="#263851" stroke="#545b79"/>
+        <path d="M14 22h69v29H14z" fill="#293148" stroke="#88758b"/>
+        <path d="m4 24 14-19h62l12 19v9H4z" fill="#3d354d" stroke="#d1a2dc"/>
+        <path d="M17 26v7m12-7v7m12-7v7m12-7v7m12-7v7m12-7v7" stroke="#e5a9ee"/>
+        <path d="M20 40h54M24 45h46" stroke="#ffbf97" opacity=".9"/>
+      </g>
+      <g transform="translate(221 371)" stroke-width="1.6" stroke-linejoin="round">
+        <path d="m1 55 10 8h74l13-8-22-10H22z" fill="#1c3650" stroke="#4c718d"/>
+        <path d="M11 28h76v30H11z" fill="#20354e" stroke="#6da0bc"/>
+        <path d="M3 27 22 9h54l18 18-6 4H11z" fill="#28516c" stroke="#83b7d4"/>
+        <path d="M30 58V37h37v21z" fill="#25455d" stroke="#83d4e9"/>
+        <path d="m31 39 18 14 17-14m-17 14v5" fill="none" stroke="#a2f3fc"/>
+      </g>
+
+      <ellipse cx="181" cy="254" rx="95" ry="84" fill="url(#beacon-aura)"/>
+      <ellipse cx="181" cy="275" rx="50" ry="25" fill="#12334a" stroke="#78e9e3" stroke-width="1.75"/>
+      <ellipse cx="181" cy="275" rx="43" ry="19" fill="#23485a" stroke="#79d9de" stroke-dasharray="4 6"/>
+      <path d="M151 275h60m-30-16v31" stroke="#619aa8"/>
+      <path d="m165 271 6-35 10-23 11 23 5 35-16 8z" fill="#193e53" stroke="#79e1dc" stroke-width="1.6"/>
+      <path d="m181 212 13 13-13 22-13-22z" fill="#a7fff2" stroke="#dbfffc" stroke-width="2"/>
+      <path d="m181 217 7 8-7 13-7-13z" fill="#65dacd"/>
+      <path d="M181 206v-15m0 0 1-18" stroke="#a2fff0" stroke-opacity=".69" stroke-dasharray="3 3"/>
+      <path d="m157 221-11-4m59 4 11-4m-52-12-5-8m39 8 5-8" stroke="#e5a6fc" stroke-width="1.8"/>
+    </symbol>
+  </svg>
+
+  <main class="showcase">
+    <header class="preview-header">
+      <h1>네온 실험실</h1>
+      <nav class="preview-menu" aria-label="시안 화면">
+        <button type="button" data-screen="login" aria-controls="login" aria-pressed="true">로그인</button>
+        <button type="button" data-screen="camp" aria-controls="camp" aria-pressed="false">로봇 캠프</button>
+        <button type="button" data-screen="acquire" aria-controls="acquire" aria-pressed="false">부품 획득</button>
+        <button type="button" data-screen="profile" aria-controls="profile" aria-pressed="false">프로필</button>
+      </nav>
+    </header>
+
+    <div class="screens">
+      <section class="phone login" id="login" data-selected aria-label="로그인 화면">
+        <div class="login-hero">
+          <svg class="login-forest" viewBox="0 62 360 295" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#camp-art"/></svg>
+          <div class="identity">
+            <div class="wordmark" aria-label="PhyNIcs">phy<span>N</span>Ics</div>
+            <p>Physics × NIVIS</p>
+          </div>
+        </div>
+
+        <div class="login-body">
+          <div class="account-tabs" role="group" aria-label="계정 선택">
+            <button type="button" aria-pressed="true">로그인</button>
+            <button type="button" aria-pressed="false">가입</button>
+          </div>
+          <form id="login-form">
+            <label for="login-name">닉네임</label>
+            <input id="login-name" name="nickname" maxlength="18" autocomplete="username" placeholder="닉네임을 입력하세요" required>
+            <label for="password">비밀번호</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+            <button class="primary login-submit" type="submit">로그인</button>
+          </form>
+          <button class="guest" type="button" data-screen="camp">비회원으로 시작</button>
+          <p class="login-note">숲속 로봇 캠프에서 탐사를 시작해 보세요.</p>
+        </div>
+      </section>
+
+      <section class="phone camp-screen" id="camp" aria-labelledby="camp-title">
+        <div class="camp-layout">
+          <header class="hud">
+            <button class="profile-button" type="button" data-screen="profile" aria-label="프로필 편집">
+              <span class="avatar"><svg aria-hidden="true"><use href="#robot"/></svg></span>
+              <span class="profile-label"><span>PhyNIcs</span><strong class="nickname">탐사대원</strong></span>
+            </button>
+            <div class="wallet" aria-label="코인 0개"><svg aria-hidden="true"><use href="#coin"/></svg><span>코인</span><strong>0</strong></div>
+          </header>
+          <h2 class="camp-title" id="camp-title">로봇 캠프</h2>
+          <div class="map">
+            <svg class="map-art" viewBox="0 0 360 520" preserveAspectRatio="none" aria-hidden="true"><use href="#camp-art"/></svg>
+            <p class="map-note" aria-live="polite"><strong>아직 로봇이 없어요.</strong><br>제작소에서 만들어 보세요.</p>
+            <button type="button" class="building shop" data-message="상점에서 부품을 찾아보세요.">상점</button>
+            <button type="button" class="building workshop" data-message="제작소에서 로봇을 조립해 보세요.">제작소</button>
+            <button type="button" class="building market" data-message="판매에서 남는 부품을 정리해 보세요.">판매</button>
+            <button type="button" class="building storage" data-message="내 로봇에서 조립한 로봇을 확인해 보세요.">내 로봇</button>
+          </div>
+          <nav class="game-tabs" aria-label="게임 메뉴">
+            <button type="button" class="game-tab" data-screen="acquire"><svg aria-hidden="true"><use href="#crate"/></svg>부품 획득</button>
+            <button type="button" class="game-tab tab-home" data-screen="camp" aria-current="page"><span class="disc"><svg aria-hidden="true"><use href="#home"/></svg></span>홈</button>
+            <button type="button" class="game-tab" disabled><svg aria-hidden="true"><use href="#game"/></svg>게임</button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="phone acquire" id="acquire" aria-labelledby="acquire-title">
+        <header class="acquire-header">
+          <button class="back" type="button" data-screen="camp" aria-label="캠프로 돌아가기">←</button>
+          <h2 id="acquire-title">부품 획득</h2>
+        </header>
+        <div class="materials" role="group" aria-label="소재">
+          <button type="button" aria-pressed="true">용수철</button>
+          <button type="button" disabled>배터리</button>
+          <button type="button" disabled>풍선</button>
+        </div>
+
+        <div class="instrument">
+          <svg class="rig" viewBox="0 0 338 298" role="img" aria-labelledby="rig-title">
+            <title id="rig-title">눈금자와 용수철 실험 장치</title>
+            <!-- 두 가이드 레일, 0~20칸 눈금과 움직이는 손잡이를 표시함. -->
+            <defs>
+              <pattern id="rig-grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0v15" fill="none" stroke="#274058" stroke-width="1"/></pattern>
+              <linearGradient id="glass-pane" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#1e4968" stop-opacity=".42"/><stop offset="1" stop-color="#172e50" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path fill="url(#glass-pane)" d="M8 9h293L127 285H8z"/>
+            <path fill="url(#rig-grid)" d="M8 9h322v280H8z" opacity=".8"/>
+            <path class="rail" d="M108 38v235m197-235v235" fill="none"/>
+            <rect class="machine" x="96" y="22" width="221" height="21" rx="3"/>
+            <rect class="machine" x="96" y="267" width="221" height="12" rx="4"/>
+            <circle class="bolt" cx="107" cy="32.5" r="2.5"/><circle class="bolt" cx="306" cy="32.5" r="2.5"/>
+            <rect class="plate" x="203" y="42" width="8" height="10" rx="2"/>
+            <text class="tick-number" x="61" y="71" text-anchor="middle">칸</text>
+            <path class="tick" d="M51 94h24" stroke-width="2"/><text class="tick-number" x="43" y="98" text-anchor="end">0</text>
+            <path class="tick" d="M61 102h14" stroke-width="1"/>
+            <path class="tick" d="M61 110h14" stroke-width="1"/>
+            <path class="tick" d="M61 118h14" stroke-width="1"/>
+            <path class="tick" d="M61 126h14" stroke-width="1"/>
+            <path class="tick" d="M51 134h24" stroke-width="2"/><text class="tick-number" x="43" y="138" text-anchor="end">5</text>
+            <path class="tick" d="M61 142h14" stroke-width="1"/>
+            <path class="tick" d="M61 150h14" stroke-width="1"/>
+            <path class="tick" d="M61 158h14" stroke-width="1"/>
+            <path class="tick" d="M61 166h14" stroke-width="1"/>
+            <path class="tick" d="M51 174h24" stroke-width="2"/><text class="tick-number" x="43" y="178" text-anchor="end">10</text>
+            <path class="tick" d="M61 182h14" stroke-width="1"/>
+            <path class="tick" d="M61 190h14" stroke-width="1"/>
+            <path class="tick" d="M61 198h14" stroke-width="1"/>
+            <path class="tick" d="M61 206h14" stroke-width="1"/>
+            <path class="tick" d="M51 214h24" stroke-width="2"/><text class="tick-number" x="43" y="218" text-anchor="end">15</text>
+            <path class="tick" d="M61 222h14" stroke-width="1"/>
+            <path class="tick" d="M61 230h14" stroke-width="1"/>
+            <path class="tick" d="M61 238h14" stroke-width="1"/>
+            <path class="tick" d="M61 246h14" stroke-width="1"/>
+            <path class="tick" d="M51 254h24" stroke-width="2"/><text class="tick-number" x="43" y="258" text-anchor="end">20</text>
+            <path id="spring" class="coil" d="M207 49c31 0 31 5 0 6s-31 5 0 6c31 0 31 5 0 6s-31 5 0 6c31 0 31 5 0 6s-31 5 0 6c31 0 31 6 0 9"/>
+            <g id="carriage">
+              <path class="measure" d="m80 94 15-6v12z"/>
+              <rect class="plate" x="119" y="94" width="176" height="15" rx="5"/>
+              <path class="tick" d="M130 101h154" opacity=".65"/>
+            </g>
+          </svg>
+          <div class="readout"><span>당긴 거리</span><output id="distance" aria-live="polite">0 칸</output></div>
+        </div>
+
+        <dl class="grades" aria-label="등급 확률">
+          <div class="common"><dt>일반</dt><dd>82%</dd></div>
+          <div class="uncommon"><dt>고급</dt><dd>16%</dd></div>
+          <div class="rare"><dt>희귀</dt><dd>2%</dd></div>
+          <div class="legendary"><dt>전설</dt><dd>0%</dd></div>
+        </dl>
+
+        <div class="next-stage">
+          <strong>다음 단계</strong>
+          <dl>
+            <div><dt>성공</dt><dd id="chance">100%</dd></div>
+            <div><dt>유지</dt><dd id="hold">0%</dd></div>
+          </dl>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="pull">당기기</button>
+          <button type="button" class="secondary" id="release" disabled>놓기</button>
+        </div>
+        <nav class="game-tabs" aria-label="게임 메뉴">
+          <button type="button" class="game-tab" data-screen="acquire" aria-current="page"><svg aria-hidden="true"><use href="#crate"/></svg>부품 획득</button>
+          <button type="button" class="game-tab tab-home" data-screen="camp"><span class="disc"><svg aria-hidden="true"><use href="#home"/></svg></span>홈</button>
+          <button type="button" class="game-tab" disabled><svg aria-hidden="true"><use href="#game"/></svg>게임</button>
+        </nav>
+      </section>
+
+      <section class="phone profile-screen" id="profile" aria-label="프로필 팝업 화면">
+        <div class="backdrop" aria-hidden="true" inert></div>
+        <div class="scrim"></div>
+        <section class="dialog" role="dialog" aria-labelledby="profile-title">
+          <header class="dialog-header">
+            <h2 id="profile-title">프로필</h2>
+            <button class="close" type="button" data-screen="camp" aria-label="프로필 닫기">×</button>
+          </header>
+          <form id="profile-form">
+            <div class="profile-fields">
+              <span class="avatar"><svg aria-hidden="true"><use href="#robot"/></svg></span>
+              <div>
+                <label for="profile-name">닉네임</label>
+                <input id="profile-name" value="탐사대원" maxlength="18" required>
+              </div>
+            </div>
+            <div class="details" aria-label="상세 정보"></div>
+            <button type="submit" class="primary">저장</button>
+          </form>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const scenes = document.querySelectorAll(".phone");
+    const previewMenu = document.querySelector(".preview-menu");
+    const campLayout = document.querySelector("#camp .camp-layout");
+    const profileBackdrop = document.querySelector(".backdrop");
+    const campBehindProfile = campLayout.cloneNode(true);
+    // 팝업 뒤에는 현재 캠프를 복제하고 중복 ID와 조작을 제거함.
+    campBehindProfile.querySelector(".camp-title").removeAttribute("id");
+    campBehindProfile.querySelector(".map-note").removeAttribute("aria-live");
+    profileBackdrop.append(campBehindProfile);
+
+    const loginForm = document.querySelector("#login-form");
+    const accountTabs = document.querySelectorAll(".account-tabs button");
+    const password = document.querySelector("#password");
+    const profileForm = document.querySelector("#profile-form");
+    const profileName = document.querySelector("#profile-name");
+
+    // 한 열에서는 장면을 바꾸고 여러 열에서는 해당 장면으로 이동함.
+    function showScreen(name, focusTarget) {
+      const scene = document.getElementById(name);
+      for (const frame of scenes) frame.toggleAttribute("data-selected", scene === frame);
+      for (const button of previewMenu.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.dataset.screen === name));
+      }
+      if (focusTarget) {
+        focusTarget.focus({ preventScroll: true });
+      }
+      scene.scrollIntoView({ block: "nearest" });
+    }
+
+    // 시안 안에서만 두 캠프 화면의 표시 닉네임을 맞춤.
+    function updateNickname(name) {
+      const nickname = name.trim() || "탐사대원";
+      for (const label of document.querySelectorAll(".nickname")) label.textContent = nickname;
+      profileName.value = nickname;
+    }
+
+    const campProfile = campLayout.querySelector(".profile-button");
+    const acquireBack = document.querySelector(".acquire-header .back");
+
+    // 미리보기 탭과 게임 화면의 이동 조작을 연결함.
+    function handleNavigation(event) {
+      const button = event.target.closest("[data-screen]");
+      if (!button) return;
+      const name = button.dataset.screen;
+      const focusTarget = previewMenu.contains(button) ? null
+        : name === "profile" ? profileName
+        : name === "acquire" ? acquireBack
+        : campProfile;
+      if (name === "profile") profileName.value = campLayout.querySelector(".nickname").textContent;
+      showScreen(name, focusTarget);
+    }
+
+    // 로그인과 가입을 전환하고 입력란의 자동 완성 용도를 맞춤.
+    function selectAccountMode(event) {
+      const active = event.currentTarget;
+      for (const tab of accountTabs) tab.setAttribute("aria-pressed", String(tab === active));
+      loginForm.querySelector(".login-submit").textContent = active.textContent;
+      password.autocomplete = active === accountTabs[0] ? "current-password" : "new-password";
+    }
+
+    // 폼 전송 대신 입력한 닉네임으로 캠프 시안을 표시함.
+    function enterCamp(event) {
+      event.preventDefault();
+      updateNickname(loginForm.elements.nickname.value);
+      password.value = "";
+      showScreen("camp", campProfile);
+    }
+
+    // 닉네임 변경을 반영하고 캠프 프로필로 초점을 돌려줌.
+    function saveProfile(event) {
+      event.preventDefault();
+      updateNickname(profileName.value);
+      showScreen("camp", campProfile);
+    }
+
+    // 건물 선택 시 안내 말풍선에 건물 용도를 표시함.
+    function showBuildingHint(event) {
+      const building = event.target.closest("[data-message]");
+      if (!building) return;
+      const note = campLayout.querySelector(".map-note");
+      note.textContent = building.dataset.message;
+      campBehindProfile.querySelector(".map-note").textContent = note.textContent;
+    }
+
+    // 프로필 입력 중 Escape 키로 캠프로 복귀함.
+    function closeWithEscape(event) {
+      if (event.key === "Escape") showScreen("camp", campProfile);
+    }
+
+    document.addEventListener("click", handleNavigation);
+    for (const tab of accountTabs) tab.addEventListener("click", selectAccountMode);
+    loginForm.addEventListener("submit", enterCamp);
+    profileForm.addEventListener("submit", saveProfile);
+    document.querySelector("#profile").addEventListener("keydown", closeWithEscape);
+    campLayout.addEventListener("click", showBuildingHint);
+
+    const pullButton = document.querySelector("#pull");
+    const releaseButton = document.querySelector("#release");
+    const spring = document.querySelector("#spring");
+    const carriage = document.querySelector("#carriage");
+    const distance = document.querySelector("#distance");
+    const chance = document.querySelector("#chance");
+    const hold = document.querySelector("#hold");
+    const gradeValues = document.querySelectorAll(".grades dd");
+
+    // 0칸부터 5칸씩 이동할 때 쓸 미리보기 확률임.
+    const stages = [
+      { grades: [82, 16, 2, 0], chance: 100 },
+      { grades: [70, 24, 6, 0], chance: 90 },
+      { grades: [55, 31, 13, 1], chance: 76 },
+      { grades: [39, 35, 22, 4], chance: 61 },
+      { grades: [24, 36, 31, 9], chance: null }
+    ];
+    const coilX = 207;
+    const coilTop = 49;
+    // 눈금자에서 5칸은 SVG 좌표 40에 해당함.
+    const stepHeight = 40;
+    let stage = 0;
+
+    // 코일의 감긴 형태를 유지하면서 당긴 거리만큼 아래로 늘림.
+    function drawSpring(length) {
+      const loops = 7;
+      const loopHeight = length / loops;
+      let path = "M " + coilX + " " + coilTop;
+      for (let loop = 0; loop < loops; loop += 1) {
+        const y = coilTop + loop * loopHeight;
+        path += " c 31 0 31 " + loopHeight * .62 + " 0 " + loopHeight * .52
+          + " s -31 " + loopHeight * .48 + " 0 " + loopHeight * .48;
+      }
+      spring.setAttribute("d", path);
+    }
+
+    // 눈금 지시자, 손잡이, 네 등급과 다음 단계 확률을 같은 단계로 맞춤.
+    function renderStage() {
+      const current = stages[stage];
+      const extension = stage * stepHeight;
+      carriage.setAttribute("transform", "translate(0 " + extension + ")");
+      drawSpring(45 + extension);
+      distance.textContent = stage * 5 + " 칸";
+      for (const [index, value] of gradeValues.entries()) value.textContent = current.grades[index] + "%";
+      chance.textContent = current.chance === null ? "—" : current.chance + "%";
+      hold.textContent = current.chance === null ? "—" : 100 - current.chance + "%";
+      pullButton.disabled = stage === stages.length - 1;
+      releaseButton.disabled = stage === 0;
+    }
+
+    // 다음 눈금으로 당김.
+    function pullSpring() {
+      if (stage >= stages.length - 1) return;
+      stage += 1;
+      renderStage();
+      if (pullButton.disabled) releaseButton.focus({ preventScroll: true });
+    }
+
+    // 용수철을 처음 위치로 되돌림.
+    function releaseSpring() {
+      stage = 0;
+      renderStage();
+      pullButton.focus({ preventScroll: true });
+    }
+
+    pullButton.addEventListener("click", pullSpring);
+    releaseButton.addEventListener("click", releaseSpring);
+    renderStage();
+  </script>
+</body>
+</html>

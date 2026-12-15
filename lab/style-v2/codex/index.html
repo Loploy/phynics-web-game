@@ -1,0 +1,385 @@
+<!--
+  컨셉: 숲속 로봇 캠프의 따뜻한 등불과 밝은 모눈 실험대가 이어지는 휴대용 탐사 장치.
+  팔레트: 전나무 #17362f, 깊은 숲 #102923, 실험지 #e8f0e4, 종이 #f6f7eb, 호박 #ffcb82, 민트 #bdebd2.
+  등급: 일반 회색 #677672, 고급 초록 #367d55, 희귀 파랑 #386eaa, 전설 금색 #94651b.
+  글꼴 크기: 시스템 고딕. 로고 58px, 화면 제목 28–30px, 입력·주 버튼 16px, 본문 13–15px, 보조 단위 11–12px.
+  모서리·그림자: 버튼·입력 11px, 지도·팝업 20px, 홈·아바타는 원형. 호박색 버튼은 3px 단차, 팝업은 짙은 확산 그림자.
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17362f">
+  <title>PhyNIcs 화면 시안</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-robot" viewBox="0 0 40 40">
+      <path d="M20 9v6M8 21H5v7h4m22-7h4v7h-4" fill="none" stroke="#527c68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="20" cy="8" r="2.7" fill="#ffd28e" stroke="#527c68" stroke-width="1.3"/>
+      <rect x="8" y="14" width="24" height="18" rx="6" fill="#f4f8df" stroke="#527c68" stroke-width="1.5"/>
+      <path d="M12 17.5h16" stroke="#fffdf0" stroke-width="2" stroke-linecap="round"/>
+      <rect x="12" y="20" width="16" height="8" rx="3.5" fill="#245045"/>
+      <path d="M17 23.5v1m6-1v1" stroke="#bdebd2" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-coin" viewBox="0 0 24 24">
+      <path d="m12 1.8 8.8 5.1v10.2L12 22.2l-8.8-5.1V6.9Z" fill="#ffcc87" stroke="#ffe4b0" stroke-width="1"/>
+      <path d="m12 5 6 3.5v7L12 19l-6-3.5v-7Z" fill="#ad6829"/>
+      <path d="m13.1 7-4.5 6h3L11 17l4.5-6h-3Z" fill="#fff4d5"/>
+    </symbol>
+    <symbol id="icon-crate" viewBox="0 0 24 24">
+      <path d="m3 7.6 9-4.3 9 4.3v8.8l-9 4.3L3 16.4Zm0 0 9 4.4 9-4.4m-9 4.4v8.7M7.5 5.5l9 4.4v3.3"/>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="m2.5 11 9.5-8 9.5 8M5.4 8.6V20h13.2V8.6M10 20v-6h4v6"/>
+    </symbol>
+    <symbol id="icon-game" viewBox="0 0 24 24">
+      <path d="M8 7h8a4 4 0 0 1 3.8 3l1.6 5.4a2.8 2.8 0 0 1-4.5 2.8l-2.6-2.1H9.7l-2.6 2.1a2.8 2.8 0 0 1-4.5-2.8L4.2 10A4 4 0 0 1 8 7Zm-.2 3v4m-2-2h4m5.3-1h.1m2.6 2h.1"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14m-6-6 6 6-6 6"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="icon-spring" viewBox="0 0 24 24">
+      <path d="M8 3h4c9 0 9 4 0 4S3 11 12 11s9 4 0 4-9 4 0 4h4v2"/>
+    </symbol>
+    <symbol id="icon-battery" viewBox="0 0 24 24">
+      <path d="M9 4V2h6v2m-8 1h10v16H7Zm5 4v5m-2.5-2.5h5"/>
+    </symbol>
+    <symbol id="icon-balloon" viewBox="0 0 24 24">
+      <path d="M19 10c0 5-4 8-7 8s-7-3-7-8a7 7 0 0 1 14 0Zm-7 8-1.5 3h3Zm-2.5-9c0-1 .4-2 1.3-2.4"/>
+    </symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24">
+      <path d="m9 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="icon-enter" viewBox="0 0 24 24">
+      <path d="M13 5h6v14h-6M4 12h10m-4-4 4 4-4 4"/>
+    </symbol>
+  </svg>
+  <!-- 캠프 건물 원본 SVG. 로컬 파일에서도 참조할 수 있도록 문서 안에 포함함. -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- 지붕·전면·측면에 다른 명도를 주고 출입구는 따뜻한 빛으로 표시함. -->
+  <defs>
+    <linearGradient id="window" x2="0" y2="1">
+      <stop stop-color="#f8d488"/><stop offset="1" stop-color="#df9651"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#95d9ba"/><stop offset="1" stop-color="#367a73"/>
+    </linearGradient>
+    <radialGradient id="beacon-glow">
+      <stop stop-color="#c9ffd0" stop-opacity=".65"/><stop offset="1" stop-color="#b3ffd9" stop-opacity="0"/>
+    </radialGradient>
+    <g id="box">
+      <path d="m0 4 8-4 10 3-8 5Z" fill="#c4a16a"/>
+      <path d="M0 4l10 4v9L0 13Z" fill="#9a7749"/>
+      <path d="m10 8 8-5v9l-8 5Z" fill="#6e6347"/>
+      <path d="m3 7 5 2v3l-5-2Z" fill="#e8cf9e"/>
+    </g>
+  </defs>
+
+  <symbol id="shop" viewBox="0 0 132 112">
+    <ellipse cx="67" cy="102" rx="57" ry="8" fill="#20392c" opacity=".39"/>
+    <path d="m13 94 20-9 76 2 12 10-18 7H29Z" fill="#acc08b"/>
+    <path d="M13 94l16 10h74l18-7v5l-17 7H29l-16-10Z" fill="#626f51"/>
+    <path d="M28 54h66v42H28Z" fill="#c5aa76" stroke="#564d39" stroke-width="1.6"/>
+    <path d="m94 54 16-13v47l-16 8Z" fill="#8e7956" stroke="#564d39" stroke-width="1.6"/>
+    <path d="m21 52 19-25 59-7 16 25-18 15H24Z" fill="#c56f46" stroke="#533d2d" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m21 52 19-25 59-7-11 32Z" fill="#eda868"/>
+    <path d="m99 20 16 25-18 15-9-8Z" fill="#a6583e"/>
+    <path d="m36 48 14-20m-1 21 13-23m0 23 13-24m0 24 12-26" stroke="#bc6948" stroke-width="1.3" opacity=".7"/>
+    <path d="M24 57h71l-1 7H24Z" fill="#784a38"/>
+    <path d="M49 72h20v24H49Z" fill="#634934"/>
+    <path d="M53 75h12v21H53Z" fill="url(#window)"/>
+    <path d="M32 69h13v14H32Zm42 0h15v14H74Z" fill="url(#window)" stroke="#73563e" stroke-width="2"/>
+    <path d="M39 70v12m42-12v12M32 76h13m29 0h15" stroke="#926441" stroke-width="1.2"/>
+    <path d="M25 66h71l-5 8H22Z" fill="#e9be81"/>
+    <path d="M29 66h9l-3 8h-8Zm21 0h9l-2 8h-9Zm20 0h9l-1 8h-9Zm20 0h6l-5 8h-3Z" fill="#ab6042"/>
+    <rect x="46" y="36" width="28" height="14" rx="3" fill="#533e30" stroke="#ffd08c"/>
+    <path d="m55 41 5-2 5 2v5l-5 2-5-2Zm0 0 5 2 5-2m-5 2v5" fill="none" stroke="#ffd991" stroke-width="1.15" stroke-linejoin="round"/>
+    <path d="M49 96h21l5 5H44Z" fill="#eee0a8" opacity=".52"/>
+    <use href="#box" transform="translate(15 87) scale(.78)"/>
+    <use href="#box" transform="translate(88 87) scale(.85)"/>
+    <path d="M105 72v10l-7 4V76Z" fill="#e6b36f" stroke="#6d5741" stroke-width="1.3"/>
+  </symbol>
+
+  <symbol id="workshop" viewBox="0 0 132 112">
+    <ellipse cx="64" cy="101" rx="59" ry="9" fill="#233b31" opacity=".42"/>
+    <path d="m8 95 20-9h78l18 12-17 8H23Z" fill="#9bac84"/>
+    <path d="m8 95 15 11h84l17-8v5l-17 7H24l-16-9Z" fill="#516650"/>
+    <path d="M25 58h73v40H25Z" fill="#9ba28a" stroke="#3b523f" stroke-width="1.6"/>
+    <path d="m98 55 17-13v44l-17 12Z" fill="#5d7964" stroke="#3b523f" stroke-width="1.6"/>
+    <path d="m20 56 14-21 65-7 21 15-19 20H20Z" fill="#456f61" stroke="#2f4d41" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m21 56 13-21 65-7-12 28Z" fill="#78a48b"/>
+    <path d="m99 28 21 15-19 20-14-7Z" fill="#508072"/>
+    <path d="m36 39 47-5-7 13H30Z" fill="#345b57" stroke="#b2c9a6" stroke-width="1.3"/>
+    <path d="m45 39-5 8m17-9-5 9m17-11-5 11m-33-4 48-3" stroke="#79aeb2" stroke-width="1.15"/>
+    <path d="M101 32V16l7-4 7 3v22l-8 5Z" fill="#8b9684" stroke="#3c524b" stroke-width="1.4"/>
+    <path d="m98 15 8-5 12 3-9 5Zm11 12v11l4-2V24Z" fill="#c4c2a5"/>
+    <path d="M45 69h43v30H45Z" fill="#414d41"/>
+    <path d="M49 73h35v25H49Z" fill="#8b754c"/>
+    <path d="M51 76h31v21H51Z" fill="url(#window)"/>
+    <path d="M51 80h31m-31 5h31m-31 5h31" stroke="#9c6c46" opacity=".8"/>
+    <path d="M29 74h11v14H29Z" fill="url(#glass)" stroke="#3a584e" stroke-width="1.5"/>
+    <path d="M34.5 74.5v13m-5-7h10" stroke="#40675e" stroke-width="1.2"/>
+    <path d="m101 65 10-7v11l-10 7Zm0 15 10-7v6l-10 7Z" fill="#354f45"/>
+    <path d="m50 98 5-5h25l6 5-4 5H51Z" fill="#dcb16d" opacity=".74"/>
+    <path d="m54 102 5-5m5 5 5-5m5 5 5-5" stroke="#565741" stroke-width="2"/>
+    <path d="M45 57h41v12H45Z" fill="#345044" stroke="#9db18e"/>
+    <path d="m62 64 6-5m-2 1 1.5-1.5 3 .3-1.7 2 1.8 1 1.7-1.5-.3 2.7-2.1 1.7-2-.5-3 2.8-2-1.6Z" fill="#ebd69d"/>
+    <use href="#box" transform="translate(10 84) scale(.9)"/>
+    <circle cx="96" cy="72" r="2.2" fill="#ffe69a"/>
+  </symbol>
+
+  <!-- 제작소 문 연출용. 닫힌 문 그림(workshop 심벌의 문)과 같은 모양이며 위로 말려 올라가는 셔터와 문 안쪽 -->
+  <symbol id="workshop-door-inside" viewBox="0 0 132 112">
+    <path d="M49 73h35v25H49Z" fill="#2b2418"/>
+    <path d="M51 76h31v21H51Z" fill="#ffd98a" opacity=".38"/>
+    <path d="M54 97h25l-3-9H57Z" fill="#ffe7a8" opacity=".3"/>
+  </symbol>
+  <symbol id="workshop-door-shutter" viewBox="0 0 132 112">
+    <path d="M49 73h35v25H49Z" fill="#8b754c"/>
+    <path d="M51 76h31v21H51Z" fill="url(#window)"/>
+    <path d="M51 80h31m-31 5h31m-31 5h31" stroke="#9c6c46" opacity=".8"/>
+  </symbol>
+
+  <symbol id="market" viewBox="0 0 132 112">
+    <ellipse cx="64" cy="101" rx="55" ry="8" fill="#20382c" opacity=".4"/>
+    <path d="m11 93 18-8h80l13 10-18 10H25Z" fill="#a8b589"/>
+    <path d="m11 93 14 12h79l18-10v5l-18 10H25l-14-10Z" fill="#657658"/>
+    <path d="M27 56h73v40H27Z" fill="#a09069" stroke="#544e3e" stroke-width="1.5"/>
+    <path d="m100 56 13-16v47l-13 9Z" fill="#74694f" stroke="#544e3e" stroke-width="1.5"/>
+    <path d="M35 65h56v28H35Z" fill="#514f3b"/>
+    <path d="M43 78h45v13H43Z" fill="url(#window)"/>
+    <path d="M34 85h61v5H34Z" fill="#c4a16d" stroke="#72583d" stroke-width="1.2"/>
+    <path d="M38 90h50v10H38Z" fill="#8f6c52" stroke="#604d3e" stroke-width="1.2"/>
+    <path d="M45 91v7m10-7v7m10-7v7m10-7v7m10-7v7" stroke="#b18b60"/>
+    <path d="M24 59 43 32l53-7 20 15-16 23H22Z" fill="#ba8351" stroke="#514738" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m24 59 19-27 53-7-9 34Z" fill="#d1a263"/>
+    <path d="m96 25 20 15-16 23-13-4Z" fill="#a3714b"/>
+    <path d="M19 62h80l-6 15H15Z" fill="#eed192" stroke="#695944" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="m23 62 10 0-4 15H19Zm20 0h10l-3 15H39Zm20 0h10l-3 15H59Zm20 0h10l-3 15H80Z" fill="#728e74"/>
+    <path d="M19 77v18m73-18v18" stroke="#68533d" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M45 42h28v14H45Z" fill="#535d46" stroke="#edcb8b" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M59 45v7m-5-5h10m-12 3 2-3 2 3Zm10 0 2-3 2 3Zm-6 3h6" fill="none" stroke="#f5dea2" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M48 84v-4l3-2 5 2v4m7 0v-5l4-2 7 3v4" fill="#9bc6a4" stroke="#596b55"/>
+    <use href="#box" transform="translate(96 84) scale(.92)"/>
+    <use href="#box" transform="translate(14 90) scale(.7)"/>
+  </symbol>
+
+  <symbol id="storage" viewBox="0 0 132 112">
+    <ellipse cx="68" cy="101" rx="57" ry="8" fill="#20392e" opacity=".46"/>
+    <path d="m11 95 15-8 83-1 14 10-16 9H27Z" fill="#9ca881"/>
+    <path d="m11 95 16 10h80l16-9v5l-16 9H27l-16-9Z" fill="#617456"/>
+    <path d="M26 54h73v43H26Z" fill="#929987" stroke="#3d5046" stroke-width="1.5"/>
+    <path d="m99 54 18-10v43l-18 10Z" fill="#657868" stroke="#3d5046" stroke-width="1.5"/>
+    <path d="m21 56 16-23 60-8 22 19-19 15Z" fill="#6d8174" stroke="#3d5046" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="m21 56 16-23 60-8-14 31Z" fill="#95a395"/>
+    <path d="m97 25 22 19-19 15-17-3Z" fill="#718576"/>
+    <path d="M33 51 46 33m1 18 13-20m1 20 12-22m2 22 12-23" stroke="#526c65" stroke-width="1.4"/>
+    <path d="M30 61h65v34H30Z" fill="none" stroke="#647766"/>
+    <path d="M45 69h40v28H45Z" fill="#455b50" stroke="#4f5f4d" stroke-width="1.5"/>
+    <path d="M49 73h32v24H49Z" fill="#dbac67"/>
+    <path d="M51 74v22m6-22v22m7-22v22m8-22v22m7-22v22" stroke="#ad814f" stroke-width="1.25"/>
+    <path d="M65 74v21m-15-16 14 15 16-15" fill="none" stroke="#615d45" stroke-width="2"/>
+    <path d="M49 97h32l6 5H44Z" fill="#dbbe83" opacity=".82"/>
+    <path d="M49 57h33v11H49Z" fill="#3f564c" stroke="#aeb495"/>
+    <path d="m60 61 5-2 5 2v4l-5 2-5-2Zm0 0 5 2 5-2m-5 2v4" fill="none" stroke="#e2d9b0" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="m104 65 8-5v20l-8 6Z" fill="#b5a76e" stroke="#50624f" stroke-width="1.1"/>
+    <path d="m105 70 6-4m-6 8 6-4m-6 8 6-4" stroke="#5d644a" stroke-width="1.05"/>
+    <use href="#box" transform="translate(93 86) scale(.87)"/>
+    <use href="#box" transform="translate(104 86) scale(.68)"/>
+  </symbol>
+
+  <symbol id="beacon" viewBox="0 0 80 82">
+    <ellipse cx="40" cy="58" rx="37" ry="23" fill="url(#beacon-glow)"/>
+    <ellipse cx="41" cy="77" rx="28" ry="5" fill="#1d3d34" opacity=".68"/>
+    <path d="m20 69 11-7h19l11 7-6 8H26Z" fill="#a0a88c" stroke="#334e45" stroke-width="1.7"/>
+    <path d="M27 69h27l-6-42H33Z" fill="#597d70" stroke="#304f44" stroke-width="1.8"/>
+    <path d="M35 31h10l4 35H31Z" fill="#345b55"/>
+    <path d="m39 39 7 7-6 11-6-8Z" fill="#b7f1cd" stroke="#82ccab" stroke-width="1.2"/>
+    <path d="m27 34 6-19 16-2 7 19-13 8Z" fill="#315b53" stroke="#224a43" stroke-width="1.8"/>
+    <path d="m34 16 14-1 5 15-11 6-12-5Z" fill="url(#glass)" stroke="#c0ecbd" stroke-width="1.5"/>
+    <path d="M41 17v16m-8-5 15-9m-8 4-5 5" stroke="#e1ffcf" opacity=".65"/>
+    <path d="M42 14V7m-9 11-5-5m24 4 5-5" stroke="#dcf2bd" stroke-width="1.25" stroke-linecap="round"/>
+    <circle cx="42" cy="5" r="2.1" fill="#fff6b5"/>
+  </symbol>
+
+  <symbol id="robot" viewBox="0 0 40 44">
+    <path d="M13 31h6v10h-7Zm8 0h6l1 10h-7ZM7 20l6 1-2 13-6-1Zm20 1 6-1 2 13-6 1Z" fill="#466057" stroke="#213c38" stroke-width="1.2"/>
+    <path d="M12 22h16l-2 13H14Z" fill="var(--fallback-paint, #afcdb0)" stroke="#324745" stroke-width="1.3"/>
+    <path d="M16 25h8v5h-8Zm-4 14h7v4h-9Zm9 0h7l2 4h-9Z" fill="#809f8d" stroke="#3f5751" stroke-width="1.3"/>
+    <path d="M20 7V3h4" fill="none" stroke="#a5c1a5" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="9" y="7" width="22" height="15" rx="4" fill="var(--fallback-paint, #afcdb0)" stroke="#324745" stroke-width="1.4"/>
+    <rect x="12" y="11" width="16" height="7" rx="2.5" fill="#294846"/>
+    <path d="M17 14v1m6-1v1" stroke="#ecf9c7" stroke-width="1.75" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+  <main class="gallery" aria-label="PhyNIcs 화면 시안">
+    <nav class="preview-nav" aria-label="시안 선택">
+      <button type="button" data-preview="login" aria-controls="screen-login" aria-pressed="true">로그인</button>
+      <button type="button" data-preview="camp" aria-controls="screen-camp" aria-pressed="false">로봇 캠프</button>
+      <button type="button" data-preview="acquire" aria-controls="screen-acquire" aria-pressed="false">부품 획득</button>
+      <button type="button" data-preview="profile" aria-controls="screen-profile" aria-pressed="false">프로필</button>
+    </nav>
+
+    <section id="screen-login" class="phone login-screen is-selected" aria-label="로그인 시안" tabindex="-1">
+      <div class="login-hero">
+        <svg class="login-landscape" viewBox="0 24 360 437" preserveAspectRatio="none" aria-hidden="true">
+          <image href="camp.svg" width="360" height="600"/>
+          <use href="#beacon" x="140" y="247" width="80" height="82"/>
+        </svg>
+        <div class="login-brand">
+          <span class="avatar login-avatar"><svg aria-hidden="true"><use href="#icon-robot"/></svg></span>
+          <h1 class="wordmark">phy<span>N</span>Ics</h1>
+          <p>Physics × NIVIS</p>
+        </div>
+      </div>
+      <div class="login-card">
+        <div class="auth-switch" aria-label="계정 메뉴">
+          <button type="button" class="is-active" aria-pressed="true">로그인</button>
+          <button type="button" aria-pressed="false">가입</button>
+        </div>
+        <form id="login-form" class="auth-form">
+          <label for="login-name">닉네임</label>
+          <input id="login-name" name="nickname" autocomplete="username" placeholder="닉네임 입력" maxlength="16" required>
+          <label for="login-password">비밀번호</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호 입력" required>
+          <button class="primary" type="submit"><span id="auth-action">로그인</span><svg class="line-icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+        </form>
+        <button id="guest" class="guest" type="button">비회원으로 시작</button>
+        <p class="login-note">캠프에서 부품을 모아 나만의 로봇을 만들어 보세요.</p>
+      </div>
+    </section>
+
+    <section id="screen-camp" class="phone camp-screen" aria-label="로봇 캠프 시안" tabindex="-1"></section>
+
+    <section id="screen-acquire" class="phone acquire-screen" aria-label="부품 획득 시안" tabindex="-1">
+      <header class="acquire-header">
+        <button type="button" class="back-button" data-go="camp" aria-label="로봇 캠프로 돌아가기"><svg class="line-icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+        <h2>부품 획득</h2>
+      </header>
+      <div class="material-tabs" aria-label="소재">
+        <button type="button" aria-pressed="true"><svg class="line-icon" aria-hidden="true"><use href="#icon-spring"/></svg>용수철</button>
+        <button type="button" disabled><svg class="line-icon" aria-hidden="true"><use href="#icon-battery"/></svg>배터리</button>
+        <button type="button" disabled><svg class="line-icon" aria-hidden="true"><use href="#icon-balloon"/></svg>풍선</button>
+      </div>
+      <div class="experiment">
+        <svg id="machine" class="machine" viewBox="0 0 356 338" role="img" aria-label="눈금자와 용수철이 달린 실험 장치">
+          <defs>
+            <linearGradient id="machine-housing" x2="0" y2="1"><stop stop-color="#30554b"/><stop offset="1" stop-color="#132e29"/></linearGradient>
+            <linearGradient id="machine-rail"><stop stop-color="#35534a"/><stop offset=".45" stop-color="#9bb3a0"/><stop offset="1" stop-color="#3b5b50"/></linearGradient>
+            <linearGradient id="machine-coil" gradientUnits="userSpaceOnUse" x1="155" x2="267" y1="0" y2="0"><stop stop-color="#56a68a"/><stop offset=".42" stop-color="#b3edce"/><stop offset=".56" stop-color="#e5ffe9"/><stop offset=".77" stop-color="#a8ebc8"/><stop offset="1" stop-color="#60b79b"/></linearGradient>
+            <linearGradient id="machine-brass" x2="0" y2="1"><stop stop-color="#ffe4a2"/><stop offset=".49" stop-color="#e7a964"/><stop offset="1" stop-color="#bb7541"/></linearGradient>
+            <pattern id="machine-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0v16" fill="none" stroke="#83ad96" stroke-opacity=".17"/></pattern>
+            <radialGradient id="coil-glow"><stop stop-color="#70d9b2" stop-opacity=".25"/><stop offset="1" stop-color="#70d9b2" stop-opacity="0"/></radialGradient>
+          </defs>
+          <path d="M30 29h296v281H30z" fill="#25463c" opacity=".16"/>
+          <rect x="10" y="13" width="336" height="308" rx="23" fill="url(#machine-housing)" stroke="#486f60" stroke-width="2"/>
+          <rect x="21" y="24" width="314" height="285" rx="15" fill="#102c26" stroke="#789488"/>
+          <rect x="106" y="39" width="208" height="244" rx="6" fill="url(#machine-grid)"/>
+          <ellipse cx="210" cy="108" rx="92" ry="78" fill="url(#coil-glow)"/>
+          <rect x="40" y="41" width="49" height="243" rx="8" fill="#1f3e35" stroke="#577e6b"/>
+          <text x="56" y="59" fill="#d1e8d8" font-size="12" font-weight="700">칸</text>
+          <g id="ruler" class="ruler"></g>
+          <g id="ruler-pointer"><path d="m86 100 11-5v10Z" fill="#ffd899"/><circle cx="98" cy="100" r="2" fill="#fff1be"/></g>
+          <path d="M120 49v228m181-228v228" stroke="url(#machine-rail)" stroke-width="9"/>
+          <path d="M106 37h210v15H106zM107 278h207v5H107z" fill="#52786a" stroke="#8daa94"/>
+          <path d="M109 40h204" stroke="#a9c4ae" opacity=".7"/>
+          <path d="M188 47h46v11h-46z" fill="url(#machine-brass)" stroke="#9d633a"/>
+          <path d="M211 56v7" stroke="#f4c684" stroke-width="11" stroke-linecap="round"/>
+          <path id="coil-shadow" fill="none" stroke="#061d18" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="coil" fill="none" stroke="#63a98e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="coil-front" fill="none" stroke="url(#machine-coil)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="carriage">
+            <path d="M211 128v14" stroke="#bb814f" stroke-width="10"/>
+            <rect x="109" y="137" width="205" height="14" rx="5" fill="url(#machine-brass)" stroke="#8a5939"/>
+            <path d="M117 141h189" stroke="#ffe3a3" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="m201 151 10 8 10-8" fill="#dc9c5d" stroke="#8a5939"/>
+          </g>
+          <g fill="#91ab99" stroke="#365950"><circle cx="23" cy="27" r="4"/><circle cx="333" cy="27" r="4"/><circle cx="23" cy="305" r="4"/><circle cx="333" cy="305" r="4"/></g>
+          <path d="m21 29 4-4m306 4 4-4M21 307l4-4m306 4 4-4" stroke="#426458"/>
+          <path d="M37 321h56v8H37zm226 0h56v8h-56z" fill="#193d33"/>
+        </svg>
+        <dl class="odds" aria-label="등급 확률">
+          <div class="common"><dt>일반</dt><dd>82%</dd></div>
+          <div class="uncommon"><dt>고급</dt><dd>16%</dd></div>
+          <div class="rare"><dt>희귀</dt><dd>2%</dd></div>
+          <div class="legendary"><dt>전설</dt><dd>0%</dd></div>
+        </dl>
+      </div>
+      <div class="bench-controls">
+        <div class="next-stage">
+          <h3>다음 단계</h3>
+          <dl><div><dt>성공</dt><dd>100%</dd></div><div><dt>유지</dt><dd>0%</dd></div></dl>
+        </div>
+        <p id="experiment-status" class="sr-only" role="status"></p>
+        <div class="spring-actions">
+          <button type="button" id="pull" class="primary">당기기</button>
+          <button type="button" id="release" class="secondary" disabled>놓기</button>
+        </div>
+      </div>
+      <div class="nav-slot"></div>
+    </section>
+
+    <section id="screen-profile" class="phone camp-screen profile-screen" aria-label="프로필 시안" tabindex="-1">
+      <div class="profile-overlay">
+        <form class="profile-sheet" id="profile-form" role="dialog" aria-labelledby="profile-title">
+          <header>
+            <h2 id="profile-title">프로필</h2>
+            <button id="profile-close" class="close-button" type="button" aria-label="닫기"><svg class="line-icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+          </header>
+          <div class="profile-fields">
+            <span class="avatar sheet-avatar"><svg aria-hidden="true"><use href="#icon-robot"/></svg></span>
+            <div class="profile-name-field">
+              <label for="profile-name">닉네임</label>
+              <input id="profile-name" name="nickname" maxlength="16" value="탐사대원" required>
+            </div>
+          </div>
+          <div class="profile-detail" aria-label="상세 정보"></div>
+          <button type="submit" class="primary">저장</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <template id="camp-template">
+    <div class="camp-content">
+      <header class="camp-header">
+        <button class="camp-profile" type="button" data-go="profile" aria-label="프로필 열기">
+          <span class="avatar"><svg aria-hidden="true"><use href="#icon-robot"/></svg></span>
+          <span class="camp-profile-text"><span>PhyNIcs</span><strong data-nickname>탐사대원</strong></span>
+          <svg class="line-icon profile-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+        </button>
+        <div class="wallet"><svg aria-hidden="true"><use href="#icon-coin"/></svg><span>코인</span><strong>0</strong></div>
+      </header>
+      <h2 class="camp-title">로봇 캠프</h2>
+      <div class="camp-map">
+        <img class="terrain" src="camp.svg" alt="">
+        <button class="camp-bubble" type="button" data-building="제작소">아직 로봇이 없어요.<br>제작소에서 만들어 보세요 <span aria-hidden="true">↗</span></button>
+        <svg class="camp-beacon" viewBox="0 0 80 82" aria-hidden="true"><use href="#beacon"/></svg>
+        <button class="building shop" type="button" data-building="상점"><svg class="building-art" viewBox="0 0 132 112" aria-hidden="true"><use href="#shop"/></svg><span class="building-label">상점<svg class="line-icon" aria-hidden="true"><use href="#icon-enter"/></svg></span></button>
+        <button class="building workshop" type="button" data-building="제작소"><svg class="building-art" viewBox="0 0 132 112" aria-hidden="true"><use href="#workshop"/></svg><span class="building-label">제작소<svg class="line-icon" aria-hidden="true"><use href="#icon-enter"/></svg></span></button>
+        <button class="building market" type="button" data-building="판매"><svg class="building-art" viewBox="0 0 132 112" aria-hidden="true"><use href="#market"/></svg><span class="building-label">판매<svg class="line-icon" aria-hidden="true"><use href="#icon-enter"/></svg></span></button>
+        <button class="building storage" type="button" data-building="내 로봇"><svg class="building-art" viewBox="0 0 132 112" aria-hidden="true"><use href="#storage"/></svg><span class="building-label">내 로봇<svg class="line-icon" aria-hidden="true"><use href="#icon-enter"/></svg></span></button>
+        <p class="camp-status" role="status" hidden></p>
+      </div>
+      <div class="nav-slot"></div>
+    </div>
+  </template>
+
+  <template id="bottom-template">
+    <nav class="bottom-nav" aria-label="게임 메뉴">
+      <button type="button" data-go="acquire" aria-pressed="false"><svg class="line-icon" aria-hidden="true"><use href="#icon-crate"/></svg><span>부품 획득</span></button>
+      <button type="button" data-go="camp" aria-pressed="false" class="home-button"><span class="home-disc"><svg class="line-icon" aria-hidden="true"><use href="#icon-home"/></svg></span><span>홈</span></button>
+      <button type="button" disabled><svg class="line-icon" aria-hidden="true"><use href="#icon-game"/></svg><span>게임</span></button>
+    </nav>
+  </template>
+</body>
+</html>

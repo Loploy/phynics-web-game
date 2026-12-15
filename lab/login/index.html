@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14271f">
+  <title>PhyNIcS · 로그인 화면 시안</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="login.css?v=login1">
+  <script src="../../src/account.js?v=account1" defer></script>
+  <script src="login.js?v=login1" defer></script>
+</head>
+<body>
+  <a class="back" href="../../index.html?menu=1" aria-label="메뉴로">←</a>
+  <main class="login">
+    <header class="login-head">
+      <h1>phy<span>N</span>Ics</h1>
+      <p>Physics × NIVIS</p>
+    </header>
+    <section class="login-card" aria-labelledby="login-heading">
+      <div class="login-tabs" role="tablist" aria-label="로그인 방식">
+        <button type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="login-form">로그인</button>
+        <button type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="login-form">가입</button>
+      </div>
+      <h2 id="login-heading" class="visually-hidden">로그인</h2>
+      <form id="login-form" class="login-form" novalidate>
+        <label><span>닉네임</span><input id="login-name" type="text" autocomplete="username" maxlength="10" placeholder="한글·영문·숫자 2~10자" enterkeyhint="next"></label>
+        <label><span>비밀번호</span><input id="login-password" type="password" autocomplete="current-password" maxlength="72" placeholder="6자 이상" enterkeyhint="done"></label>
+        <label id="login-confirm-row" hidden><span>비밀번호 확인</span><input id="login-confirm" type="password" autocomplete="new-password" maxlength="72" enterkeyhint="done"></label>
+        <p id="login-note" class="login-note" hidden>비밀번호를 잊으면 되찾을 수 없으니 기억해 두세요.</p>
+        <p id="login-message" class="login-message" role="status"></p>
+        <button type="submit" id="login-submit" class="primary">로그인</button>
+      </form>
+      <button type="button" id="login-guest" class="guest">비회원으로 시작</button>
+      <p class="login-help">비회원은 이 기기에만 저장됩니다. 나중에 프로필에서 가입할 수 있습니다.</p>
+    </section>
+  </main>
+</body>
+</html>

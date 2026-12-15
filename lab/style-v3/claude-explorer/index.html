@@ -1,0 +1,261 @@
+<!doctype html>
+<!--
+  컨셉: 탐험가 수첩. 가죽 표지와 양피지 종이, 황동 테두리와 도장 같은 버튼, 세리프 제목
+  팔레트: 가죽 #3a281b·#241810, 양피지 #efe0bd, 잉크 #3a2b1a, 황동 #c9a24a·#8a6a22, 밀랍 도장 빨강 #9e2f24, 숲 포인트 #3f6b4f
+  글꼴: 제목은 세리프(Georgia) 30, 본문 16, 입력칸 16 이상, 터치 44px 이상. 모서리 6px, 황동 이중 테두리, 부드러운 그림자
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스타일 시안 v3 · Claude · 탐험가 수첩</title>
+<style>
+:root {
+  --forest-deep: #0f2219; --forest: #1d3a2c; --moss: #3f6b4f; --leaf: #7fb069; --paper: #f4ecd6;
+  --paper-ink: #23301f; --amber: #f4a567; --amber-deep: #b96a2e; --wood: #4a3a2a; --mist: #c5d1bd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 12px 40px; background: #07110c; color: #fff; font: 16px/1.4 system-ui, "Noto Sans KR", sans-serif; }
+h1 { margin: 0 0 16px; text-align: center; font-size: 15px; color: var(--mist); font-weight: 600; }
+.sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.phone { position: relative; inline-size: 390px; block-size: 800px; overflow: hidden; border-radius: 30px; border: 2px solid #26402f; background: var(--forest-deep); isolation: isolate; }
+.label { position: absolute; top: 8px; right: 14px; z-index: 20; color: var(--mist); font-size: 11px; letter-spacing: .1em; opacity: .8; }
+button { font: inherit; cursor: pointer; }
+svg { display: block; }
+
+/* 공통 부품 */
+.btn {
+  min-block-size: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--amber); color: #2b1a0a;
+  font-weight: 800; font-size: 17px; box-shadow: 0 4px 0 var(--amber-deep), 0 8px 14px rgba(0, 0, 0, .3);
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--amber-deep); }
+.btn.sub { background: var(--forest); color: var(--paper); border: 2px solid var(--moss); box-shadow: 0 4px 0 #0a1a12; }
+.btn:disabled { opacity: .5; }
+.card { background: var(--paper); color: var(--paper-ink); border-radius: 16px; box-shadow: 0 4px 0 #0a1a12, 0 10px 18px rgba(0, 0, 0, .3); }
+/* 카드 테두리의 바느질 선: 종이를 천막 천처럼 꿰맨 느낌 */
+.card.stitch { outline: 2px dashed rgba(63, 107, 79, .55); outline-offset: -8px; }
+input {
+  inline-size: 100%; min-block-size: 48px; padding: 0 14px; border: 2px solid #b9b08f; border-radius: 12px;
+  background: #fffaea; color: var(--paper-ink); font: inherit; font-size: 16px;
+}
+input:focus { outline: 3px solid var(--amber); outline-offset: 1px; border-color: var(--amber-deep); }
+label > span { display: block; margin-block-end: 5px; font-size: 13px; font-weight: 800; color: #4c5a45; }
+
+/* 숲 배경: 능선 그라데이션 + 등고선 무늬 */
+.forest-bg {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(127, 176, 105, .28), transparent 60%),
+    repeating-radial-gradient(circle at 20% 110%, transparent 0 34px, rgba(127, 176, 105, .08) 34px 36px),
+    linear-gradient(170deg, #2c5a45, var(--forest-deep) 70%);
+}
+
+/* 1. 로그인 */
+.login { block-size: 100%; display: grid; grid-template-rows: 290px auto; }
+.login .hero { position: relative; overflow: hidden; }
+.login .hero img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 30%; opacity: .75; }
+.login .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--forest-deep)); }
+.logo { position: absolute; z-index: 3; inset: 62px 0 auto; text-align: center; }
+.logo b { font-size: 50px; letter-spacing: .01em; text-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+.logo b i { font-style: normal; color: var(--amber); }
+.logo small { display: block; margin-block-start: 2px; color: var(--paper); letter-spacing: .2em; font-size: 13px; text-shadow: 0 1px 0 #000; }
+.login-card { margin: -34px 18px 0; padding: 18px 16px 16px; display: grid; gap: 12px; position: relative; z-index: 4; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: #e3d9b9; }
+.tabs button { min-block-size: 44px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; color: #6a6f55; }
+.tabs button[aria-selected="true"] { background: var(--paper-ink); color: var(--paper); }
+.note { margin: 0; text-align: center; font-size: 13px; color: #5d6a56; }
+
+/* 2. 캠프 홈 + 3. 부품 획득 공통 머리 */
+.screen { block-size: 100%; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; padding: 14px 14px 12px; }
+.top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.profile { display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 40px; }
+.avatar { inline-size: 46px; block-size: 46px; border-radius: 14px; background: linear-gradient(145deg, #4b8060, #1d3a2c); display: grid; place-items: center; }
+.profile small { display: block; color: #6c7a5f; font-size: 11px; font-weight: 700; letter-spacing: .08em; line-height: 1.1; }
+.profile strong { font-size: 18px; }
+.coin { display: flex; align-items: center; gap: 8px; padding: 0 16px; min-block-size: 46px; border-radius: 40px; font-weight: 800; font-size: 18px; }
+.coin i { inline-size: 24px; block-size: 24px; border-radius: 7px; rotate: 45deg; background: linear-gradient(135deg, #ffd08a, var(--amber-deep)); border: 2px solid #5a3412; }
+.title { margin: 0; font-size: 30px; text-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+.scene { position: relative; overflow: hidden; border-radius: 22px; border: 3px solid var(--paper); box-shadow: 0 4px 0 #0a1a12, 0 12px 22px rgba(0, 0, 0, .35); background: #355b47; }
+.scene > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.bld { position: absolute; inline-size: 36%; translate: -50% -86%; }
+.bld svg { inline-size: 100%; block-size: auto; overflow: visible; }
+.bld b {
+  position: absolute; inset-inline: 0; inset-block-end: -20px; margin-inline: auto; inline-size: max-content; padding: 4px 12px;
+  border-radius: 20px; background: var(--paper); color: var(--paper-ink); font-size: 13px; font-weight: 800; box-shadow: 0 2px 0 #0a1a12;
+}
+.beacon { position: absolute; left: 50%; top: 55%; inline-size: 20%; translate: -50% -86%; }
+.hint { position: absolute; z-index: 5; inset: 12px 14px auto; padding: 10px 14px; text-align: center; font-weight: 800; font-size: 14px; }
+
+/* 하단 탭바: 나무 판자 위에 둥근 홈 버튼 */
+.tabbar { position: relative; display: grid; grid-template-columns: 1fr 96px 1fr; align-items: center; min-block-size: 64px; border-radius: 18px; background: linear-gradient(var(--wood), #35291d); border: 2px solid #6a523a; box-shadow: 0 4px 0 #0a1a12; }
+.tabbar button { min-block-size: 56px; border: 0; background: transparent; color: var(--paper); font-weight: 800; font-size: 14px; display: grid; justify-items: center; gap: 2px; white-space: nowrap; }
+.tabbar button[aria-current="page"] { color: var(--amber); }
+.tabbar .home { position: relative; translate: 0 -14px; }
+.tabbar .home i { inline-size: 64px; block-size: 64px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 25%, #ffd9ad, var(--amber) 55%, var(--amber-deep)); border: 4px solid var(--forest-deep); box-shadow: 0 4px 0 #0a1a12; }
+
+/* 3. 부품 획득 */
+.back { inline-size: 46px; block-size: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; font-weight: 800; border: 0; }
+.head-row { display: flex; align-items: center; gap: 12px; }
+.mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 16px; background: var(--forest); border: 2px solid var(--moss); }
+.mats button { min-block-size: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--mist); font-weight: 800; }
+.mats button[aria-selected="true"] { background: var(--paper); color: var(--paper-ink); box-shadow: 0 3px 0 #0a1a12; }
+.rig { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 14px; border-radius: 22px; background: #0c1a13; border: 3px solid var(--moss); box-shadow: 0 4px 0 #0a1a12 inset, 0 6px 0 #0a1a12; }
+.ruler { position: relative; border-radius: 12px; background: var(--forest); border: 2px solid var(--moss); padding-block: 26px 10px; }
+.ruler small { position: absolute; inset: 6px 0 auto; text-align: center; color: var(--mist); font-size: 12px; font-weight: 800; }
+.ruler .ticks { block-size: 100%; background: repeating-linear-gradient(transparent 0 9px, rgba(197, 209, 189, .55) 9px 10px); margin-inline: 8px; }
+.ruler .zero { position: absolute; inset: 24px -6px auto auto; color: var(--leaf); }
+.tube { position: relative; min-block-size: 330px; border-radius: 12px; background: linear-gradient(90deg, rgba(127, 176, 105, .08), transparent 30%), #08130d; border: 2px solid #1d3a2c; }
+.tube .bar { position: absolute; inset: 10px 8px auto; block-size: 16px; border-radius: 8px; background: var(--moss); }
+.tube .plate { position: absolute; inset: 120px 22px auto; block-size: 18px; border-radius: 9px; background: #5c8b6c; box-shadow: 0 -2px 0 rgba(255, 255, 255, .25) inset; }
+.tube svg { position: absolute; inset: 26px 0 auto; margin-inline: auto; }
+.rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rates div { padding: 8px 4px; text-align: center; border-radius: 12px; background: var(--forest); border: 2px solid var(--moss); font-weight: 800; font-size: 18px; }
+.rates span { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 12px; color: var(--mist); }
+.rates i { inline-size: 12px; block-size: 12px; border-radius: 50%; }
+.step { align-self: end; justify-self: end; padding: 8px 14px; border-radius: 14px; font-weight: 800; font-size: 14px; }
+.step b { color: #2f7a3e; }
+.actions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; }
+
+/* 4. 프로필 팝업 */
+.dim { position: absolute; inset: 0; background: rgba(6, 14, 10, .66); z-index: 10; }
+.popup { position: absolute; z-index: 11; inset: 110px 16px auto; padding: 18px 16px 16px; display: grid; gap: 14px; }
+.popup header { display: flex; justify-content: space-between; align-items: center; }
+.popup h2 { margin: 0; font-size: 24px; }
+.close { inline-size: 46px; block-size: 46px; border: 2px solid #b9b08f; border-radius: 12px; background: #fffaea; font-size: 22px; color: var(--paper-ink); }
+.who { display: flex; gap: 12px; align-items: end; }
+.who .avatar { inline-size: 92px; block-size: 92px; flex: none; border-radius: 22px; border: 3px solid var(--paper-ink); }
+.who label { flex: 1; }
+.detail { min-block-size: 150px; border: 2px dashed #a9a07f; border-radius: 12px; display: grid; place-items: center; color: #7f8467; font-size: 13px; background: rgba(255, 255, 255, .3); }
+</style>
+<style id="theme">
+:root { --forest-deep:#1b120b; --forest:#33231a; --moss:#8a6a22; --leaf:#7fa05a; --paper:#efe0bd; --paper-ink:#3a2b1a; --amber:#c9a24a; --amber-deep:#6e521a; --wood:#2a1c12; --mist:#d9c7a0; }
+body { background:#0e0905; }
+h1, .title, .logo b, .popup h2 { font-family: Georgia, "Times New Roman", serif; }
+.forest-bg { background: repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 6px), radial-gradient(ellipse at 50% 0, #5a3d28, #1b120b 75%); }
+.card { border:2px solid #c9a24a; border-radius:8px; box-shadow:0 0 0 4px #efe0bd, 0 0 0 6px #8a6a22, 0 10px 18px rgba(0,0,0,.5); background:linear-gradient(#f2e5c4,#e6d3a6); }
+.card.stitch { outline:1px solid rgba(138,106,34,.6); outline-offset:-7px; }
+.btn { background:linear-gradient(#e0bb62,#b88f35); color:#2a1c0a; border:2px solid #6e521a; border-radius:8px; box-shadow:0 3px 0 #6e521a, inset 0 1px 0 rgba(255,255,255,.5); font-family: Georgia, serif; letter-spacing:.04em; }
+.btn.sub { background:#33231a; color:#e8d7ae; border:2px solid #c9a24a; box-shadow:0 3px 0 #0e0905; }
+input { background:#fbf4de; border:2px solid #b69a5a; border-radius:6px; }
+.tabs { background:#d9c28a; border-radius:8px; } .tabs button[aria-selected="true"] { background:#3a281b; color:#efe0bd; }
+.scene { border:3px solid #c9a24a; border-radius:10px; box-shadow:0 0 0 5px #3a281b, 0 12px 22px rgba(0,0,0,.5); }
+.tabbar { background:linear-gradient(#3a281b,#241810); border:2px solid #c9a24a; border-radius:10px; }
+.tabbar .home i { background:radial-gradient(circle at 35% 25%,#d44a3a,#9e2f24 60%,#5a1710); border:3px solid #c9a24a; }
+.tabbar .home i svg path { fill:#efe0bd; }
+.bld b { border:1px solid #8a6a22; border-radius:4px; font-family:Georgia,serif; }
+.avatar { background:linear-gradient(145deg,#5b4128,#2a1c12); border:2px solid #c9a24a; }
+.mats { background:#33231a; border:2px solid #8a6a22; } .mats button[aria-selected="true"] { background:#efe0bd; }
+.rig { background:#150e08; border:3px solid #8a6a22; }
+.ruler, .rates div { background:#33231a; border:2px solid #8a6a22; }
+.coin i { background:radial-gradient(circle at 35% 30%,#f2d27c,#a8812a); border:2px solid #5a3f0e; rotate:0deg; border-radius:50%; }
+.close { background:#fbf4de; border:2px solid #b69a5a; }
+</style>
+</head>
+<body>
+<h1>Claude v3 · 탐험가 수첩</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/></g></symbol>
+    <symbol id="i-crate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="#2b1a0a"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M16 11h.01M18.5 14h.01"/></g></symbol>
+    <!-- 용수철: 타원 고리를 쌓아 그림 -->
+    <symbol id="spring" viewBox="0 0 60 120"><g fill="none" stroke="#7fe0b4" stroke-width="5" stroke-linecap="round"><path d="M30 0v10"/><ellipse cx="30" cy="20" rx="24" ry="6"/><ellipse cx="30" cy="36" rx="24" ry="6"/><ellipse cx="30" cy="52" rx="24" ry="6"/><ellipse cx="30" cy="68" rx="24" ry="6"/><ellipse cx="30" cy="84" rx="24" ry="6"/><path d="M30 90v26"/></g></symbol>
+  </defs>
+</svg>
+<div class="sheet">
+
+  <!-- 1. 로그인 -->
+  <section class="phone" aria-label="로그인 화면">
+    <i class="forest-bg"></i><span class="label">1 / 로그인</span>
+    <div class="login">
+      <div class="hero"><img src="../../home-design/camp.svg" alt=""><div class="logo"><b>phy<i>N</i>Ics</b><small>PHYSICS × NIVIS</small></div></div>
+      <div class="login-card card stitch">
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true">로그인</button><button role="tab" aria-selected="false">가입</button></div>
+        <label><span>닉네임</span><input placeholder="한글·영문·숫자 2~10자"></label>
+        <label><span>비밀번호</span><input type="password" placeholder="6자 이상"></label>
+        <button class="btn">로그인</button>
+        <button class="btn sub">비회원으로 시작</button>
+        <p class="note" style="color:#5d6a56">비회원은 이 기기에만 저장돼요</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 캠프 홈 -->
+  <section class="phone" aria-label="캠프 홈 화면">
+    <i class="forest-bg"></i><span class="label">2 / 캠프 홈</span>
+    <div class="screen">
+      <div class="top">
+        <div class="profile card"><span class="avatar"><svg width="28" height="28" style="color:var(--paper)"><use href="#i-robot"/></svg></span><span><small>PHYNICS</small><strong>탐사대원</strong></span></div>
+        <div class="coin card"><i></i>0</div>
+      </div>
+      <h1 class="title">로봇 캠프</h1>
+      <div class="scene">
+        <img src="../../home-design/camp.svg" alt="">
+        <div class="hint card stitch">아직 로봇이 없어요.<br>제작소에서 만들어 보세요 ↗</div>
+        <svg class="beacon" viewBox="0 0 80 82"><use href="../../home-design/buildings.svg#beacon"/></svg>
+        <div class="bld" style="left:26%;top:33%"><svg viewBox="0 0 132 112"><use href="../../home-design/buildings.svg#shop"/></svg><b>상점</b></div>
+        <div class="bld" style="left:76%;top:47%"><svg viewBox="0 0 132 112"><use href="../../home-design/buildings.svg#workshop"/></svg><b>제작소</b></div>
+        <div class="bld" style="left:23%;top:67%"><svg viewBox="0 0 132 112"><use href="../../home-design/buildings.svg#market"/></svg><b>판매</b></div>
+        <div class="bld" style="left:74%;top:85%"><svg viewBox="0 0 132 112"><use href="../../home-design/buildings.svg#storage"/></svg><b>내 로봇</b></div>
+      </div>
+      <nav class="tabbar" aria-label="하단 탭">
+        <button><svg width="26" height="26"><use href="#i-crate"/></svg>부품 획득</button>
+        <button class="home" aria-current="page"><i><svg width="30" height="30"><use href="#i-home"/></svg></i></button>
+        <button><svg width="26" height="26"><use href="#i-game"/></svg>게임</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 3. 부품 획득(용수철) -->
+  <section class="phone" aria-label="부품 획득 화면">
+    <i class="forest-bg"></i><span class="label">3 / 부품 획득</span>
+    <div class="screen" style="grid-template-rows:auto auto 1fr auto auto;">
+      <div class="head-row"><button class="back card" aria-label="뒤로">←</button><h1 class="title">부품 획득</h1></div>
+      <div class="mats" role="tablist"><button role="tab" aria-selected="true">용수철</button><button role="tab" aria-selected="false">배터리</button><button role="tab" aria-selected="false">풍선</button></div>
+      <div style="display:grid;gap:10px;align-content:start;padding-block-start:6px">
+        <div class="rig">
+          <div class="ruler"><small>칸</small><div class="ticks"></div><b class="zero">◀</b></div>
+          <div class="tube"><span class="bar"></span><svg width="70" height="130"><use href="#spring"/></svg><span class="plate"></span></div>
+        </div>
+        <div class="rates">
+          <div><span><i style="background:#d0d4d2"></i>일반</span>82%</div>
+          <div><span><i style="background:#8fd19a"></i>고급</span>16%</div>
+          <div><span><i style="background:#7fb2f5"></i>희귀</span>2%</div>
+          <div><span><i style="background:#f1c35b"></i>전설</span>0%</div>
+        </div>
+        <div class="step card">다음 단계 &nbsp; 성공 <b>100%</b> &nbsp; 유지 <b style="color:#a2641f">0%</b></div>
+      </div>
+      <div class="actions"><button class="btn">당기기</button><button class="btn sub" disabled>놓기</button></div>
+      <nav class="tabbar" aria-label="하단 탭">
+        <button aria-current="page"><svg width="26" height="26"><use href="#i-crate"/></svg>부품 획득</button>
+        <button class="home"><i><svg width="30" height="30"><use href="#i-home"/></svg></i></button>
+        <button><svg width="26" height="26"><use href="#i-game"/></svg>게임</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 4. 프로필 팝업 -->
+  <section class="phone" aria-label="프로필 팝업">
+    <i class="forest-bg"></i><span class="label">4 / 프로필 팝업</span>
+    <div class="screen" style="opacity:.9">
+      <div class="top"><div class="profile card"><span class="avatar"></span><span><small>PHYNICS</small><strong>탐사대원</strong></span></div><div class="coin card"><i></i>0</div></div>
+      <h1 class="title">로봇 캠프</h1>
+      <div class="scene"><img src="../../home-design/camp.svg" alt=""></div>
+      <nav class="tabbar"><button>부품 획득</button><button class="home"><i></i></button><button>게임</button></nav>
+    </div>
+    <div class="dim"></div>
+    <div class="popup card stitch">
+      <header><h2>프로필</h2><button class="close" aria-label="닫기">×</button></header>
+      <div class="who">
+        <span class="avatar"><svg width="52" height="52" style="color:var(--paper)"><use href="#i-robot"/></svg></span>
+        <label><span>닉네임</span><input value="탐사대원"></label>
+      </div>
+      <div class="detail">상세 정보 (준비 중)</div>
+      <button class="btn">저장</button>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

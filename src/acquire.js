@@ -206,6 +206,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     const directory = ["torso", "head", "arm", "leg"].includes(id)
       ? "humanoid/" + id : id;
     card.className = "acquire-part-card grade-" + grade;
+    // 뽑은 직후 나오는 부품(수량 없음)은 카드 틀 없이 부품과 이름만 보여 줌
+    if (count === undefined) card.classList.add("is-drawn");
     image.src = "assets/models/" + directory + "/thumbnail.png";
     image.alt = "";
     label.textContent = byId.get(id).label;

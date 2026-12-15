@@ -1,0 +1,47 @@
+/* 로그인 화면 시안. 색은 캠프 화면과 같은 초록·주황 */
+:root {
+  --ink: #f5ead2; --ground: #14271f; --line: #668574; --orange: #f4a567; --muted: #c5cbbb; --error: #ffb4a0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-block-size: 100svh; display: grid; place-items: center;
+  background: linear-gradient(163deg, #29473a, var(--ground) 62%); color: var(--ink);
+  font: 16px/1.4 system-ui, "Noto Sans KR", sans-serif;
+}
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.back {
+  position: fixed; top: 8px; left: 8px; z-index: 50; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: rgba(0, 0, 0, .55); color: #fff; font: 700 22px/1 sans-serif; text-decoration: none;
+}
+.login { inline-size: min(100%, 420px); padding: 56px 20px 28px; display: grid; gap: 22px; }
+.login-head { text-align: center; }
+.login-head h1 { margin: 0; font-size: 2.6rem; letter-spacing: .02em; }
+.login-head h1 span { color: var(--orange); }
+.login-head p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; letter-spacing: .12em; }
+.login-card { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(20, 39, 31, .78); }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 12px; background: var(--ground); }
+.login-tabs button {
+  min-block-size: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 750;
+}
+.login-tabs button[aria-selected="true"] { background: #2b483b; color: var(--ink); }
+.login-form { display: grid; gap: 12px; }
+.login-form label { display: grid; gap: 4px; }
+.login-form label[hidden], .login-note[hidden] { display: none; }
+.login-form label span { color: var(--muted); font-size: 12px; font-weight: 750; }
+.login-form input {
+  inline-size: 100%; min-block-size: 48px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--ground); color: var(--ink); font: inherit; font-size: 16px;
+}
+.login-form input::placeholder { color: #7f9486; }
+.login-form input[aria-invalid="true"] { border-color: var(--error); }
+.login-note { margin: 0; color: var(--muted); font-size: 13px; }
+.login-message { margin: 0; min-block-size: 1.3em; color: var(--error); font-size: 14px; }
+.primary, .guest {
+  min-block-size: 50px; border-radius: 12px; font: inherit; font-weight: 800; font-size: 17px;
+}
+.primary { border: 0; background: var(--orange); color: #2a1a0c; }
+.guest { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.primary:disabled { opacity: .6; }
+.login-help { margin: 0; color: var(--muted); font-size: 12.5px; text-align: center; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }

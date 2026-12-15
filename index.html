@@ -15,14 +15,14 @@
   <title>PhyNIcS</title>
   <link rel="stylesheet" href="src/ui-config.css?v=2">
   <link rel="stylesheet" href="src/loading.css?v=loading22">
-  <link rel="stylesheet" href="src/styles.css?v=acquire5">
-  <link rel="stylesheet" href="src/acquire.css?v=ball2">
+  <link rel="stylesheet" href="src/styles.css?v=nomission1">
+  <link rel="stylesheet" href="src/acquire.css?v=drawn1">
   <link rel="stylesheet" href="src/mascots.css?v=mascot3">
   <link rel="stylesheet" href="src/mascot-blend-test.css?v=blend2">
   <link rel="stylesheet" href="src/themes/spring.css?v=design1">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
-  <link rel="stylesheet" href="src/home-lab.css?v=shoptab1">
+  <link rel="stylesheet" href="src/home-lab.css?v=account2">
   <link rel="stylesheet" href="src/home-lab-workshop.css?v=part-detail9">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
@@ -50,7 +50,7 @@
   <script src="assets/models/fluid-pump/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/scout-head/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/guide-head/mesh.js?v=workshop2" defer></script>
-  <script src="src/balance-config.js?v=dispatch1" defer></script>
+  <script src="src/balance-config.js?v=nomission1" defer></script>
   <script src="assets/models/survey-body/mesh.js" defer></script>
   <script src="assets/models/loader-body/mesh.js" defer></script>
   <script src="assets/models/loader-arm/mesh.js" defer></script>
@@ -92,7 +92,7 @@
   <script src="assets/models/name-tag/mesh.js" defer></script>
   <script src="assets/models/rex-tail/mesh.js" defer></script>
   <script src="assets/models/brachio-tail/mesh.js" defer></script>
-  <script src="src/catalog.js?v=collection2" defer></script>
+  <script src="src/catalog.js?v=nomission1" defer></script>
   <script src="assets/models/rover.js?v=drop5" defer></script>
   <script src="src/part-grades.js?v=acquire2" defer></script>
   <script src="src/part-info.js?v=part-detail1" defer></script>
@@ -102,21 +102,23 @@
   <script src="src/sale-rules.js?v=home-buildings1" defer></script>
   <script src="src/idle-config.js?v=merge1" defer></script>
   <script src="src/idle-rules.js?v=merge1" defer></script>
-  <script src="src/store.js?v=merge1" defer></script>
+  <script src="src/store.js?v=profile1" defer></script>
+  <script src="src/account.js?v=account1" defer></script>
   <script src="src/themes/spring.js?v=acquire3" defer></script>
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=reveal2" defer></script>
   <script src="src/robot-motion.js?v=camp-patrol3" defer></script>
-  <script src="src/app.js?v=integrated11" defer></script>
-  <script src="src/acquire.js?v=ball1" defer></script>
-  <script src="src/game.js?v=merge1" defer></script>
+  <script src="src/app.js?v=nomission1" defer></script>
+  <script src="src/acquire.js?v=drawn1" defer></script>
+  <script src="src/game.js?v=nomission1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
   <script src="src/home-lab-robots.js?v=pair-thumb1" defer></script>
+  <script src="src/home-lab-profile.js?v=account1" defer></script>
   <script src="src/home-lab-workshop.js?v=part-detail17" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
   <script src="src/home-lab-shop.js?v=shoptab1" defer></script>
-  <script src="src/home-lab.js?v=prop1" defer></script>
+  <script src="src/home-lab.js?v=entry2" defer></script>
 </head>
 <body data-mode="test">
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -138,7 +140,7 @@
     </footer>
   </div>
   <script src="src/loading-3d.js?v=loading20"></script>
-  <script src="src/loading.js?v=loading20"></script>
+  <script src="src/loading.js?v=entry1"></script>
   <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="icon-crate" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -165,7 +167,9 @@
         <button id="mascot-blend-open" class="close" type="button">마스코트 전환 비교</button>
         <button id="bgm-open" class="close" type="button" disabled title="보류 중. lab/interactive-bgm/index.html로 직접 접속 가능" onclick="location.href='lab/interactive-bgm/index.html'">BGM 실험실</button>
         <button class="close" type="button" onclick="location.href='lab/home-design/index.html?v=merge1'">홈 화면 시안</button>
-        <button class="close" type="button" disabled title="보류 중. 원하는 방식과 달라 재설명 후 다시 작업. lab/mission-scene/index.html로 직접 접속 가능" onclick="location.href='lab/mission-scene/index.html'">미션 장면 시안</button>
+        <button class="close" type="button" onclick="location.href='lab/games/index.html'">게임 모음</button>
+        <button class="close" type="button" onclick="location.href='lab/login/index.html'">로그인 화면 시안</button>
+        <button class="close" type="button" onclick="location.href='lab/style/index.html'">스타일 시안(3종)</button>
         <button id="game-data-reset" class="close" type="button">게임 데이터 초기화</button>
       </div>
     </section>
@@ -236,38 +240,11 @@
             <h1 id="camp-game-title" tabindex="-1">게임</h1>
           </header>
           <ul class="camp-building-scroll camp-game-list" aria-label="미니게임">
-            <li>
-              <button id="camp-dispatch-open" class="camp-game-card" type="button" aria-haspopup="dialog" aria-controls="dispatch-missions">
-                <svg class="camp-game-thumb" viewBox="0 0 84 84" aria-hidden="true">
-                  <path class="camp-game-map" d="M-8 22 22 8l22 12 22-12 26 15M-8 39l30-14 22 12 22-12 26 15M-8 56l30-14 22 12 22-12 26 15M-8 73l30-14 22 12 22-12 26 15"/>
-                  <path d="M16 62h14l9-13h14l8-15" fill="none" stroke="#f5ce92" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
-                  <circle cx="16" cy="62" r="4" fill="#f4a567"/>
-                  <path d="M60 46V20l16 5-16 5" fill="#f4a567" stroke="#f5ead2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <use href="#icon-robot" x="23" y="20" width="30" height="30"/>
-                </svg>
-                <span class="camp-game-reward"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg>미션 점수</span>
-                <span class="camp-game-label"><strong>파견하기</strong><span aria-hidden="true">›</span></span>
-              </button>
+            <li class="camp-game-card camp-game-soon">
+              <span class="camp-game-label"><small>준비 중</small><strong>로봇 소환 대전</strong></span>
             </li>
             <li class="camp-game-card camp-game-soon">
-              <svg class="camp-game-thumb" viewBox="0 0 84 84" aria-hidden="true">
-                <path d="M-4 77 22 47l11 12 19-24 36 40M-4 62l22-23m34 25 15-16" fill="none" stroke="#789486" stroke-width="2"/>
-                <circle cx="47" cy="33" r="14" fill="#583e31" stroke="#e7c09b" stroke-width="2"/>
-                <circle cx="47" cy="33" r="7" fill="none" stroke="#e7c09b" stroke-width="2"/>
-                <circle cx="47" cy="33" r="2.5" fill="#f4a567"/>
-              </svg>
-              <span class="camp-game-reward"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/></svg>코인 예정</span>
-              <span class="camp-game-label"><small>준비 중</small><strong>미션 도전</strong></span>
-            </li>
-            <li class="camp-game-card camp-game-soon">
-              <svg class="camp-game-thumb" viewBox="0 0 84 84" aria-hidden="true">
-                <path d="M0 66q7-5 14 0t14 0 14 0 14 0 14 0 14 0M0 76q7-5 14 0t14 0 14 0 14 0 14 0 14 0" fill="none" stroke="#789e92" stroke-width="2"/>
-                <path d="m15 38 27-19h13v14m0 16v10" fill="none" stroke="#e7c09b" stroke-width="2.5" stroke-linecap="round"/>
-                <rect x="50" y="33" width="10" height="16" rx="5" fill="#f4a567" stroke="#f5ead2" stroke-width="2"/>
-                <path d="M50 41h10" stroke="#31544c" stroke-width="2"/>
-              </svg>
-              <span class="camp-game-reward"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg>부품 예정</span>
-              <span class="camp-game-label"><small>준비 중</small><strong>부품 낚시</strong></span>
+              <span class="camp-game-label"><small>준비 중</small><strong>1대1 대결</strong></span>
             </li>
           </ul>
         </section>
@@ -467,24 +444,58 @@
           <p id="camp-shop-notice" class="camp-sale-notice" role="status" hidden></p>
         </section>
       </dialog>
+      <dialog id="camp-profile" class="camp-dialog" aria-labelledby="camp-profile-title">
+        <header class="camp-building-header">
+          <h2 id="camp-profile-title">프로필</h2>
+          <form method="dialog">
+            <button type="submit" aria-label="프로필 닫기">×</button>
+          </form>
+        </header>
+        <div class="camp-profile-body">
+          <section class="camp-account" aria-labelledby="camp-account-title">
+            <h3 id="camp-account-title">계정</h3>
+            <form id="camp-account-form" class="camp-account-form" novalidate>
+              <label><span>닉네임</span><input id="camp-account-name" type="text" autocomplete="username" maxlength="10" enterkeyhint="next"></label>
+              <label><span>비밀번호</span><input id="camp-account-password" type="password" autocomplete="current-password" maxlength="72" enterkeyhint="done"></label>
+              <div class="camp-account-actions">
+                <button type="submit" id="camp-account-signin" class="camp-primary">로그인</button>
+                <button type="button" id="camp-account-signup">가입</button>
+              </div>
+              <p class="camp-account-note">비밀번호를 잊으면 되찾을 수 없습니다.</p>
+            </form>
+            <div id="camp-account-user" class="camp-account-user" hidden>
+              <p><strong id="camp-account-user-name"></strong> 님으로 로그인됨</p>
+              <button type="button" id="camp-account-signout">로그아웃</button>
+            </div>
+            <p id="camp-account-status" class="camp-profile-status" role="status"></p>
+          </section>
+          <div class="camp-profile-top">
+            <button type="button" id="camp-profile-avatar" class="camp-profile-avatar" aria-label="아바타 바꾸기" aria-expanded="false" aria-controls="camp-profile-picker" autofocus><canvas id="camp-profile-avatar-canvas" role="img" aria-label="선택한 로봇" hidden></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg></button>
+            <label class="camp-profile-name"><span>닉네임</span><input id="camp-profile-name" type="text" autocomplete="off" enterkeyhint="done"></label>
+          </div>
+          <div id="camp-profile-picker" hidden>
+            <p id="camp-profile-picker-empty" hidden>만든 로봇이 아직 없습니다. 제작소에서 로봇을 만들면 아바타로 고를 수 있습니다.</p>
+            <div id="camp-profile-picker-grid" aria-label="아바타로 쓸 로봇"></div>
+          </div>
+          <!-- 상세 정보 영역. 내용은 나중에 추가할 예정이라 지금은 비워 둠 -->
+          <section class="camp-profile-detail" aria-label="상세 정보"></section>
+        </div>
+        <p id="camp-profile-status" class="camp-profile-status" role="status"></p>
+        <footer class="camp-building-footer">
+          <button type="button" id="camp-profile-save" class="camp-primary">저장</button>
+        </footer>
+      </dialog>
     </section>
     <section id="workshop" class="workshop" aria-labelledby="workshop-title" hidden>
       <header class="game-header">
         <button id="model-back" class="close model-back test-only" type="button"><span aria-hidden="true">←</span><span class="visually-hidden">메뉴로</span></button>
         <div class="game-bar">
           <h1 id="workshop-title" tabindex="-1">PhyNIcS</h1>
-          <p class="coin-balance test-only"><span>코인</span> <strong id="coins">0</strong></p>
           <ul class="hud game-only" aria-label="보유 현황">
             <li class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crate"/></svg><span class="visually-hidden">미개봉 상자</span><strong id="hud-crates">0</strong></li>
             <li class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-gear"/></svg><span class="visually-hidden">보유 부품</span><strong id="hud-parts">0</strong></li>
             <li class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span class="visually-hidden">완성 로봇</span><strong id="hud-robots">0</strong></li>
           </ul>
-        </div>
-        <div class="mission test-only">
-          <span>현재 미션</span>
-          <strong id="mission-title"></strong>
-          <span id="mission-condition"></span>
-          <button id="change-mission" type="button" aria-haspopup="dialog" aria-controls="mission-picker">미션 변경</button>
         </div>
       </header>
       <div class="display">
@@ -496,7 +507,7 @@
         <p id="game-empty-hint" class="game-empty-hint game-only" hidden>몸통을 골라 로봇을 만들어 보세요</p>
         <output id="game-message" class="game-message game-only" role="status"></output>
       </div>
-      <section class="controls" aria-label="로봇 조립과 파견">
+      <section class="controls" aria-label="로봇 조립">
         <div class="assembly-tools">
           <button id="pose-open" class="test-only" type="button" aria-haspopup="dialog">자세 · 구동</button>
         <label class="skin-picker">스킨 <select id="skin"></select></label>
@@ -510,8 +521,6 @@
           <button type="button" data-motion="stop">정지</button>
         </div>
         <div id="slots" class="part-slots" role="group" aria-label="장착 부품"></div>
-        <button id="dispatch" class="dispatch test-only" type="button">파견하기</button>
-        <output id="mission-result" class="mission-result test-only" role="status" hidden></output>
         <nav class="game-nav game-only" aria-label="작업실 메뉴">
           <button id="game-reset" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"/></svg><span>초기화</span></button>
           <button id="game-craft" class="nav-tab nav-main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg><span>제작 확정</span></button>
@@ -682,13 +691,12 @@
   <section id="minigame" class="minigame" aria-labelledby="minigame-title" hidden>
     <h2 id="minigame-title" tabindex="-1">미니게임</h2>
     <div class="minigame-cards">
-      <button id="dispatch-open" class="minigame-card is-main" type="button" aria-haspopup="dialog" aria-controls="dispatch-missions">
-        <strong>파견</strong>
-        <small>만든 로봇을 미션에 보내 점수를 받습니다.</small>
-        <span id="dispatch-count" class="dispatch-best"></span>
-      </button>
       <div class="minigame-card is-soon" aria-disabled="true">
-        <strong>다른 미니게임</strong>
+        <strong>로봇 소환 대전</strong>
+        <small>준비 중 · 내가 만든 로봇을 소환해 싸웁니다.</small>
+      </div>
+      <div class="minigame-card is-soon" aria-disabled="true">
+        <strong>1대1 대결</strong>
         <small>준비 중</small>
       </div>
     </div>
@@ -710,21 +718,6 @@
       </div>
     </form>
   </dialog>
-  <dialog id="dispatch-missions" aria-labelledby="dispatch-missions-title">
-    <h2 id="dispatch-missions-title">파견 미션</h2>
-    <div id="dispatch-list" class="dispatch-list"></div>
-    <form method="dialog"><button class="close" type="submit">닫기</button></form>
-  </dialog>
-  <dialog id="dispatch-dialog" class="dispatch-dialog" aria-labelledby="dispatch-dialog-title">
-    <h2 id="dispatch-dialog-title">파견</h2>
-    <p id="dispatch-dialog-desc" class="dispatch-desc"></p>
-    <p id="dispatch-dialog-need" class="dispatch-need"></p>
-    <p>보낼 로봇을 고르세요.</p>
-    <div id="dispatch-robots" class="part-options"></div>
-    <p id="dispatch-empty" class="dispatch-empty">아직 제작한 로봇이 없습니다. 조립 탭에서 로봇을 만들어 보세요.</p>
-    <output id="dispatch-result" class="robot-dispatch-result" hidden></output>
-    <form method="dialog"><button class="close" type="submit">닫기</button></form>
-  </dialog>
   <dialog id="robot-list" aria-labelledby="robot-list-title">
     <h2 id="robot-list-title">내 로봇</h2>
     <div id="robot-list-options" class="part-options"></div>
@@ -737,13 +730,6 @@
     <div><label><input type="checkbox" id="auto-rotate" checked> 로봇 자동회전</label></div>
     <label><input type="checkbox" id="drive-on"> 구동부 회전</label>
     <form method="dialog"><button class="close">닫기</button></form>
-  </dialog>
-  <dialog id="mission-picker" aria-labelledby="mission-picker-title">
-    <h2 id="mission-picker-title">미션 선택</h2>
-    <div id="mission-options" class="mission-options"></div>
-    <form method="dialog">
-      <button class="close" type="submit">닫기</button>
-    </form>
   </dialog>
   <dialog id="part-picker" aria-labelledby="part-picker-title">
     <h2 id="part-picker-title">부품 선택</h2>

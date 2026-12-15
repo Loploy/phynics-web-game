@@ -84,7 +84,6 @@
     "용수철과 배터리는 단계가 높을수록 더 좋은 등급이 나온다.",
     "풍선이 터지면 모아 둔 상자를 모두 잃는다. 적당할 때 묶는다.",
     "조립 탭에서는 몸통을 먼저 골라야 나머지 칸이 열린다.",
-    "만든 로봇은 미니게임 탭에서 파견을 보낼 수 있다.",
     "마스코트 보기에서 마스코트를 돌려 보고 동작도 골라 볼 수 있다.",
     "내 로봇에서 이름을 바꾸거나 다시 불러올 수 있다. 불러오기는 부품을 쓰지 않는다.",
   ];
@@ -465,7 +464,8 @@
   const forced = query.has("loading") || query.has("sprite") || query.has("gl");
   let seen = false;
   try { seen = sessionStorage.getItem(seenKey) === "1"; } catch (error) { /* 무시 */ }
-  if (seen && !forced) {
+  // 게임 모드(기본 주소)는 새로고침해도 매번 보여 줌. 테스트 메뉴(?menu)만 탭당 한 번.
+  if (seen && !forced && query.has("menu")) {
     root.hidden = true;
   } else {
     play(false);

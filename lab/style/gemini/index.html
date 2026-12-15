@@ -1,0 +1,395 @@
+<!--
+  컨셉 한 줄: 햇살 아래 모눈종이 실험 노트에 코발트 청사진 잉크와 시그널 주황 포인트를 더한 과학 축제 조립 키트 분위기
+
+  [팔레트]
+  - 시안 바탕(제도판 회청): #e5ebf2
+  - 실험 노트 바탕(미색 모눈종이): #f7f5ee
+  - 모눈 격자선: #dce4ee
+  - 카드·입력칸(순백): #ffffff
+  - 보조 칸(연한 청사진): #eef3f9
+  - 주 글자·테두리(코발트 잉크 네이비): #19325c
+  - 보조 글자(슬레이트 블루): #4a5d7a
+  - 주 강조색(시그널 코랄 오렌지): #d14315 (눌림 #a9320c)
+  - 보조 강조색 1(전압 앰버): #f2b705
+  - 보조 강조색 2(실험실 틸): #1f7a8c
+  - 무대 잔디·실험 패드(민트): #d6ece6
+
+  [글꼴 크기 규칙]
+  - 로고(phyNIcs): 36px / 900
+  - 화면·팝업 제목: 20px / 900
+  - 본문 및 입력칸: 16px (모바일 자동 확대 방지 및 가독성 기준)
+  - 라벨·탭 이름: 13~14px / 800
+  - 안내 문구: 13px / 500
+
+  [모서리·그림자 규칙]
+  - 폰 프레임 모서리: 36px, 카드·모달: 18~22px, 버튼: 14px, 입력칸: 12px
+  - 테두리: 2px solid #19325c (코발트 잉크 선)
+  - 그림자: 흐린 그림자 대신 단단한 오프셋 그림자(0 4px 0 #19325c)로 조립 블록 손맛 강조
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhyNIcS · 전체 분위기 시안 (청사진 실험 노트)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 공통 SVG 도형 심볼 (외부 이미지·이모지 미사용) -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <!-- 로봇 아바타 도형 -->
+      <symbol id="ico-robot" viewBox="0 0 32 32">
+        <line x1="16" y1="3" x2="16" y2="8" stroke="#19325c" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="16" cy="3" r="2.2" fill="#d14315" stroke="#19325c" stroke-width="1.6"/>
+        <rect x="6" y="8" width="20" height="16" rx="5" fill="#ffffff" stroke="#19325c" stroke-width="2.2"/>
+        <rect x="9.5" y="12" width="13" height="6.5" rx="2.5" fill="#19325c"/>
+        <circle cx="13.5" cy="15.2" r="1.4" fill="#f2b705"/>
+        <circle cx="18.5" cy="15.2" r="1.4" fill="#f2b705"/>
+        <path d="M12 21h8" stroke="#1f7a8c" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- 육각 에너지 코인 도형 -->
+      <symbol id="ico-coin" viewBox="0 0 24 24">
+        <polygon points="12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7" fill="#f2b705" stroke="#19325c" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="12,5.5 17.5,8.7 17.5,15.3 12,18.5 6.5,15.3 6.5,8.7" fill="#ffd95a"/>
+        <path d="M13 7.5 9.2 12.6h2.8L11 16.5l3.8-5.1H12Z" fill="#19325c"/>
+      </symbol>
+
+      <!-- 부품 상자 탭 도형 -->
+      <symbol id="ico-parts" viewBox="0 0 24 24">
+        <polygon points="12,3 21,7.5 21,16.5 12,21 3,16.5 3,7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- 홈 캠프 탭 도형 -->
+      <symbol id="ico-home" viewBox="0 0 24 24">
+        <path d="M3 11.5 12 4l9 7.5v8.5a1 1 0 0 1-1 1h-5.5v-5.5h-5V21H4a1 1 0 0 1-1-1Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- 게임 패드 탭 도형 -->
+      <symbol id="ico-game" viewBox="0 0 24 24">
+        <rect x="3" y="7" width="18" height="11" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M8.5 10.5v4m-2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="15.5" cy="11.5" r="1.2" fill="currentColor"/>
+        <circle cx="17.8" cy="13.5" r="1.2" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="showcase">
+    <header class="showcase-head">
+      <h1 class="showcase-title">PhyNIcS 전체 분위기 시안 · 청사진 실험 노트</h1>
+      <p class="showcase-concept">컨셉: 모눈종이 실험 노트에 코발트 청사진 잉크와 시그널 주황을 더한 과학 축제 조립 키트</p>
+    </header>
+
+    <div class="frames">
+      <!-- =====================================================
+           화면 1: 로그인 화면
+           ===================================================== -->
+      <section class="frame-unit" aria-label="1. 로그인 화면 시안">
+        <span class="frame-caption">1. 로그인 화면 (390px)</span>
+        <div class="phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+
+          <!-- 모눈종이 위 연한 물리 공식 워터마크 -->
+          <div class="formula-watermark" aria-hidden="true">
+            <span style="top:18px;left:18px;transform:rotate(-5deg)">F = m · a</span>
+            <span style="top:54px;right:22px;transform:rotate(4deg)">v = s / t</span>
+            <span style="bottom:86px;left:22px;transform:rotate(3deg)">τ = r × F</span>
+            <span style="bottom:44px;right:26px;transform:rotate(-4deg)">E = ½mv²</span>
+          </div>
+
+          <div class="screen-login">
+            <header class="brand">
+              <div class="brand-mark" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 32 32">
+                  <use href="#ico-robot"/>
+                </svg>
+              </div>
+              <h2 class="brand-logo">phy<span class="accent-n">N</span>Ics</h2>
+              <p class="brand-sub">Physics × NIVIS</p>
+            </header>
+
+            <div class="login-card">
+              <div class="segmented" role="tablist" aria-label="계정 선택">
+                <button type="button" class="segmented-btn" role="tab" aria-selected="true" data-mode="signin">로그인</button>
+                <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-mode="signup">가입</button>
+              </div>
+
+              <label class="field">
+                <span class="field-label">닉네임</span>
+                <input class="field-input" type="text" placeholder="탐사대원 이름 (2~10자)" maxlength="10">
+              </label>
+
+              <label class="field">
+                <span class="field-label">비밀번호</span>
+                <input class="field-input" type="password" placeholder="6자 이상 입력">
+              </label>
+
+              <button type="button" class="btn-primary" id="demo-login-submit">로그인</button>
+              <button type="button" class="btn-secondary">비회원으로 시작</button>
+              <p class="login-help">비회원 기록은 이 기기에만 저장되며 나중에 가입으로 이어갈 수 있어요.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           화면 2: 캠프 홈 화면
+           ===================================================== -->
+      <section class="frame-unit" aria-label="2. 캠프 홈 화면 시안">
+        <span class="frame-caption">2. 캠프 홈 화면 (390px)</span>
+        <div class="phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+
+          <div class="screen-home">
+            <!-- 상단 프로필 + 코인 -->
+            <header class="hud">
+              <button type="button" class="profile-pill" aria-label="탐사대원 프로필">
+                <span class="avatar-circle">
+                  <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+                    <use href="#ico-robot"/>
+                  </svg>
+                </span>
+                <span class="profile-meta">
+                  <span class="profile-tag">NIVIS LAB</span>
+                  <span class="profile-name">탐사대원</span>
+                </span>
+              </button>
+
+              <div class="coin-pill" aria-label="보유 코인 1,240">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#ico-coin"/>
+                </svg>
+                <span>코인 1,240</span>
+              </div>
+            </header>
+
+            <!-- 중앙 로봇 캠프 무대 -->
+            <section class="camp-stage" aria-label="로봇 캠프 무대">
+              <div class="camp-banner">
+                <h2 class="camp-title">로봇 캠프</h2>
+                <span class="camp-badge">CAMP · 01</span>
+              </div>
+
+              <div class="camp-scene">
+                <svg class="camp-svg" viewBox="0 0 354 510" preserveAspectRatio="xMidYMid slice" role="img" aria-label="건물 4개와 로봇이 있는 캠프 무대">
+                  <!-- 하늘 모눈 격자 -->
+                  <g stroke="#d2e2f2" stroke-width="1">
+                    <line x1="0" y1="60" x2="354" y2="60"/>
+                    <line x1="0" y1="120" x2="354" y2="120"/>
+                    <line x1="0" y1="180" x2="354" y2="180"/>
+                    <line x1="70" y1="0" x2="70" y2="230"/>
+                    <line x1="177" y1="0" x2="177" y2="230"/>
+                    <line x1="284" y1="0" x2="284" y2="230"/>
+                  </g>
+
+                  <!-- 햇살 원반과 구름 도형 -->
+                  <circle cx="298" cy="54" r="24" fill="#f2b705" stroke="#19325c" stroke-width="2.2"/>
+                  <g fill="#ffffff" stroke="#19325c" stroke-width="2">
+                    <rect x="34" y="42" width="68" height="24" rx="12"/>
+                    <circle cx="58" cy="42" r="12" fill="#ffffff" stroke="none"/>
+                    <path d="M46 42a12 12 0 0 1 24 0" fill="#ffffff" stroke="#19325c" stroke-width="2"/>
+                  </g>
+
+                  <!-- 원경 언덕과 지평선 -->
+                  <path d="M0 222 Q90 198 184 218 T354 212 L354 240 L0 240 Z" fill="#b4dcd1" stroke="#19325c" stroke-width="2"/>
+
+                  <!-- 캠프 트랙 도로 -->
+                  <path d="M36 470 Q92 336 178 334 Q266 332 320 470" fill="none" stroke="#f7f5ee" stroke-width="34" stroke-linecap="round"/>
+                  <path d="M36 470 Q92 336 178 334 Q266 332 320 470" fill="none" stroke="#19325c" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
+
+                  <!-- 건물 자리 1: 왼쪽 위 제작소(Workshop) -->
+                  <g transform="translate(24, 152)">
+                    <rect x="6" y="34" width="88" height="58" rx="8" fill="#ffffff" stroke="#19325c" stroke-width="2.2"/>
+                    <path d="M0 36 14 14h72l14 22Z" fill="#d14315" stroke="#19325c" stroke-width="2.2" stroke-linejoin="round"/>
+                    <rect x="20" y="50" width="24" height="42" rx="4" fill="#eef3f9" stroke="#19325c" stroke-width="2"/>
+                    <rect x="54" y="48" width="28" height="22" rx="4" fill="#f2b705" stroke="#19325c" stroke-width="2"/>
+                    <!-- 톱니 간판 -->
+                    <circle cx="50" cy="14" r="10" fill="#ffffff" stroke="#19325c" stroke-width="2"/>
+                    <circle cx="50" cy="14" r="3.5" fill="#19325c"/>
+                  </g>
+
+                  <!-- 건물 자리 2: 오른쪽 위 관제탑(Beacon Tower) -->
+                  <g transform="translate(238, 128)">
+                    <line x1="44" y1="0" x2="44" y2="24" stroke="#19325c" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="44" cy="0" r="5" fill="#d14315" stroke="#19325c" stroke-width="2"/>
+                    <rect x="20" y="24" width="48" height="24" rx="6" fill="#1f7a8c" stroke="#19325c" stroke-width="2.2"/>
+                    <rect x="30" y="30" width="28" height="10" rx="3" fill="#f2b705" stroke="#19325c" stroke-width="1.8"/>
+                    <polygon points="24,48 64,48 72,114 16,114" fill="#ffffff" stroke="#19325c" stroke-width="2.2" stroke-linejoin="round"/>
+                    <line x1="21" y1="80" x2="67" y2="80" stroke="#19325c" stroke-width="2"/>
+                    <rect x="36" y="88" width="16" height="26" rx="3" fill="#eef3f9" stroke="#19325c" stroke-width="2"/>
+                  </g>
+
+                  <!-- 건물 자리 3: 왼쪽 아래 충전소(Power Dock) -->
+                  <g transform="translate(22, 344)">
+                    <rect x="0" y="16" width="76" height="62" rx="10" fill="#ffffff" stroke="#19325c" stroke-width="2.2"/>
+                    <rect x="8" y="4" width="60" height="16" rx="6" fill="#f2b705" stroke="#19325c" stroke-width="2"/>
+                    <rect x="14" y="30" width="48" height="32" rx="6" fill="#eef3f9" stroke="#19325c" stroke-width="2"/>
+                    <path d="M40 34 32 46h7l-2 11 9-13h-7Z" fill="#d14315" stroke="#19325c" stroke-width="1.4" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- 건물 자리 4: 오른쪽 아래 테스트 패드(Test Pad) -->
+                  <g transform="translate(242, 356)">
+                    <polygon points="8,44 86,44 96,68 0,68" fill="#eef3f9" stroke="#19325c" stroke-width="2.2" stroke-linejoin="round"/>
+                    <rect x="22" y="18" width="52" height="26" rx="6" fill="#1f7a8c" stroke="#19325c" stroke-width="2.2"/>
+                    <line x1="34" y1="31" x2="62" y2="31" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="48" cy="10" r="6" fill="#f2b705" stroke="#19325c" stroke-width="2"/>
+                  </g>
+
+                  <!-- 중앙 로봇 자리: 발판 + 탐사 로봇 -->
+                  <g transform="translate(115, 258)">
+                    <!-- 실험 발판 -->
+                    <ellipse cx="62" cy="112" rx="54" ry="16" fill="#ffffff" stroke="#19325c" stroke-width="2.2"/>
+                    <ellipse cx="62" cy="112" rx="38" ry="9" fill="#d6ece6" stroke="#19325c" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+                    <!-- 로봇 본체 -->
+                    <g class="robot-actor">
+                      <!-- 그림자 -->
+                      <ellipse cx="62" cy="108" rx="24" ry="6" fill="rgba(25,50,92,0.16)"/>
+                      <!-- 안테나 -->
+                      <line x1="62" y1="6" x2="62" y2="20" stroke="#19325c" stroke-width="2.6" stroke-linecap="round"/>
+                      <circle cx="62" cy="6" r="5" fill="#d14315" stroke="#19325c" stroke-width="2"/>
+                      <!-- 머리 -->
+                      <rect x="34" y="20" width="56" height="36" rx="11" fill="#ffffff" stroke="#19325c" stroke-width="2.4"/>
+                      <rect x="42" y="28" width="40" height="18" rx="6" fill="#19325c"/>
+                      <circle cx="53" cy="37" r="3.5" fill="#f2b705"/>
+                      <circle cx="71" cy="37" r="3.5" fill="#f2b705"/>
+                      <!-- 몸통 -->
+                      <rect x="38" y="60" width="48" height="32" rx="9" fill="#1f7a8c" stroke="#19325c" stroke-width="2.4"/>
+                      <rect x="49" y="68" width="26" height="14" rx="4" fill="#f7f5ee" stroke="#19325c" stroke-width="1.8"/>
+                      <circle cx="62" cy="75" r="3.5" fill="#d14315"/>
+                      <!-- 양팔 -->
+                      <rect x="22" y="64" width="12" height="20" rx="5" fill="#f2b705" stroke="#19325c" stroke-width="2"/>
+                      <rect x="90" y="64" width="12" height="20" rx="5" fill="#f2b705" stroke="#19325c" stroke-width="2"/>
+                      <!-- 바퀴 -->
+                      <rect x="42" y="92" width="14" height="14" rx="5" fill="#19325c"/>
+                      <rect x="68" y="92" width="14" height="14" rx="5" fill="#19325c"/>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </section>
+
+            <!-- 하단 탭 3개 -->
+            <nav class="bottom-tabs" aria-label="하단 메뉴">
+              <button type="button" class="tab-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#ico-parts"/>
+                </svg>
+                <span>부품 획득</span>
+              </button>
+
+              <button type="button" class="tab-btn is-home" aria-current="page">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#ico-home"/>
+                </svg>
+                <span>홈</span>
+              </button>
+
+              <button type="button" class="tab-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#ico-game"/>
+                </svg>
+                <span>게임</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           화면 3: 팝업 (프로필 팝업)
+           ===================================================== -->
+      <section class="frame-unit" aria-label="3. 프로필 팝업 시안">
+        <span class="frame-caption">3. 프로필 팝업 (390px)</span>
+        <div class="phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+
+          <!-- 배경으로 깔리는 캠프 홈(흐림 맥락) -->
+          <div class="screen-home" aria-hidden="true">
+            <header class="hud">
+              <div class="profile-pill">
+                <span class="avatar-circle">
+                  <svg width="26" height="26" viewBox="0 0 32 32"><use href="#ico-robot"/></svg>
+                </span>
+                <span class="profile-meta">
+                  <span class="profile-tag">NIVIS LAB</span>
+                  <span class="profile-name">탐사대원</span>
+                </span>
+              </div>
+              <div class="coin-pill">
+                <svg width="22" height="22" viewBox="0 0 24 24"><use href="#ico-coin"/></svg>
+                <span>코인 1,240</span>
+              </div>
+            </header>
+            <section class="camp-stage">
+              <div class="camp-banner">
+                <span class="camp-title">로봇 캠프</span>
+                <span class="camp-badge">CAMP · 01</span>
+              </div>
+              <div class="camp-scene"></div>
+            </section>
+            <nav class="bottom-tabs">
+              <div class="tab-btn"><span>부품 획득</span></div>
+              <div class="tab-btn is-home"><span>홈</span></div>
+              <div class="tab-btn"><span>게임</span></div>
+            </nav>
+          </div>
+
+          <!-- 프로필 팝업 -->
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+            <div class="profile-modal">
+              <div class="modal-header">
+                <h2 class="modal-title" id="profile-modal-title">프로필</h2>
+                <button type="button" class="modal-close" aria-label="닫기">×</button>
+              </div>
+
+              <!-- 왼쪽 위 아바타 + 오른쪽 닉네임 입력 -->
+              <div class="profile-top-row">
+                <div class="avatar-large" aria-label="아바타">
+                  <svg width="50" height="50" viewBox="0 0 32 32" aria-hidden="true">
+                    <use href="#ico-robot"/>
+                  </svg>
+                </div>
+
+                <label class="field">
+                  <span class="field-label">닉네임</span>
+                  <input class="field-input" type="text" value="탐사대원" maxlength="10">
+                </label>
+              </div>
+
+              <!-- 아래 비어 있는 상세 정보 칸 -->
+              <div class="detail-empty-box" aria-label="상세 정보 영역">
+                <span class="detail-empty-hint">상세 정보 칸 (추후 추가 예정)</span>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" class="btn-primary">저장</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // 로그인/가입 탭 전환 동작 확인용 최소 스크립트
+    (function () {
+      var tabs = document.querySelectorAll('.segmented-btn');
+      var submitBtn = document.getElementById('demo-login-submit');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+          tab.setAttribute('aria-selected', 'true');
+          if (submitBtn) {
+            submitBtn.textContent = tab.dataset.mode === 'signup' ? '가입하기' : '로그인';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

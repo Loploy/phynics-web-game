@@ -3,14 +3,14 @@
  * 부품 수량 차감과 완성 로봇 저장이 한 번에 처리되도록 한 키에 모두 저장함
  * 저장 키는 발굴 MVP와 같아 이전 진행의 crates·counts를 그대로 읽음
  *
- * 상태: { run, crates, counts, robots, workbench?, coins?, sale?, idle?, dispatchScores? }
+ * 상태: { run, crates, counts, robots, workbench?, coins?, sale?, idle?, profile? }
  *   run: 진행 중인 부품 얻기. 없으면 null (형식은 acquire-rules.js 참고)
  *   crates: 미개봉 상자. 이전 저장의 { id, label }도 { id }로 읽음
  *   counts: 부품 ID별 보유 수량
  *   robots: 완성 로봇
  *   workbench: 숨김 제작소에서 마지막으로 저장한 조립 상태
  *   idle: 방치 수익의 마지막 정산 시각과 로봇별 소수 잔액
- *   dispatchScores: 로봇 ID → 미션 보상 키(제목) → 최고점
+ *   profile: { name?, avatarRobotId? } 닉네임과 아바타로 고른 완성 로봇 ID
  * 이전 저장의 발굴 진행(pending, depth)은 임시 보관분이라 복원하지 않음
  *
  * 사용처: acquire.js(부품 얻기·상자·수량), game.js(제작·로봇 목록)
@@ -22,8 +22,9 @@
   const grades = window.PhynicsGrades;
   const idleRules = window.PhynicsIdleRules;
   const byId = new Map(parts.map(part => [part.id, part]));
-  const missionKeys = new Set(missions.map(mission => mission.title));
   const mountFits = new Map(assembly.slots.map(slot => [slot.id, slot.fits]));
+  // 닉네임 최대 글자 수. 홈 상단에서 한 줄로 보이는 폭을 기준으로 한 임시값임
+  const profileNameMax = 10;
   let state = { run: null, crates: [], counts: {}, robots: [] };
   let saveFailed = false;
   let stored;
@@ -74,19 +75,14 @@
     return { parts: [...mounted], skin };
   }
 
-  /** 현재 로봇과 유효한 미션에 해당하는 최고점만 복원함. 이전 저장은 기록 없이 시작함. */
-  function restoreDispatchScores(saved, robots) {
+  /** 닉네임과 아바타를 검증함. 아바타는 현재 완성 로봇에 있을 때만 남기고, 둘 다 없으면 undefined */
+  function restoreProfile(saved, robots) {
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return undefined;
-    const records = [];
-    for (const { id } of robots) {
-      if (!Object.hasOwn(saved, id)) continue;
-      const entry = saved[id];
-      if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
-      const scores = Object.entries(entry).filter(([missionKey, score]) => missionKeys.has(missionKey)
-        && Number.isInteger(score) && score >= 0 && score <= missionScoring.maxScore);
-      if (scores.length) records.push([id, Object.fromEntries(scores)]);
-    }
-    return records.length ? Object.fromEntries(records) : undefined;
+    const profile = {};
+    const name = typeof saved.name === "string" ? saved.name.trim().slice(0, profileNameMax) : "";
+    if (name) profile.name = name;
+    if (robots.some(robot => robot.id === saved.avatarRobotId)) profile.avatarRobotId = saved.avatarRobotId;
+    return profile.name || profile.avatarRobotId ? profile : undefined;
   }
 
   /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */
@@ -104,8 +100,8 @@
         && robot.parts.every(pair => Array.isArray(pair) && typeof pair[0] === "string" && byId.has(pair[1])))
         .map(robot => ({ ...robot, name: robot.name ?? "" }));
     }
-    const dispatchScores = restoreDispatchScores(saved?.dispatchScores, next.robots);
-    if (dispatchScores) next.dispatchScores = dispatchScores;
+    const profile = restoreProfile(saved?.profile, next.robots);
+    if (profile) next.profile = profile;
     const workbench = restoreWorkbench(saved?.workbench);
     if (workbench) {
       const source = next.robots.find(robot => robot.id === saved.workbench.sourceRobotId);
@@ -136,29 +132,6 @@
     const count = (previous.counts[id] ?? 0) + 1;
     if (price === undefined || coins < price || !Number.isSafeInteger(count)) return undefined;
     return { ...previous, coins: coins - price, counts: { ...previous.counts, [id]: count } };
-  }
-
-  /** 파견 조합의 기존 최고점. 미도전이면 undefined를 반환함. */
-  function bestDispatchScore(previous, robotId, missionKey) {
-    const records = previous.dispatchScores ?? {};
-    if (!Object.hasOwn(records, robotId)) return undefined;
-    const scores = records[robotId];
-    return Object.hasOwn(scores, missionKey) ? scores[missionKey] : undefined;
-  }
-
-  /** 최고점 상승분의 보상과 기록을 함께 갱신한 상태를 반환함. */
-  function rewardDispatch(previous, robotId, missionKey, score) {
-    if (!missionKeys.has(missionKey) || !previous.robots.some(robot => robot.id === robotId)
-        || !Number.isInteger(score) || score < 0 || score > missionScoring.maxScore) return undefined;
-    const best = bestDispatchScore(previous, robotId, missionKey);
-    if (best !== undefined && score <= best) return { state: previous, reward: 0 };
-    const reward = Math.floor((missionCoinRewards[missionKey] ?? 0) * (score - (best ?? 0)) / missionScoring.maxScore);
-    const coins = (previous.coins ?? 0) + reward;
-    if (!Number.isSafeInteger(coins)) return undefined;
-    const records = previous.dispatchScores ?? {};
-    const scores = Object.hasOwn(records, robotId) ? records[robotId] : {};
-    const dispatchScores = { ...records, [robotId]: { ...scores, [missionKey]: score } };
-    return { state: { ...previous, coins, dispatchScores }, reward };
   }
 
   try {
@@ -251,7 +224,7 @@
   }
 
   window.PhynicsStore = {
-    get: () => state, set, sync, runCampAction, settleIdle, failed: () => saveFailed,
-    restore, restoreWorkbench, shopPrice, purchasePart, bestDispatchScore, rewardDispatch, clear
+    get: () => state, set, sync, profileNameMax, runCampAction, settleIdle, failed: () => saveFailed,
+    restore, restoreWorkbench, shopPrice, purchasePart, clear
   };
 })();

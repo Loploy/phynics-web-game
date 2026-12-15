@@ -11,6 +11,7 @@
   const home = document.querySelector("#home-lab");
   const workshop = window.PhynicsHomeWorkshop;
   const robotsView = window.PhynicsHomeRobots;
+  const profile = window.PhynicsHomeProfile;
   const sale = window.PhynicsHomeSale;
   const store = window.PhynicsStore;
   const idleConfig = window.PhynicsIdleConfig;
@@ -22,13 +23,14 @@
   const acquire = window.PhynicsAcquireScreen.create("camp-acquire", { scene: true });
   const game = document.querySelector("#camp-game");
   const gameTitle = document.querySelector("#camp-game-title");
-  const dispatch = document.querySelector("#camp-dispatch-open");
   const views = {
     workshop, storage: robotsView, market: sale,
     acquire: { open: openAcquisition, close: acquire.close },
     game: { open: openGames, close: closeGames }
   };
   const origin = window.location.origin;
+  // 기본 주소는 바로 게임(캠프)으로 들어감. 개발용 테스트 메뉴는 ?menu=1로만 보임.
+  const testMenu = new URLSearchParams(window.location.search).has("menu");
   // file:// 페이지는 대상 origin을 지정할 수 없으므로 수신 시 창을 함께 검사함.
   const targetOrigin = origin === "null" ? "*" : origin;
   let taps = 0;
@@ -43,8 +45,8 @@
 
   /** 현재 저장에서 캠프에 필요한 값만 읽음. */
   function readCampState() {
-    const { coins, robots } = store.sync();
-    return { coins, robots };
+    const state = store.sync();
+    return { coins: state.coins, robots: state.robots, profile: profile.summary(state) };
   }
 
   /** 접속 중에는 한도 없이 정산하고, 복귀 보상은 캠프가 열릴 때까지 모음. */
@@ -82,7 +84,7 @@
   function openHome() {
     frame = document.createElement("iframe");
     frame.title = "로봇 캠프";
-    frame.src = "lab/home-design/index.html?embedded=1&v=prop1";
+    frame.src = `lab/home-design/index.html?embedded=1${testMenu ? "" : "&game=1"}&v=entry1`;
     const openingFrame = frame;
     frame.addEventListener("load", async () => {
       await idleReady;
@@ -143,15 +145,18 @@
   /** 캠프에서 보낸 건물·하단 탭 진입과 시작 메뉴 복귀를 처리함. */
   function followCampAction(event) {
     if (!frame || event.source !== frame.contentWindow || event.origin !== origin) return;
-    if (view || shop.element.open || event.data?.type !== "home-lab:action") return;
+    if (view || shop.element.open || profile.element.open || event.data?.type !== "home-lab:action") return;
     const { action } = event.data;
     if (Object.hasOwn(views, action)) {
       building = action;
       openView(action);
     } else if (action === "back") {
-      leaveCamp();
+      // 게임 모드에서는 돌아갈 시작 메뉴가 없으므로 캠프에 머무름.
+      if (testMenu) leaveCamp();
     } else if (action === "shop") {
       shop.open();
+    } else if (action === "profile") {
+      profile.open();
     }
   }
 
@@ -196,12 +201,6 @@
     game.hidden = true;
   }
 
-  /** 캠프 위에 기존 미션 목록과 로봇 선택 팝업을 연결함. */
-  function openDispatch() {
-    store.sync();
-    window.PhynicsDispatch.open(dispatch);
-  }
-
   /** 내 로봇에서 선택한 기록을 제작소로 가져옴. */
   function openRobotInWorkshop(event) {
     if (view !== robotsView) return;
@@ -228,15 +227,16 @@
   document.addEventListener("click", countTitleTap);
   window.addEventListener("message", followCampAction);
   home.addEventListener("click", followBuildingAction);
-  dispatch.addEventListener("click", openDispatch);
   robotsView.element.addEventListener("camp:open-robot", openRobotInWorkshop);
   sale.element.addEventListener("camp:sale-complete", updateCampWallet);
   const idleReady = tickIdle(true);
+  if (!testMenu) openHome();
   setInterval(() => tickIdle(), idleConfig.tickMs);
   // 브라우저가 유지한 페이지를 뒤로 가기로 복원하면 끊겼던 구간을 오프라인으로 정산함.
   window.addEventListener("pageshow", event => {
     if (event.persisted) tickIdle(true);
   });
   shop.element.addEventListener("camp:purchase-complete", updateCampWallet);
+  profile.element.addEventListener("camp:profile-saved", updateCampWallet);
   shop.element.addEventListener("close", returnFromShop);
 })();

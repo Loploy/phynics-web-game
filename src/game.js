@@ -38,17 +38,6 @@
   const acquireScreen = document.querySelector("#acquire");
   const minigame = document.querySelector("#minigame");
   const minigameTitle = document.querySelector("#minigame-title");
-  const dispatchList = document.querySelector("#dispatch-list");
-  const dispatchEmpty = document.querySelector("#dispatch-empty");
-  const dispatchDialog = document.querySelector("#dispatch-dialog");
-  const dispatchDialogTitle = document.querySelector("#dispatch-dialog-title");
-  const dispatchNeed = document.querySelector("#dispatch-dialog-need");
-  const dispatchRobots = document.querySelector("#dispatch-robots");
-  const dispatchResult = document.querySelector("#dispatch-result");
-  const dispatchMissions = document.querySelector("#dispatch-missions");
-  const dispatchOpen = document.querySelector("#dispatch-open");
-  const dispatchCount = document.querySelector("#dispatch-count");
-  let dispatchReturn = dispatchOpen;
   const tabButtons = [...document.querySelectorAll("#game-tabs button")];
   let robotSerial = 0;
 
@@ -103,7 +92,6 @@
       window.PhynicsAcquireScreen.enter(() => {}, "");
     } else {
       minigame.hidden = false;
-      renderDispatchList();
       minigameTitle.focus({ preventScroll: true });
     }
     for (const button of tabButtons) {
@@ -202,54 +190,7 @@
     saveRobots(store.get().robots.map(item => item.id === robot.id ? { ...item, name } : item));
   }
 
-  /** 최신 로봇과 최고점을 확인해 점수·보상을 계산하고 팝업에 결과를 표시함. */
-  async function dispatchSaved(robotId, mission, button) {
-    button.disabled = true;
-    try {
-      const lines = await store.runCampAction(state => {
-        const robot = state.robots.find(item => item.id === robotId);
-        if (!robot) return ["파견할 수 없습니다."];
-        const { score, detail } = workshop.evaluateRobot(mission, robot.parts);
-        const result = store.rewardDispatch(state, robot.id, mission.title, score);
-        if (!result) return ["보상을 지급할 수 없습니다."];
-        const saved = result.state === state ? !store.failed() : store.set(result.state);
-        const summary = robot.name + " · " + score + "점 / " + missionScoring.maxScore + "점"
-          + " · +" + result.reward + " 코인" + (saved ? "" : " · 이 탭에만 유지");
-        return [summary, ...detail];
-      });
-      if (dispatchDialog.open && button.isConnected) {
-        dispatchResult.hidden = false;
-        dispatchResult.textContent = lines.join("\n");
-      }
-      refreshDispatchBests(store.get());
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  /** 미션 카드를 눌렀을 때 로봇 선택 팝업을 엶 */
-  function openDispatchDialog(mission) {
-    const robots = store.sync().robots;
-    dispatchDialogTitle.textContent = mission.title;
-    // 상세 설명과 최대 코인은 balance-config.js의 missionDescriptions, missionCoinRewards에서 가져옴
-    const description = document.querySelector("#dispatch-dialog-desc");
-    description.textContent = missionDescriptions[mission.title] ?? "";
-    description.hidden = !description.textContent;
-    dispatchNeed.textContent = "필요: " + mission.checks.map(check => check.label).join(" · ") +
-      "\n최대 보상: " + (missionCoinRewards[mission.title] ?? 0) + "코인";
-    dispatchResult.hidden = true;
-    dispatchEmpty.hidden = robots.length > 0;
-    dispatchRobots.replaceChildren(...robots.map(robot => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = robot.name;
-      button.addEventListener("click", () => dispatchSaved(robot.id, mission, button));
-      return button;
-    }));
-    dispatchDialog.showModal();
-  }
-
-  /** 로봇 한 줄을 만듦: 이름·부품 요약·불러오기·이름 변경·삭제 (파견은 미니게임 탭에서 함) */
+  /** 로봇 한 줄을 만듦: 이름·부품 요약·불러오기·이름 변경·삭제 */
   function robotEntry(robot) {
     const entry = document.createElement("div");
     const name = document.createElement("strong");
@@ -282,58 +223,6 @@
     row.append(load, rename, remove);
     entry.append(name, summary, row);
     return entry;
-  }
-
-  /** 파견 카드를 기억하고 기존 미션 목록을 엶 */
-  function openDispatchMissions(opener) {
-    dispatchReturn = opener;
-    store.sync();
-    renderDispatchList();
-    dispatchMissions.showModal();
-  }
-
-  /** 일반 게임의 파견 카드에서 미션 목록을 엶 */
-  function openGameDispatch() {
-    openDispatchMissions(dispatchOpen);
-  }
-
-  /** 미션 목록을 닫으면 진입한 파견 카드로 초점을 돌려줌 */
-  function focusDispatchCard() {
-    dispatchReturn.focus();
-  }
-
-  /** 제작한 로봇의 저장 최고점 중 미션별로 가장 높은 값을 카드에 표시함. */
-  function refreshDispatchBests(state) {
-    for (const badge of dispatchList.querySelectorAll("[data-mission-key]")) {
-      let best = -1;
-      for (const robot of state.robots) {
-        const score = store.bestDispatchScore(state, robot.id, badge.dataset.missionKey);
-        best = Math.max(best, score ?? -1);
-      }
-      badge.textContent = best >= 0 ? "최고 " + best + "점" : "미도전";
-    }
-  }
-
-  /** 파견 미션 카드 목록에 이름, 필요한 능력, 저장된 최고점을 표시함. */
-  function renderDispatchList() {
-    dispatchCount.textContent = "미션 " + missions.length + "개";
-    dispatchList.replaceChildren(...missions.map(mission => {
-      const card = document.createElement("button");
-      const title = document.createElement("strong");
-      const need = document.createElement("small");
-      const best = document.createElement("span");
-      card.type = "button";
-      card.className = "dispatch-card";
-      card.setAttribute("aria-haspopup", "dialog");
-      title.textContent = mission.title;
-      need.textContent = mission.checks.map(check => check.label).join(" · ");
-      best.className = "dispatch-best";
-      best.dataset.missionKey = mission.title;
-      card.append(title, need, best);
-      card.addEventListener("click", () => openDispatchDialog(mission));
-      return card;
-    }));
-    refreshDispatchBests(store.get());
   }
 
   /** 내 로봇 목록을 다시 그림 */
@@ -381,9 +270,6 @@
   });
   robotsButton.addEventListener("click", openRobotList);
   robotList.addEventListener("close", () => robotsButton.focus());
-  dispatchOpen.addEventListener("click", openGameDispatch);
-  dispatchMissions.addEventListener("close", focusDispatchCard);
-  window.PhynicsDispatch = { open: openDispatchMissions };
   // 장착이 바뀌면 부품 선택 팝업이 닫히므로 그때 제작 버튼 상태를 갱신함.
   document.querySelector("#part-picker").addEventListener("close", refreshActions);
 })();

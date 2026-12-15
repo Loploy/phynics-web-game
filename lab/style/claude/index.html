@@ -1,0 +1,167 @@
+<!doctype html>
+<!--
+  컨셉: 블루프린트 실험노트. 짙은 남색 설계도 위에 크림색 종이 카드와 주황 형광펜 강조
+  팔레트
+    --ink-blue   #0f1f3a  배경(설계도 남색)
+    --grid       #25406b  모눈 선
+    --paper      #f6efdc  카드·팝업 종이색
+    --paper-ink  #1d2433  종이 위 글자
+    --accent     #ff9a3c  주 강조(주황 형광펜)
+    --mint       #5fd6b0  보조 강조(성공·활성)
+    --muted      #9fb2d3  남색 위 보조 글자
+    --danger     #ff7a6b  경고
+  글꼴 크기: 제목 28/22, 본문 16, 보조 13, 입력칸 16 이상, 터치 영역 44px 이상
+  모서리·그림자: 카드 14px, 버튼 12px, 종이 카드는 아래로 4px 딱딱한 그림자(blur 없음)로 인쇄물 느낌
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스타일 시안 · Claude · 블루프린트 실험노트</title>
+<style>
+:root {
+  --ink-blue: #0f1f3a; --grid: #25406b; --paper: #f6efdc; --paper-ink: #1d2433;
+  --accent: #ff9a3c; --mint: #5fd6b0; --muted: #9fb2d3; --danger: #ff7a6b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 12px 40px; background: #060c18; color: #fff; font: 16px/1.4 system-ui, "Noto Sans KR", sans-serif; }
+h1 { margin: 0 0 16px; text-align: center; font-size: 15px; color: var(--muted); font-weight: 600; }
+.sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+/* 폰 프레임: 390x780 고정 */
+.phone {
+  position: relative; inline-size: 390px; block-size: 780px; overflow: hidden; border-radius: 28px; border: 2px solid #1c2c4a;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    radial-gradient(circle at 50% 0, #17305c, var(--ink-blue) 70%);
+  background-blend-mode: soft-light, soft-light, normal;
+}
+.label { position: absolute; top: 8px; right: 12px; z-index: 5; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+button { font: inherit; cursor: pointer; }
+.btn {
+  min-block-size: 48px; padding: 0 20px; border: 2px solid var(--paper-ink); border-radius: 12px;
+  background: var(--accent); color: var(--paper-ink); font-weight: 800; box-shadow: 0 4px 0 var(--paper-ink);
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--paper-ink); }
+.btn.ghost { background: var(--paper); }
+.paper {
+  background: var(--paper); color: var(--paper-ink); border-radius: 14px; border: 2px solid var(--paper-ink);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .45);
+}
+/* 종이 위쪽의 마스킹 테이프 장식 */
+.tape { position: absolute; inset-block-start: -11px; inset-inline-start: 50%; inline-size: 84px; block-size: 22px; translate: -50% 0; rotate: -2deg; background: rgba(255, 154, 60, .8); }
+input {
+  inline-size: 100%; min-block-size: 48px; padding: 0 12px; border: 2px solid var(--paper-ink); border-radius: 10px;
+  background: #fffaf0; color: var(--paper-ink); font: inherit; font-size: 16px;
+}
+label span { display: block; margin-block-end: 4px; font-size: 13px; font-weight: 700; }
+
+/* 1. 로그인 */
+.login { padding: 64px 22px 22px; display: grid; gap: 22px; align-content: start; }
+.logo { text-align: center; }
+.logo b { display: block; font-size: 46px; letter-spacing: .02em; font-weight: 800; }
+.logo b i { font-style: normal; color: var(--accent); }
+.logo small { color: var(--muted); letter-spacing: .16em; }
+.formula { position: absolute; color: rgba(159, 178, 211, .35); font: italic 18px Georgia, serif; }
+.card { position: relative; padding: 22px 16px 16px; display: grid; gap: 12px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--paper-ink); border-radius: 10px; overflow: hidden; }
+.tabs button { min-block-size: 44px; border: 0; background: transparent; font-weight: 700; color: var(--paper-ink); }
+.tabs button[aria-selected="true"] { background: var(--paper-ink); color: var(--paper); }
+.note { margin: 0; text-align: center; font-size: 13px; color: #55607a; }
+
+/* 2. 캠프 */
+.camp { display: grid; grid-template-rows: auto 1fr auto; block-size: 100%; padding: 16px; gap: 12px; }
+.top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.profile { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 40px; }
+.avatar { inline-size: 46px; block-size: 46px; border-radius: 50%; background: var(--ink-blue); display: grid; place-items: center; }
+.profile small { display: block; color: #6a738a; font-size: 11px; line-height: 1; }
+.profile strong { font-size: 17px; }
+.coin { display: flex; align-items: center; gap: 8px; padding: 0 14px; min-block-size: 44px; border-radius: 40px; font-weight: 800; }
+.coin i { inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper-ink); }
+.stage { position: relative; border-radius: 18px; border: 2px dashed var(--muted); background: rgba(15, 31, 58, .5); overflow: hidden; }
+.stage h2 { position: absolute; inset: 12px auto auto 14px; margin: 0; font-size: 24px; }
+.ground { position: absolute; inset: auto 0 0 0; block-size: 34%; background: repeating-linear-gradient(90deg, #1b3157 0 22px, #203a66 22px 44px); border-top: 2px solid var(--muted); }
+.b { position: absolute; display: grid; place-items: end center; padding-block-end: 6px; inline-size: 92px; block-size: 84px; border-radius: 10px 10px 4px 4px; font-size: 13px; font-weight: 800; }
+.b::before { content: ""; position: absolute; inset: -14px 8px auto; block-size: 18px; background: var(--accent); border: 2px solid var(--paper-ink); border-radius: 8px 8px 0 0; }
+.robot { position: absolute; inset: auto auto 22% 50%; translate: -50% 0; }
+.tabbar { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; align-items: end; }
+.tabbar button { min-block-size: 56px; padding: 0 6px; border-radius: 14px; font-weight: 800; white-space: nowrap; }
+.tabbar .home { min-block-size: 70px; background: var(--accent); }
+
+/* 3. 프로필 팝업 */
+.dim { position: absolute; inset: 0; background: rgba(6, 12, 24, .62); z-index: 1; }
+.popup { position: absolute; z-index: 2; inset: 90px 16px auto; padding: 18px 16px 16px; display: grid; gap: 14px; }
+.popup header { display: flex; justify-content: space-between; align-items: center; }
+.popup h2 { margin: 0; font-size: 22px; }
+.close { inline-size: 44px; block-size: 44px; border: 2px solid var(--paper-ink); border-radius: 10px; background: transparent; font-size: 22px; }
+.who { display: flex; gap: 12px; align-items: end; }
+.who .avatar { inline-size: 88px; block-size: 88px; flex: none; border-radius: 20px; border: 2px solid var(--paper-ink); }
+.who label { flex: 1; }
+.detail { min-block-size: 140px; border: 2px dashed #9aa3b8; border-radius: 10px; display: grid; place-items: center; color: #8b93a8; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Claude 시안 · 블루프린트 실험노트</h1>
+<div class="sheet">
+
+  <!-- 1. 로그인 -->
+  <section class="phone" aria-label="로그인 화면">
+    <span class="label">1 / 로그인</span>
+    <span class="formula" style="top:70px;left:24px">F = ma</span>
+    <span class="formula" style="top:150px;right:26px">E = ½kx²</span>
+    <span class="formula" style="bottom:120px;left:30px">v = v₀ + at</span>
+    <div class="login">
+      <div class="logo"><b>phy<i>N</i>Ics</b><small>PHYSICS × NIVIS</small></div>
+      <div class="card paper"><span class="tape"></span>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true">로그인</button><button role="tab" aria-selected="false">가입</button></div>
+        <label><span>닉네임</span><input placeholder="한글·영문·숫자 2~10자"></label>
+        <label><span>비밀번호</span><input type="password" placeholder="6자 이상"></label>
+        <button class="btn">로그인</button>
+        <button class="btn ghost">비회원으로 시작</button>
+        <p class="note">비회원은 이 기기에만 저장돼요</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 캠프 홈 -->
+  <section class="phone" aria-label="캠프 홈 화면">
+    <span class="label">2 / 캠프 홈</span>
+    <div class="camp">
+      <div class="top">
+        <div class="profile paper"><span class="avatar"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f6efdc" stroke-width="2"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/></svg></span><span><small>PhyNIcs</small><strong>탐사대원</strong></span></div>
+        <div class="coin paper"><i></i>1,240</div>
+      </div>
+      <div class="stage">
+        <h2>로봇 캠프</h2>
+        <div class="ground"></div>
+        <div class="b paper" style="left:18px;top:150px">제작소</div>
+        <div class="b paper" style="right:18px;top:150px">상점</div>
+        <div class="b paper" style="left:18px;top:300px">보관함</div>
+        <div class="b paper" style="right:18px;top:300px">매장</div>
+        <svg class="robot" width="70" height="84" viewBox="0 0 70 84" fill="none" stroke="#f6efdc" stroke-width="4" stroke-linecap="round"><rect x="14" y="22" width="42" height="32" rx="8" fill="#ff9a3c" stroke="#1d2433"/><rect x="22" y="2" width="26" height="18" rx="6" fill="#f6efdc" stroke="#1d2433"/><circle cx="30" cy="11" r="2" fill="#1d2433"/><circle cx="40" cy="11" r="2" fill="#1d2433"/><path d="M14 30L4 44M56 30l10 14M26 54v22M44 54v22" stroke="#f6efdc"/></svg>
+      </div>
+      <nav class="tabbar" aria-label="하단 탭">
+        <button class="btn ghost">부품 획득</button><button class="btn home">홈</button><button class="btn ghost">게임</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 3. 프로필 팝업 -->
+  <section class="phone" aria-label="프로필 팝업">
+    <span class="label">3 / 프로필 팝업</span>
+    <div class="camp" style="opacity:.6"><div class="top"><div class="profile paper"><span class="avatar"></span><span><small>PhyNIcs</small><strong>탐사대원</strong></span></div><div class="coin paper"><i></i>1,240</div></div><div class="stage"></div></div>
+    <div class="dim"></div>
+    <div class="popup paper"><span class="tape"></span>
+      <header><h2>프로필</h2><button class="close" aria-label="닫기">×</button></header>
+      <div class="who">
+        <span class="avatar"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#f6efdc" stroke-width="1.8"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/></svg></span>
+        <label><span>닉네임</span><input value="탐사대원"></label>
+      </div>
+      <div class="detail">상세 정보 (준비 중)</div>
+      <button class="btn">저장</button>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

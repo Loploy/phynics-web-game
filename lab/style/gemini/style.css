@@ -1,0 +1,657 @@
+/*
+ * PhyNIcS 전체 분위기 시안 스타일시트
+ * 컨셉: 모눈종이 실험 노트 + 코발트 청사진 잉크 + 축제 시그널 주황
+ * 기준: 폭 390px 세로 폰 프레임, 외부 폰트·이미지·라이브러리 미사용
+ */
+
+:root {
+  /* 팔레트 */
+  --bg-desk: #e5ebf2;         /* 시안 전시 바탕: 연한 제도판 회청색 */
+  --paper: #f7f5ee;           /* 실험 노트 바탕: 따뜻한 미색 모눈종이 */
+  --surface: #ffffff;         /* 카드·입력칸: 순백 종이 */
+  --surface-tint: #eef3f9;    /* 보조 칸: 연한 청사진 하늘색 */
+  --grid-line: #dce4ee;       /* 모눈종이 격자선 */
+  --ink: #19325c;             /* 주 글자·테두리: 코발트 잉크 네이비 */
+  --ink-muted: #4a5d7a;       /* 보조 글자: 슬레이트 블루 */
+  --accent: #d14315;          /* 주 강조색: 시그널 코랄 오렌지 (로고 N, 주 버튼, 홈 강조) */
+  --accent-press: #a9320c;    /* 주 강조색 눌림 */
+  --amber: #f2b705;           /* 보조 강조색: 전압 앰버 (코인, 신호등) */
+  --teal: #1f7a8c;            /* 보조 강조색: 실험실 틸 (건물 지붕, 로봇 포인트) */
+  --mint-pad: #d6ece6;        /* 캠프 무대 잔디·실험 패드 */
+
+  /* 글꼴 크기 규칙 */
+  --fs-logo: 36px;            /* 로고 phyNIcs */
+  --fs-title: 20px;           /* 화면·팝업 제목 */
+  --fs-body: 16px;            /* 기본 본문 및 입력칸(16px 이상 필수) */
+  --fs-label: 14px;           /* 라벨·탭 이름 */
+  --fs-caption: 13px;         /* 안내 문구·보조 설명 */
+
+  /* 모서리·그림자 규칙 */
+  --radius-phone: 36px;
+  --radius-card: 18px;
+  --radius-btn: 14px;
+  --radius-input: 12px;
+  --border-ink: 2px solid var(--ink);
+  --shadow-hard: 0 4px 0 var(--ink);
+  --shadow-soft: 0 14px 32px rgba(25, 50, 92, 0.14);
+
+  /* 글꼴 (로컬 시스템 글꼴만 사용) */
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-desk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 시안 전체 갤러리 레이아웃 */
+.showcase {
+  min-height: 100vh;
+  padding: 28px 20px 48px;
+  background-image:
+    linear-gradient(to right, rgba(25, 50, 92, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 50, 92, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.showcase-head {
+  max-width: 1240px;
+  margin: 0 auto 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid rgba(25, 50, 92, 0.16);
+}
+
+.showcase-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.showcase-concept {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.frames {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px 24px;
+}
+
+.frame-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.frame-caption {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* 폭 390px 모바일 폰 프레임 */
+.phone {
+  width: 390px;
+  height: 780px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-phone);
+  box-shadow: var(--shadow-soft), 0 8px 0 var(--ink);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 상단 노치/상태 바 느낌의 단순 장식 */
+.phone-notch {
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-notch::before {
+  content: "";
+  width: 72px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(25, 50, 92, 0.18);
+}
+
+/* 배경 물리 공식 워터마크 */
+.formula-watermark {
+  position: absolute;
+  inset: 28px 16px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(25, 50, 92, 0.08);
+  user-select: none;
+  overflow: hidden;
+}
+
+.formula-watermark span {
+  position: absolute;
+}
+
+/* 공통 버튼·입력 기본 규칙 (터치 영역 44px 이상) */
+button,
+input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   1. 로그인 화면
+   ========================================================= */
+.screen-login {
+  position: relative;
+  flex: 1;
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.brand {
+  text-align: center;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.brand-logo {
+  margin: 0;
+  font-size: var(--fs-logo);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.brand-logo .accent-n {
+  color: var(--accent);
+}
+
+.brand-sub {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 0.04em;
+}
+
+.login-card {
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-tint);
+  border: var(--border-ink);
+  border-radius: var(--radius-btn);
+}
+
+.segmented-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.segmented-btn[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: var(--fs-label);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: var(--fs-body); /* 16px 이상 */
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-input);
+}
+
+.field-input::placeholder {
+  color: #6b7d99;
+  font-weight: 500;
+}
+
+.btn-primary {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 4px;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 17px;
+  font-weight: 800;
+  border: var(--border-ink);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-hard);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.btn-secondary {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  background: var(--surface-tint);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  border: var(--border-ink);
+  border-radius: var(--radius-btn);
+}
+
+.login-help {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* =========================================================
+   2. 캠프 홈 화면
+   ========================================================= */
+.screen-home {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 16px 14px;
+  gap: 10px;
+}
+
+/* 상단 HUD: 프로필 + 코인 */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 2;
+}
+
+.profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 14px 4px 5px;
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
+  text-align: left;
+}
+
+.avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--mint-pad);
+  border: var(--border-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.profile-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--teal);
+  font-family: var(--font-mono);
+}
+
+.profile-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* 중앙: 로봇 캠프 무대 */
+.camp-stage {
+  position: relative;
+  flex: 1;
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: 24px;
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.camp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 6px;
+  border-bottom: 1.5px dashed var(--grid-line);
+  background: rgba(247, 245, 238, 0.75);
+}
+
+.camp-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.camp-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal);
+  background: var(--mint-pad);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.camp-scene {
+  position: relative;
+  flex: 1;
+  background:
+    linear-gradient(to bottom, #eaf3fa 0%, #eaf3fa 44%, var(--mint-pad) 44%, #c4e3da 100%);
+  overflow: hidden;
+}
+
+.camp-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 로봇 안테나/부유 미세 움직임 */
+@keyframes robot-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.robot-actor {
+  animation: robot-idle 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-actor {
+    animation: none;
+  }
+}
+
+/* 하단 탭 3개: 부품 획득 / 홈(강조) / 게임 */
+.bottom-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 8px;
+  padding-top: 2px;
+  z-index: 2;
+}
+
+.tab-btn {
+  min-height: 58px;
+  padding: 7px 6px;
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.tab-btn.is-home {
+  min-height: 68px;
+  background: var(--accent);
+  color: var(--surface);
+  box-shadow: var(--shadow-hard);
+  transform: translateY(-3px);
+}
+
+/* =========================================================
+   3. 팝업 화면 (배경 캠프 + 프로필 팝업)
+   ========================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(25, 50, 92, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.profile-modal {
+  width: 100%;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.modal-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: var(--border-ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* 왼쪽 위 아바타 + 오른쪽 닉네임 입력 */
+.profile-top-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-large {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: var(--mint-pad);
+  border: var(--border-ink);
+  box-shadow: 0 3px 0 var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+.profile-top-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 아래 비어 있는 상세 정보 칸 */
+.detail-empty-box {
+  min-height: 150px;
+  border-radius: 16px;
+  border: 2px dashed rgba(25, 50, 92, 0.35);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-empty-hint {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 좁은 화면(시안 뷰어 자체를 폰에서 볼 때) 대응 */
+@media (max-width: 430px) {
+  .showcase {
+    padding: 16px 8px 32px;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 390px;
+  }
+}

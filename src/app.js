@@ -12,18 +12,6 @@
   const options = document.querySelector("#part-options");
   const announcement = document.querySelector("#announcement");
 
-  const missionTitle = document.querySelector("#mission-title");
-  const missionCondition = document.querySelector("#mission-condition");
-  const missionResult = document.querySelector("#mission-result");
-  const coinBalance = document.querySelector("#coins");
-  const dispatch = document.querySelector("#dispatch");
-  const changeMission = document.querySelector("#change-mission");
-  const missionPicker = document.querySelector("#mission-picker");
-  const missionOptions = document.querySelector("#mission-options");
-  let missionIndex = 0;
-  let coins = 0;
-  let dispatched = false;
-
   let view;
   let motionPlayer;
   // 통합 게임에서 부품 목록을 보유 수량으로 제한할 때 사용하는 규칙. 테스트 화면은 null이라 전체 부품을 씀.
@@ -150,7 +138,7 @@
 
   /**
    * 시작 화면에서 조립 화면으로 이동하고 3D 캔버스를 표시함
-   * @param {"test"|"game"} mode test는 미션 파견 테스트, game은 통합 게임 작업실
+   * @param {"test"|"game"} mode test는 모델 테스트, game은 통합 게임 작업실
    */
   function enterWorkshop(mode) {
     document.body.dataset.mode = mode;
@@ -323,93 +311,11 @@
     returnFocus?.focus();
   }
 
-  /** 미션 정보를 표시하고 새 파견을 열어 둠. */
-  function showMission() {
-    const mission = missions[missionIndex];
-    missionTitle.textContent = mission.title;
-    missionCondition.textContent = mission.checks.map(check => check.label).join(" · ");
-    missionResult.hidden = true;
-    missionResult.textContent = "";
-    dispatched = false;
-    dispatch.disabled = false;
-  }
-
-  /** 전체 미션을 표시하고 현재 선택을 목록에 반영함. */
-  function openMissionPicker() {
-    missionOptions.replaceChildren();
-    let current;
-    missions.forEach((mission, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = mission.title;
-      button.setAttribute("aria-pressed", String(index === missionIndex));
-      button.addEventListener("click", () => {
-        // 같은 미션을 다시 눌러도 이미 받은 파견 보상은 유지함.
-        if (missionIndex !== index) {
-          missionIndex = index;
-          showMission();
-        }
-        missionPicker.close();
-      });
-      if (index === missionIndex) current = button;
-      missionOptions.append(button);
-    });
-    missionPicker.showModal();
-    current?.focus();
-  }
-
-  /** 팔 조건은 조립된 양쪽 중 어느 쪽에서든 충족할 수 있음. */
-  function matchesPart(slot, ids, parts = equipped) {
-    return ids.includes(parts.get(slot))
-      || (slot === "left-shoulder" && ids.includes(parts.get("right-shoulder")));
-  }
-
-  /** 장착 상태와 미션 조건을 비교해 항목별 점수와 감점을 계산함. */
-  function evaluateMission(mission, parts = equipped) {
-    let score = 0;
-    const detail = [];
-    for (const check of mission.checks) {
-      const matchedPart = matchesPart(check.slot, check.parts, parts);
-      const matchedHead = check.headAlternative && parts.get("neck") === check.headAlternative;
-      const points = matchedPart || matchedHead ? check.points : 0;
-      score += points;
-      detail.push(check.label + " +" + points + "/" + check.points);
-    }
-    for (const penalty of mission.penalties ?? []) {
-      if (!matchesPart(penalty.slot, penalty.parts, parts)) continue;
-      score -= penalty.points;
-      detail.push(penalty.label + " −" + penalty.points);
-    }
-    if (!parts.has("neck")) {
-      score -= missionScoring.noHeadPenalty;
-      detail.push("머리 미장착 · 시야 확보 어려움 −" + missionScoring.noHeadPenalty);
-    }
-    return { score: Math.max(0, Math.min(missionScoring.maxScore, score)), detail };
-  }
-
-  /** 점수 비율만큼 코인을 지급하고 항목별 판정 결과를 표시함. */
-  function dispatchRobot() {
-    if (dispatched) return;
-    const mission = missions[missionIndex];
-    const { score, detail } = evaluateMission(mission);
-    const reward = Math.floor(missionCoinRewards[mission.title] * score / missionScoring.maxScore);
-    coins += reward;
-    dispatched = true;
-    dispatch.disabled = true;
-    coinBalance.textContent = String(coins);
-    missionResult.hidden = false;
-    missionResult.textContent = [score + "점 / " + missionScoring.maxScore + "점 · +" + reward + " 코인", ...detail].join("\n");
-  }
-
-  showMission();
-  changeMission.addEventListener("click", openMissionPicker);
-  missionPicker.addEventListener("close", () => changeMission.focus());
-  dispatch.addEventListener("click", dispatchRobot);
   slots.forEach(addSlotButton);
   refreshAssembly();
   inventory.addEventListener("click", openInventory);
   // 팝업 안쪽에서 시작한 드래그나 팝업 여백 클릭으로는 닫히지 않음.
-  for (const dialog of [picker, missionPicker, posePanel]) {
+  for (const dialog of [picker, posePanel]) {
     const isBackdrop = event => {
       const rect = dialog.getBoundingClientRect();
       return event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right
@@ -459,8 +365,6 @@
       equipped.clear();
       refreshAssembly();
     },
-    /** 저장된 로봇의 부품 목록([[장착 위치, 부품 ID]...])으로 미션 점수를 계산함. 작업대 상태는 바꾸지 않음 */
-    evaluateRobot: (mission, pairs) => evaluateMission(mission, new Map(pairs)),
     /** 부품 목록 제한이 바뀐 뒤 슬롯 표시를 갱신함 */
     refresh: refreshAssembly,
   };

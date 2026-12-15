@@ -460,3 +460,11 @@ body[data-mode="game"] #acquire #acquire-collect {
   color: #f3efdc;
   box-shadow: 0 5px 0 #0d2019;
 }
+
+/* 뽑은 직후 부품: 카드 틀 없이 부품 그림과 이름만. 보관함 카드는 그대로 */
+:is(#acquire, #acquire-crate-picker, #camp-acquire, #camp-acquire-crate-picker) .acquire-part-card.is-drawn {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.acquire-part-card.is-drawn small { display: none; }

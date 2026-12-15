@@ -536,27 +536,6 @@
 .camp-game-label small { flex-basis: 100%; font-size: 12px; color: var(--camp-muted); }
 .camp-game-label > span { color: var(--camp-orange); font-size: 23px; line-height: 1; }
 
-body:has(#camp-game:not([hidden])) :is(#dispatch-missions, #dispatch-dialog) {
-  border-color: #829989;
-  background: #20382e;
-  color: #f5ead2;
-}
-
-/* 캠프 위의 파견 팝업은 목록만 스크롤해 닫기 버튼을 노출함. */
-body:has(#camp-game:not([hidden])) #dispatch-list,
-body:has(#camp-game:not([hidden])) :is(#dispatch-robots, #dispatch-result) {
-  max-height: min(27dvh, 210px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 4px;
-}
-
-body:has(#camp-game:not([hidden])) #dispatch-list { max-height: min(56dvh, 425px); }
-body:has(#camp-game:not([hidden])) :is(#dispatch-missions, #dispatch-dialog) button {
-  min-width: 44px;
-  min-height: 44px;
-}
-
 @media (max-height: 690px) {
   .camp-building-view { gap: 6px; }
   #camp-robot-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -580,3 +559,46 @@ body:has(#camp-game:not([hidden])) :is(#dispatch-missions, #dispatch-dialog) but
 .camp-pair-thumb img:last-child { transform: scaleX(-1); }
 #camp-robot-parts .camp-pair-thumb { width: 34px; height: 34px; }
 #camp-robot-parts .camp-pair-thumb img { width: auto; height: 100%; }
+
+/* 프로필 팝업: 위에 아바타(왼쪽)와 닉네임(오른쪽), 아래에 상세 정보 영역 */
+#camp-profile { overflow: auto; }
+#camp-profile[open] { display: flex; flex-direction: column; gap: 10px; }
+#camp-profile .camp-building-header h2 { margin: 0; }
+#camp-profile .camp-building-header form { margin-inline-start: auto; }
+#camp-profile .camp-building-header button { width: 44px; padding: 0; font-size: 21px; }
+.camp-profile-body { display: grid; gap: 12px; }
+.camp-profile-top { display: flex; align-items: center; gap: 12px; }
+.camp-dialog .camp-profile-avatar {
+  flex: none; width: 88px; height: 88px; padding: 6px; display: grid; place-items: center;
+  border-radius: 20px; background: radial-gradient(circle at 32% 18%, #62896d, #284d3b 75%);
+}
+.camp-profile-avatar canvas { display: block; width: 76px; height: 76px; }
+.camp-profile-avatar svg { width: 44px; height: 44px; fill: none; stroke: currentColor; }
+.camp-profile-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.camp-profile-name span { color: var(--camp-muted); font-size: 12px; font-weight: 750; }
+.camp-dialog .camp-profile-name input {
+  width: 100%; min-height: 44px; padding-inline: 10px; border: 1px solid var(--camp-line);
+  border-radius: 8px; background: var(--camp-ground); color: var(--camp-ink); font: inherit; font-size: 17px; font-weight: 750;
+}
+#camp-profile-picker-empty { margin: 0; padding: 14px; border: 1px dashed var(--camp-line); border-radius: 8px; }
+#camp-profile-picker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#camp-profile-picker-grid button { min-height: 44px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#camp-profile-picker-grid button[aria-pressed="true"] { border-color: #f5c28d; }
+/* 상세 정보 영역은 내용이 없어도 자리가 보이도록 점선 틀만 둠 */
+.camp-profile-detail { min-height: 140px; border: 1px dashed var(--camp-line); border-radius: 8px; }
+.camp-profile-status { margin: 0; min-height: 1.2em; color: var(--camp-muted); font-size: 13px; }
+
+/* 프로필 팝업의 계정(가입·로그인) 영역 */
+.camp-account { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--camp-line); border-radius: 8px; }
+.camp-account h3 { margin: 0; font-size: 14px; }
+.camp-dialog .camp-account-form { display: grid; justify-content: stretch; gap: 8px; }
+.camp-account-form label { display: grid; gap: 4px; }
+.camp-account-form label span { color: var(--camp-muted); font-size: 12px; font-weight: 750; }
+.camp-dialog .camp-account-form input {
+  width: 100%; min-height: 44px; padding-inline: 10px; border: 1px solid var(--camp-line);
+  border-radius: 8px; background: var(--camp-ground); color: var(--camp-ink); font: inherit; font-size: 16px;
+}
+.camp-account-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.camp-account-note { margin: 0; color: var(--camp-muted); font-size: 12px; }
+.camp-account-user { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.camp-account-user p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

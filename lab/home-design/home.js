@@ -215,9 +215,30 @@
     wallet.setAttribute("aria-label", `코인 ${coins}개`);
   }
 
+  /**
+   * 부모가 보낸 닉네임과 아바타를 프로필 영역에 표시함
+   * 아바타는 부모가 로봇 전체 모습을 렌더해 만든 PNG 데이터 주소임
+   * 값이 없으면 기본 이름과 로봇 아이콘을 유지함
+   */
+  function updateProfile(profile) {
+    const name = typeof profile?.name === "string" && profile.name ? profile.name : "탐사대원";
+    document.querySelector(".profile-name strong").textContent = name;
+    const avatar = document.querySelector(".avatar");
+    const src = typeof profile?.avatar === "string" && profile.avatar.startsWith("data:image/png;base64,") ? profile.avatar : "";
+    if (!src) {
+      avatar.replaceChildren(icon("#i-robot"));
+      return;
+    }
+    const image = document.createElement("img");
+    image.src = src;
+    image.alt = "";
+    avatar.replaceChildren(image);
+  }
+
   /** 저장 상태에 맞춰 연결 캠프의 보유 로봇과 제작소 안내를 갱신함. */
   function refreshCampState(state, emergeId) {
     updateWallet(state?.coins);
+    updateProfile(state?.profile);
     const robots = campRobots(state?.robots);
     const shown = Math.min(robots.length, campPatrol.maxRobots);
     const remaining = robots.length - shown;
@@ -462,12 +483,22 @@
     });
     if (embedded) {
       const back = document.querySelector(".lab-back");
-      back.addEventListener("click", event => {
-        event.preventDefault();
-        requestNavigation("back");
-      });
-      back.focus({ preventScroll: true });
+      // 게임 모드(game=1)에는 돌아갈 메뉴가 없으므로 뒤로가기 화살표를 숨김.
+      if (new URLSearchParams(location.search).get("game") === "1") {
+        back.hidden = true;
+        back.style.display = "none";
+      } else {
+        back.addEventListener("click", event => {
+          event.preventDefault();
+          requestNavigation("back");
+        });
+        back.focus({ preventScroll: true });
+      }
     }
+    document.querySelector("#profile-open").addEventListener("click", () => {
+      if (embedded) requestNavigation("profile");
+      else showToast("프로필은 게임 화면에서 편집할 수 있어요");
+    });
     place(document.querySelector("#beacon"), 50.3, 55);
     buildings.forEach(addBuilding);
     if (embedded) {

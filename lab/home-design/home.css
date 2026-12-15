@@ -47,6 +47,15 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 }
 
 .profile, .wallet { display: flex; align-items: center; gap: 9px; }
+/* 프로필은 누르면 편집 화면으로 가는 버튼. 기본 버튼 모양을 지우고 터치 영역 44px 이상을 유지함 */
+.profile {
+  min-height: 48px; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; text-align: start; cursor: pointer;
+}
+.profile:focus-visible { outline: 2px solid #ecf0cd; outline-offset: 3px; border-radius: 15px; }
+.avatar img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.profile-name { min-width: 0; }
+.profile-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 11em; }
 .avatar {
   display: grid;
   place-items: center;

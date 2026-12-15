@@ -7,16 +7,16 @@
   <title>PhyNIcS · 로봇 캠프</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../src/ui-config.css">
-  <link rel="stylesheet" href="home.css?v=idle1">
+  <link rel="stylesheet" href="home.css?v=profile1">
   <script src="../../src/catalog.js" defer></script>
   <script src="../../assets/models/rover.js?v=camp-patrol4" defer></script>
   <script src="../../src/robot-motion.js?v=camp-patrol3" defer></script>
   <script src="patrol.js?v=prop1" defer></script>
-  <script src="home.js?v=merge1" defer></script>
+  <script src="home.js?v=entry1" defer></script>
 </head>
 <body>
   <style>.lab-back{position:fixed;top:8px;left:8px;z-index:50;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 22px/1 sans-serif;text-decoration:none}</style>
-  <a class="lab-back" href="../../index.html" aria-label="메뉴로">←</a>
+  <a class="lab-back" href="../../index.html?menu=1" aria-label="메뉴로">←</a>
   <svg class="icon-library" aria-hidden="true">
     <symbol id="i-robot" viewBox="0 0 24 24">
       <path d="M12 4v4M10 4h4M4 12H2v4h2m16-4h2v4h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -49,10 +49,10 @@
 
   <main class="home">
     <header class="hud" aria-label="캠프 프로필과 재화">
-      <div class="profile">
+      <button class="profile" id="profile-open" type="button" aria-label="프로필 편집">
         <span class="avatar"><svg aria-hidden="true"><use href="#i-robot"/></svg></span>
-        <div class="profile-name"><span>PhyNIcS</span><strong>탐사대원</strong></div>
-      </div>
+        <span class="profile-name"><span>PhyNIcS</span><strong>탐사대원</strong></span>
+      </button>
       <div class="wallet" aria-label="코인 0개">
         <svg aria-hidden="true"><use href="#i-coin"/></svg>
         <span>코인</span><strong>0</strong>
