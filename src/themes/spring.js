@@ -62,12 +62,14 @@
     // 시안 하단의 등급 범례. 공은 색으로만 구분하고 이름은 범례에서 보여 줌.
     const legend = add(root, "g", { class: "spring-legend" });
     ["common", "fine", "rare", "legend"].forEach((grade, index) => {
-      const x = 52 + index * 62;
-      add(legend, "circle", { class: "spring-legend-dot", cx: x, cy: 278, r: 6, fill: gradeColors[grade] });
-      const name = add(legend, "text", { class: "spring-legend-label", x: x + 11, y: 282 });
+      // 시안(Gemini v2)처럼 등급마다 카드 한 칸. 카드 4개가 장치 폭(30~290)을 채움
+      const left = 30 + index * 66;
+      add(legend, "rect", { class: "spring-legend-card", x: left, y: 268, width: 62, height: 44, rx: 10 });
+      add(legend, "circle", { class: "spring-legend-dot", cx: left + 13, cy: 280, r: 4.5, fill: gradeColors[grade] });
+      const name = add(legend, "text", { class: "spring-legend-label", x: left + 22, y: 284 });
       name.textContent = gradeNames[grade];
       // 등급 이름 바로 밑에 다음 탱탱볼의 등급 확률을 표시함. render에서 단계마다 갱신
-      const chance = add(legend, "text", { class: "spring-legend-chance", x: x - 6, y: 300 });
+      const chance = add(legend, "text", { class: "spring-legend-chance", x: left + 31, y: 304 });
       chance.dataset.grade = grade;
     });
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>응비제 로봇 세트 전시</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="../../src/catalog.js" defer></script>
+  <script src="../../assets/models/humanoid/mesh.js" defer></script>
+  <script src="../../assets/models/rover.js" defer></script>
+  <script src="../../src/part-info.js" defer></script>
+  <script src="functions.js" defer></script>
+  <script src="sets.js" defer></script>
+  <script src="skins.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="exhibit">
+    <header class="exhibit-header">
+      <h1>응비제 로봇 세트 전시</h1>
+      <p>카드는 전시용 색 견본으로 시작합니다. 어느 세트에서든 모든 스킨을 골라 볼 수 있습니다.</p>
+    </header>
+
+    <div class="view-controls" role="group" aria-label="전시 보기" id="view-controls">
+      <button type="button" data-view="all" aria-pressed="true">전체</button>
+      <button type="button" data-view="mission" aria-pressed="false">미션별</button>
+      <button type="button" data-view="concept" aria-pressed="false">컨셉별</button>
+    </div>
+
+    <section class="filter-panel" id="mission-panel" aria-label="미션별 보기" hidden>
+      <label for="mission-select">미션 선택</label>
+      <select id="mission-select"></select>
+      <div id="mission-summary" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <section class="filter-panel" id="concept-panel" aria-label="컨셉별 보기" hidden>
+      <label for="concept-select">컨셉 선택</label>
+      <select id="concept-select"></select>
+    </section>
+
+    <section class="collection" aria-labelledby="collection-heading">
+      <div class="collection-header">
+        <h2 id="collection-heading">전체 세트</h2>
+        <p class="preview-key"><span aria-hidden="true">◇</span> 모델 제작 필요</p>
+      </div>
+      <div class="set-grid" id="set-grid"></div>
+    </section>
+    <noscript>로봇 세트와 미션을 비교하려면 JavaScript를 켜 주세요.</noscript>
+  </main>
+
+  <dialog class="part-dialog" id="part-dialog" aria-labelledby="part-title" aria-describedby="part-description">
+    <form method="dialog">
+      <button class="dialog-close" type="submit" aria-label="닫기" autofocus>×</button>
+    </form>
+    <div class="part-portrait" id="part-portrait"></div>
+    <div class="part-info">
+      <h2 id="part-title"></h2>
+      <p class="part-meta" id="part-meta"></p>
+      <p id="part-description"></p>
+      <h3>속한 세트</h3>
+      <ul class="chips" id="part-memberships"></ul>
+    </div>
+  </dialog>
+</body>
+</html>

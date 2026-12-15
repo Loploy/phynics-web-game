@@ -46,7 +46,9 @@
 .spring-ball-glint { fill: none; stroke: #fffc; stroke-width: 1.6; stroke-linecap: round; }
 .spring-legend-dot { stroke: #0c1814; stroke-width: 1.2; }
 .spring-legend-label { fill: #d4e8de; font-size: 11px; font-weight: 800; }
-.spring-legend-chance { fill: #f3efdc; font-size: 14px; font-weight: 900; }
+.spring-legend-chance { fill: #f4f8ef; font-size: 15px; font-weight: 800; text-anchor: middle; }
+.spring-legend-card { fill: #183327e6; stroke: #b6e0c038; stroke-width: 1; }
+.spring-legend-dot { stroke: none; }
 
 .spring-ball-new { animation: spring-drop 440ms both; }
 .spring-root[data-event="empty"] .spring-basket { animation: spring-rattle 300ms ease-out; }

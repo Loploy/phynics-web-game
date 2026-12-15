@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: #12251d;
+  background: #0c1d16;
 }
 
 #home-lab iframe {
@@ -13,13 +13,19 @@
   border: 0;
 }
 
+/* 색 규칙은 스타일 시안 Gemini v2(lab/style-v2/gemini)를 따름 */
 #home-lab {
-  --camp-ink: #f5ead2;
-  --camp-ground: #14271f;
-  --camp-grid: #2b483b;
-  --camp-line: #668574;
-  --camp-orange: #f4a567;
-  --camp-muted: #c5cbbb;
+  --camp-ink: #f4f8ef;
+  --camp-ground: #142c22;
+  --camp-grid: #1c3a2d;
+  --camp-line: #b6e0c04d;
+  --camp-orange: #ffaa4c;
+  --camp-muted: #b9cfbd;
+  --camp-elevated: #254b3b;
+  --camp-chamber: #091611;
+  --camp-mint: #5ce6b5;
+  --camp-amber-deep: #c96b18;
+  --camp-grid-line: #b0e0be12;
 }
 
 .camp-building-view {
@@ -31,7 +37,10 @@
   flex-direction: column;
   gap: 8px;
   color: var(--camp-ink);
-  background: linear-gradient(163deg, #29473a, var(--camp-ground) 52%);
+  background:
+    linear-gradient(var(--camp-grid-line) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, var(--camp-grid-line) 1px, transparent 1px) 0 0 / 26px 26px,
+    radial-gradient(ellipse at 50% 0, #1c3a2d, #0c1d16 78%);
 }
 
 .camp-building-header, .camp-building-footer, .camp-robot-detail-heading {
@@ -602,3 +611,102 @@
 .camp-account-note { margin: 0; color: var(--camp-muted); font-size: 12px; }
 .camp-account-user { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .camp-account-user p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== Gemini v2 테마: 야간 숲속 공학 캠프(랜턴 호박빛 + 모눈 실험판) ===== */
+.camp-building-view button, .camp-dialog button {
+  border: 1px solid var(--camp-line);
+  border-radius: 14px;
+  background: var(--camp-elevated);
+  box-shadow: 0 4px 0 #0d1d16, inset 0 1px 0 #ffffff1f;
+  transition: transform .1s ease;
+}
+.camp-building-view button:active:not(:disabled), .camp-dialog button:active:not(:disabled) { transform: translateY(2px); }
+.camp-building-view :is(input, select), .camp-dialog :is(input, select) {
+  border: 1px solid #b6e0c038;
+  border-radius: 12px;
+  background: #091611d9;
+  color: var(--camp-ink);
+}
+.camp-building-view :is(input, select)::placeholder, .camp-dialog :is(input, select)::placeholder { color: #7ea089; }
+#home-lab .camp-primary, .camp-sale-tabs button[aria-pressed="true"] {
+  border: 0;
+  background: linear-gradient(180deg, #ffc578, var(--camp-orange));
+  color: #231406;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--camp-amber-deep), 0 10px 20px #c96b1847, inset 0 1px 0 #ffffff73;
+}
+.camp-building-view button:focus-visible, .camp-dialog button:focus-visible { outline-color: var(--camp-orange); }
+.camp-building-header h1 { letter-spacing: -.02em; }
+.camp-building-header button:first-child { background: #1c3a2de6; }
+.camp-dialog {
+  border: 1.5px solid #b6e0c047;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #1f4234, #152e24);
+  box-shadow: 0 22px 44px #02080670, inset 0 1px 0 #ffffff26;
+}
+.camp-dialog::backdrop { background: #050e0ab8; backdrop-filter: blur(4px); }
+.camp-shop-tabs button, .camp-sale-tabs button { border: 1px solid #b6e0c024; border-radius: 14px; background: #142c22b8; color: var(--camp-muted); box-shadow: none; }
+.camp-shop-tabs button[aria-selected="true"] { background: var(--camp-elevated); color: var(--camp-orange); border-color: #ffaa4c7a; box-shadow: inset 0 -3px var(--camp-orange); }
+.camp-activity-nav {
+  grid-template-columns: 1fr 84px 1fr;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid #b6e0c02e;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1f4234, #142b22);
+  box-shadow: 0 12px 26px #040c098c, inset 0 1px 0 #ffffff1f;
+}
+.camp-activity-nav button { border: 1px solid transparent; border-radius: 16px; background: transparent; box-shadow: none; color: var(--camp-muted); }
+.camp-activity-nav button[aria-current="page"] { border-color: #ffaa4c6b; background: #0b1913d9; color: var(--camp-orange); box-shadow: inset 0 1px 0 #ffffff14; }
+.camp-activity-home > span {
+  border: 2px solid #ffe2b3;
+  background: linear-gradient(180deg, #ffc578, var(--camp-orange));
+  box-shadow: 0 3px 0 var(--camp-amber-deep);
+}
+.camp-acquire-scene #camp-acquire-back, #camp-acquire :is(.camp-building-header button) { border-radius: 14px; }
+#camp-acquire .acquire-materials { padding: 0; background: transparent; gap: 8px; }
+#camp-acquire .acquire-materials span { border: 1px solid #b6e0c024; border-radius: 14px; background: #142c22b8; color: var(--camp-muted); font-weight: 700; }
+#camp-acquire .acquire-materials input:checked + span { background: var(--camp-elevated); color: var(--camp-orange); border-color: #ffaa4c7a; box-shadow: inset 0 -3px var(--camp-orange), 0 6px 14px #040c0959; }
+#camp-acquire .acquire-balloon-chips span { border-radius: 12px; }
+#camp-acquire .spring-case { fill: var(--camp-chamber); }
+.camp-acquire-chances { padding: 8px 12px; border: 1px solid #b6e0c02e; border-radius: 14px; background: #0e2119d9; }
+#camp-acquire[data-material] :is(.camp-building-header button, .acquire-utilities button, #camp-acquire-collect) { border-color: #b6e0c047; background: var(--camp-elevated); }
+#camp-acquire .acquire-actions button { border-radius: 14px; }
+.camp-profile-top .camp-profile-avatar, .camp-dialog .camp-profile-avatar { border: 1.5px solid #5ce6b57a; background: linear-gradient(155deg, #336752, #1b3d2f); box-shadow: 0 8px 18px #040c0973; }
+.camp-profile-detail, #camp-robot-empty { border: 1px dashed #b6e0c03d; border-radius: 16px; background: #091611ad; }
+.camp-account { border: 1px solid #b6e0c02e; border-radius: 16px; background: #0e2119a6; }
+#camp-robot-grid button { border-bottom-color: #ffaa4c80; }
+#camp-acquire .acquire-actions button.camp-primary { box-shadow: 0 4px 0 var(--camp-amber-deep), 0 10px 20px #c96b1847, inset 0 1px 0 #ffffff73; }
+
+/* 부품 획득을 시안(Gemini v2) 구조로: 장치를 카드 틀로 감싸고, 다음 단계는 한 줄 박스 */
+#camp-acquire .acquire-stage {
+  padding: 12px 12px 6px;
+  border: 1.5px solid #b6e0c038;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #1b382b, #12271e);
+  box-shadow: 0 14px 28px #040c0973, inset 0 1px 0 #ffffff1a;
+}
+#camp-acquire .spring-case { stroke: #5ce6b542; stroke-width: 1.5; }
+#camp-acquire .spring-ruler { fill: #142c22bf; stroke: #b6e0c029; }
+#camp-acquire .spring-legend-label { fill: #b9cfbd; font-size: 10.5px; font-weight: 700; }
+.camp-acquire-readout { grid-template-columns: 1fr; min-height: 0; gap: 8px; padding-inline: 0; }
+.camp-acquire-details:has(> :empty:first-child) { display: contents; }
+.camp-acquire-chances {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-inline-size: 0;
+  padding: 12px 16px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+.camp-acquire-chance-heading { margin-inline-end: auto; color: var(--camp-muted); font-size: 14px; font-weight: 600; }
+.camp-acquire-chance { gap: 6px; color: var(--camp-ink); }
+.camp-acquire-chance[data-outcome="success"] strong { color: var(--camp-mint); }
+.camp-acquire-chance[data-outcome="keep"] strong, .camp-acquire-chance[data-outcome="destroy"] strong { color: var(--camp-ink); }
+.camp-acquire-chance[data-outcome="success"], .camp-acquire-chance[data-outcome="keep"], .camp-acquire-chance[data-outcome="destroy"] { color: var(--camp-ink); }
+/* 카드 틀이 장치 크기에 맞게 줄고, 남는 공간은 아래로 둠 */
+.camp-acquire-play { align-content: start; grid-template-rows: auto auto; }
+#camp-acquire .acquire-stage:has(.spring-root) { height: auto; align-self: start; }
+#camp-acquire .acquire-stage .spring-root { height: auto; max-height: 52vh; }

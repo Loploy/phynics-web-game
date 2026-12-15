@@ -84,7 +84,7 @@
   function openHome() {
     frame = document.createElement("iframe");
     frame.title = "로봇 캠프";
-    frame.src = `lab/home-design/index.html?embedded=1${testMenu ? "" : "&game=1"}&v=entry1`;
+    frame.src = `lab/home-design/index.html?embedded=1${testMenu ? "" : "&game=1"}&v=gemini6`;
     const openingFrame = frame;
     frame.addEventListener("load", async () => {
       await idleReady;

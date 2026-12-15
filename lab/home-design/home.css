@@ -1,16 +1,19 @@
 :root {
   color-scheme: dark;
-  --cream: #f6f4e6;
-  --soft: #b9cbb9;
-  --orange: #ffb569;
-  --deep: #12251d;
+  --cream: #f4f8ef;
+  --soft: #b9cfbd;
+  --orange: #ffaa4c;
+  --deep: #0c1d16;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% 0%, #385f50, var(--deep) 78%) fixed;
+  background:
+    linear-gradient(#b0e0be12 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, #b0e0be12 1px, transparent 1px) 0 0 / 26px 26px,
+    radial-gradient(ellipse at 50% 0%, #1c3a2d, var(--deep) 78%) fixed;
   color: var(--cream);
   font-family: var(--base-font);
 }
@@ -501,3 +504,27 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .door-shutter-layer .door-shutter { transition: none; }
 }
+
+/* ===== Gemini v2 테마: 야간 숲속 공학 캠프(랜턴 호박빛 + 모눈 실험판) ===== */
+.profile { padding: 5px 14px 5px 6px; border: 1px solid #b6e0c02e; border-radius: 16px; background: #1c3a2dd9; box-shadow: inset 0 1px 0 #ffffff1f, 0 6px 14px #050f0b59; }
+.avatar { width: 40px; height: 40px; border: 1px solid #5ce6b56b; border-radius: 12px; background: linear-gradient(155deg, #32644f, #1b3d2f); box-shadow: none; }
+.profile-name span { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #5ce6b5; }
+.profile-name strong { font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+.wallet { min-height: 44px; padding: 6px 14px 6px 10px; border: 1px solid #ffd86b5c; border-radius: 999px; background: #0e2119e6; box-shadow: 0 6px 14px #050f0b59; }
+.wallet span { font-size: 13px; font-weight: 600; color: #b9cfbd; }
+.wallet strong { font-size: 16px; font-weight: 800; color: #ffd86b; }
+.camp-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; text-shadow: none; }
+.camp-header h1 { font-size: clamp(22px, 6.2vw, 26px); }
+.scene { border: 1.5px solid #b6e0c047; border-radius: 22px; box-shadow: 0 14px 30px #040c098c; }
+.camp-empty { min-height: 44px; padding: 10px 16px; border: 1px solid #ffaa4c8c; border-radius: 16px; background: #0d1e17e6; box-shadow: 0 10px 22px #040c098c; font-weight: 700; }
+.building-label { min-height: 30px; padding: 4px 12px; border: 1px solid #ffaa4c73; border-radius: 999px; background: #0d1e17eb; box-shadow: 0 4px 10px #00000073; color: #f4f8ef; font-size: 13px; }
+.building-label svg { color: #ffaa4c; }
+.tabs::before { border: 1px solid #b6e0c02e; border-radius: 22px; background: linear-gradient(180deg, #1f4234, #142b22); box-shadow: 0 12px 26px #040c098c, inset 0 1px 0 #ffffff1f; }
+.tab { border-radius: 16px; color: #b9cfbd; font-weight: 700; }
+.tab[aria-pressed="true"] { color: #ffaa4c; }
+.tab:not(.tab-home)[aria-pressed="true"] { border-color: #ffaa4c6b; background: #0b1913d9; box-shadow: inset 0 1px 0 #ffffff14; }
+.home-disc { border: 2px solid #b6e0c059; color: #f4f8ef; background: linear-gradient(180deg, #2d5c48, #1c3d2f); box-shadow: 0 8px 16px #040c098c, 0 0 0 4px #142b22; }
+.tab-home[aria-pressed="true"] .home-disc { color: #231406; border-color: #ffe2b3; background: linear-gradient(180deg, #ffc578, #ffaa4c); box-shadow: 0 4px 0 #c96b18, 0 10px 20px #ffaa4c52, 0 0 0 4px #142b22; }
+.camp-count { border: 1px solid #5ce6b559; background: #5ce6b524; color: #5ce6b5; font-weight: 700; }
+.camp-count span:first-child { background: #5ce6b5; }
+:root[data-game="1"] .hud { padding-inline: 4px 3px; }

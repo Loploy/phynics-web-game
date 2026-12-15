@@ -487,6 +487,8 @@
       if (new URLSearchParams(location.search).get("game") === "1") {
         back.hidden = true;
         back.style.display = "none";
+        // 화살표 자리로 비워 둔 왼쪽 여백을 없애 프로필을 제목과 같은 왼쪽선에 맞춤
+        document.documentElement.dataset.game = "1";
       } else {
         back.addEventListener("click", event => {
           event.preventDefault();

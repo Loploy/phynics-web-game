@@ -1,0 +1,248 @@
+:root {
+  color-scheme: dark;
+  --canopy: #0c1d16;
+  --field: #142c22;
+  --surface: #1c3a2d;
+  --chamber: #091611;
+  --amber: #ffaa4c;
+  --mint: #5ce6b5;
+  --text: #f4f8ef;
+  --secondary: #b9cfbd;
+  --ink: #231406;
+  --line: rgba(182, 224, 192, .22);
+  --card-shadow: 0 12px 28px rgba(4, 13, 9, .48), inset 0 1px rgba(255, 255, 255, .1);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 75% 24rem at top, #183a2b, transparent), var(--canopy);
+  color: var(--text);
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button, select { font: inherit; }
+button, select, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.exhibit {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding: clamp(24px, 5vw, 58px) clamp(14px, 4vw, 40px) 48px;
+}
+
+.exhibit-header {
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--amber);
+  margin-block-end: 24px;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.8rem); line-height: 1.15; letter-spacing: -.055em; }
+h2 { font-size: clamp(1.05rem, 2.7vw, 1.35rem); letter-spacing: -.035em; }
+h3 { font-size: 1.2rem; line-height: 1.35; letter-spacing: -.035em; }
+.exhibit-header p { margin-block-start: 8px; color: var(--secondary); font-size: .92rem; }
+
+.view-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 360px);
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--chamber);
+}
+
+.view-controls button {
+  min-height: 44px;
+  padding-inline: 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.view-controls button:hover { color: var(--text); }
+.view-controls button[aria-pressed="true"] {
+  background: var(--amber);
+  color: var(--ink);
+  border-color: #ffc578;
+  box-shadow: inset 0 -3px #c96b18;
+}
+
+.filter-panel, .set-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--field);
+  box-shadow: var(--card-shadow);
+}
+
+.filter-panel { margin-top: 16px; padding: clamp(14px, 3.5vw, 22px); }
+.filter-panel label { display: block; margin-bottom: 7px; font-size: .84rem; font-weight: 700; }
+.filter-panel select {
+  width: min(100%, 435px);
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chamber);
+  color: var(--text);
+}
+
+.mission-tally { margin-top: 12px; color: var(--amber); font-size: 1.35rem; font-weight: 800; }
+.model-tally, .model-note { color: var(--secondary); font-size: .85rem; }
+.required-chips, .mission-warning, .model-note { margin-top: 8px; }
+.mission-warning { color: var(--amber); font-weight: 700; }
+
+.collection { margin-top: 28px; }
+.collection-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.preview-key { color: var(--secondary); font-size: .82rem; }
+.preview-key span, .pending-label { color: var(--amber); }
+
+.set-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+
+@media (min-width: 660px) {
+  .set-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1000px) {
+  .set-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.set-card { min-width: 0; padding: 8px; }
+
+/* 조립 로봇과 제작 대기 슬롯이 한 영역에서 읽히도록 묶음. */
+.set-preview {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--chamber);
+}
+
+.preview-frame {
+  aspect-ratio: 1.6;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background:
+    linear-gradient(rgba(176, 224, 190, .07) 1px, transparent 1px) center / 16px 16px,
+    linear-gradient(90deg, rgba(176, 224, 190, .07) 1px, transparent 1px) center / 16px 16px,
+    radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--preview-color) 21%, var(--chamber)), var(--chamber) 73%);
+}
+
+.preview-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.preview-canvas[data-preview="unavailable"] { visibility: hidden; }
+.preview-status { position: relative; color: var(--secondary); font-size: .85rem; text-align: center; padding: 12px; }
+
+.pending-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 7px 8px;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.pending-slots li {
+  padding: 2px 6px;
+  border: 1px dashed rgba(255, 170, 76, .5);
+  border-radius: 6px;
+  color: var(--secondary);
+  font-size: .72rem;
+}
+
+.pending-slots li::before { content: "◇"; margin-inline-end: 4px; color: var(--amber); }
+.set-content { display: grid; gap: 9px; padding: 13px 8px 2px; }
+.set-heading { border-inline-start: 3px solid var(--family-color); padding-inline-start: 9px; }
+.set-concepts { color: var(--secondary); font-size: .74rem; font-weight: 700; margin-block-end: 2px; }
+.skin-controls { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 8px; }
+.skin-label { color: var(--secondary); font-size: .78rem; }
+.skin-select {
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 5px 9px;
+  background: var(--chamber);
+  color: var(--text);
+  font-size: .84rem;
+}
+.fit-count { color: var(--mint); font-size: .85rem; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; list-style: none; }
+.function-chips, .mission-chips { margin: 0; }
+.required-chips { margin-bottom: 0; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.pending-chip { border-style: dashed; border-color: rgba(255, 170, 76, .55); }
+.pending-chip::before { content: "◇"; color: var(--amber); margin-inline-end: 4px; }
+.mission-chips button { min-height: 36px; color: var(--amber); border-color: rgba(255, 170, 76, .38); }
+.mission-chips button:hover, .mission-chips button[aria-current="true"] { background: var(--amber); color: var(--ink); }
+.part-details { color: var(--secondary); font-size: .84rem; }
+.part-details { border-top: 1px solid var(--line); }
+.part-details summary { min-height: 44px; padding-block: 11px; }
+
+.slot-list { display: grid; grid-template-columns: 5.1rem minmax(0, 1fr); gap: 4px 8px; margin: 0 0 11px; align-items: center; }
+.slot-list dd { margin: 0; color: var(--text); display: grid; justify-items: start; }
+.part-link { min-height: 38px; text-align: start; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; }
+.part-link:hover { border-color: var(--mint); }
+.pending-label { padding-block: 4px; }
+.empty-state { color: var(--secondary); padding: 16px 0; }
+
+.part-dialog {
+  width: min(calc(100% - 28px), 430px);
+  max-height: calc(100% - 28px);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: var(--field);
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+}
+.part-dialog::backdrop { background: rgba(4, 12, 8, .78); }
+.dialog-close { position: absolute; inset: 15px 15px auto auto; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--chamber); color: var(--text); font-size: 1.4rem; }
+.part-portrait { display: grid; place-items: center; min-height: 140px; border: 1px solid var(--line); border-radius: 11px; background: var(--chamber); }
+.part-portrait img { width: 120px; height: 120px; object-fit: contain; }
+.part-info { padding: 12px 10px 10px; }
+.part-meta { margin-block: 2px 8px; color: var(--secondary); font-size: .82rem; }
+.part-info h3 { margin-top: 16px; font-size: .96rem; }
+.part-info .chips { margin-block: 6px 0; }
