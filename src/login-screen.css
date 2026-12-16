@@ -1,0 +1,175 @@
+/* 첫 화면 로그인. 스타일 시안 Gemini v2의 로그인 화면 규칙을 따름 */
+.login-screen {
+  --ls-canopy: #0c1d16; --ls-field: #142c22; --ls-elevated: #254b3b;
+  --ls-amber: #ffaa4c; --ls-amber-hi: #ffc578; --ls-amber-deep: #c96b18;
+  --ls-mint: #5ce6b5; --ls-ink: #f4f8ef; --ls-secondary: #b9cfbd; --ls-muted: #7ea089;
+  --ls-dark-ink: #231406; --ls-border: rgba(182, 224, 192, 0.18);
+  position: fixed; inset: 0; z-index: 10000; /* 로딩 화면(#loading) 위에 뜸 */
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: max(46px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+  overflow-y: auto; color: var(--ls-ink);
+  background: var(--ls-canopy);
+  font-family: "Pretendard Variable", "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+.login-screen[hidden] { display: none; }
+.login-screen button, .login-screen input { font-family: inherit; }
+
+.login-screen .ls-backdrop { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.login-screen .ls-backdrop svg { width: 100%; height: 100%; display: block; }
+
+.login-screen .ls-brand { position: relative; z-index: 1; text-align: center; margin-top: 14px; }
+.login-screen .ls-emblem {
+  width: 62px; height: 62px; margin: 0 auto 14px; border-radius: 18px;
+  background: linear-gradient(155deg, #275140, #163126);
+  border: 1px solid rgba(92, 230, 181, 0.36);
+  box-shadow: 0 10px 24px rgba(4, 14, 10, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  display: grid; place-items: center;
+}
+.login-screen .ls-emblem svg { width: 34px; height: 34px; color: var(--ls-mint); }
+/* 로고 그림(assets/logo/phynics-logo.png). 흰 글자에 N·I·S만 색이 있어 어두운 배경에서 잘 보임 */
+.login-screen .ls-wordmark { margin: 0; line-height: 0; }
+.login-screen .ls-wordmark img { display: block; width: min(250px, 66vw); height: auto; margin: 0 auto; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45)); }
+.login-screen .ls-sub { margin: 8px 0 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: var(--ls-secondary); }
+
+.login-screen .ls-main { position: relative; z-index: 1; width: 100%; max-width: 420px; margin: 24px 0; }
+.login-screen .ls-card {
+  background: rgba(20, 44, 34, 0.9); backdrop-filter: blur(8px);
+  border: 1px solid var(--ls-border); border-radius: 20px; padding: 18px;
+  box-shadow: 0 12px 28px rgba(4, 13, 9, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.login-screen .ls-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 16px;
+  border-radius: 14px; background: rgba(10, 24, 18, 0.72); border: 1px solid rgba(182, 224, 192, 0.12);
+}
+.login-screen .ls-tab {
+  min-height: 44px; border: 0; border-radius: 10px; background: none;
+  font-size: 15px; font-weight: 700; color: var(--ls-muted); cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.login-screen .ls-tab[aria-selected="true"] {
+  background: var(--ls-elevated); color: var(--ls-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.login-screen .ls-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.login-screen .ls-field[hidden] { display: none; }
+.login-screen .ls-label { font-size: 13px; font-weight: 600; color: var(--ls-secondary); padding-left: 2px; }
+.login-screen .ls-input {
+  width: 100%; min-height: 48px; padding: 11px 14px; border-radius: 12px;
+  border: 1px solid rgba(182, 224, 192, 0.22); background: rgba(9, 22, 17, 0.85);
+  color: var(--ls-ink); font-size: 16px; font-weight: 500; /* 16px 미만이면 iOS가 확대함 */
+}
+.login-screen .ls-input::placeholder { color: var(--ls-muted); }
+.login-screen .ls-input:focus-visible, .login-screen button:focus-visible { outline: 2px solid var(--ls-mint); outline-offset: 2px; }
+.login-screen .ls-hint { margin: 0 0 12px; font-size: 12.5px; color: var(--ls-secondary); }
+.login-screen .ls-hint[hidden] { display: none; }
+.login-screen .ls-message { min-height: 20px; margin: 0 0 8px; font-size: 13.5px; font-weight: 600; color: #ff9d8a; }
+.login-screen .ls-primary {
+  width: 100%; min-height: 50px; padding: 12px 18px; border: 0; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(180deg, var(--ls-amber-hi) 0%, var(--ls-amber) 100%);
+  color: var(--ls-dark-ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+  box-shadow: 0 4px 0 var(--ls-amber-deep), 0 10px 20px rgba(201, 107, 24, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.1s ease;
+}
+.login-screen .ls-primary:active { transform: translateY(2px); }
+.login-screen .ls-primary:disabled, .login-screen .ls-ghost:disabled { opacity: 0.6; cursor: default; }
+.login-screen .ls-ghost {
+  width: 100%; min-height: 46px; margin-top: 10px; padding: 10px 16px; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(182, 224, 192, 0.24);
+  color: var(--ls-ink); font-size: 15px; font-weight: 700;
+}
+.login-screen .ls-note { position: relative; z-index: 1; margin: 0; text-align: center; font-size: 13px; color: var(--ls-secondary); }
+
+/* 로그아웃 로딩 화면 */
+.login-screen.ls-logout { justify-content: center; }
+.login-screen .ls-logout-body { position: relative; z-index: 1; text-align: center; }
+/* 마스코트 4종이 제자리에서 달리는 줄. 달리기 그림은 8칸짜리 가로 이어 붙인 그림이며 loading.css의 달리기와 같은 방식임 */
+.login-screen .ls-mascots { --ls-w: 62px; display: flex; justify-content: center; gap: 2px; margin: 22px auto 10px; }
+.login-screen .ls-mascot {
+  width: var(--ls-w); height: calc(var(--ls-w) * 192 / 177); background-repeat: no-repeat;
+  background-size: calc(var(--ls-w) * 8) 100%; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.28));
+  /* 달리는 그림 넘기기 + 살짝 통통 뜀. 네 마리가 같이 뛰지 않도록 시작 시점을 조금씩 어긋나게 함 */
+  animation: ls-run 0.667s steps(8) infinite, ls-hop 0.667s ease-in-out infinite;
+  animation-delay: calc(var(--n) * -0.09s);
+}
+.login-screen .ls-mascot[data-id="core"] { --n: 0; background-image: url("../assets/mascots/sprites/core-run.png"); }
+.login-screen .ls-mascot[data-id="pulse"] { --n: 1; background-image: url("../assets/mascots/sprites/pulse-run.png"); }
+.login-screen .ls-mascot[data-id="nutty"] { --n: 2; background-image: url("../assets/mascots/sprites/nutty-run.png"); }
+.login-screen .ls-mascot[data-id="spani"] { --n: 3; background-image: url("../assets/mascots/sprites/spani-run.png"); }
+.login-screen .ls-logout-text { margin: 0; font-size: 15px; font-weight: 600; color: var(--ls-secondary); }
+/* 프레임 8장을 한 칸(--ls-w)씩 밀어 넘김. 퍼센트로 하면 칸이 어긋남 */
+@keyframes ls-run { from { background-position: 0 0; } to { background-position: calc(var(--ls-w) * -8) 0; } }
+@keyframes ls-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+/* 움직임을 줄이는 설정이면 첫 그림에서 멈춤 */
+@media (prefers-reduced-motion: reduce) { .login-screen .ls-mascot { animation: none; } }
+
+/* 데이터 선택 팝업. 로그인 화면·프로필 팝업 위에 겹쳐 뜨므로 <dialog>(최상위 레이어)를 씀 */
+.sync-choice {
+  width: min(92vw, 380px); padding: 20px; border: 1px solid rgba(182, 224, 192, 0.18); border-radius: 20px;
+  background: #142c22; color: #f4f8ef; box-shadow: 0 24px 56px rgba(3, 10, 7, 0.65);
+  font-family: "Pretendard Variable", "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+.sync-choice::backdrop { background: rgba(4, 12, 9, 0.72); }
+.sync-choice h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+.sync-choice .sc-lead { margin: 0 0 14px; font-size: 14px; color: #b9cfbd; }
+.sync-choice .sc-compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px;
+}
+.sync-choice .sc-compare div { padding: 10px 12px; border-radius: 12px; background: rgba(9, 22, 17, 0.85); border: 1px solid rgba(182, 224, 192, 0.16); }
+.sync-choice dt { font-size: 12px; font-weight: 700; color: #7ea089; margin-bottom: 4px; }
+.sync-choice dd { margin: 0; font-size: 14px; font-weight: 700; }
+.sync-choice .sc-sub { margin: 6px 2px 14px; font-size: 12.5px; color: #b9cfbd; }
+.sync-choice .sc-sub:last-child { margin-bottom: 0; }
+.sync-choice .ls-primary, .sync-choice .ls-ghost {
+  width: 100%; min-height: 48px; margin-top: 0; font-family: inherit; cursor: pointer;
+}
+.sync-choice .ls-primary {
+  border: 0; border-radius: 14px; background: linear-gradient(180deg, #ffc578 0%, #ffaa4c 100%); color: #231406;
+  font-size: 16px; font-weight: 800; box-shadow: 0 4px 0 #c96b18, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.sync-choice .ls-ghost {
+  border: 1px solid rgba(182, 224, 192, 0.24); border-radius: 14px; background: rgba(255, 255, 255, 0.04);
+  color: #f4f8ef; font-size: 15px; font-weight: 700;
+}
+.sync-choice .sc-danger { border-color: rgba(255, 157, 138, 0.5); color: #ff9d8a; }
+
+.sync-choice .sc-compare.sc-single { grid-template-columns: 1fr; }
+.sync-choice [hidden] { display: none; }
+
+/* ===== 탐험가 수첩 모양 + 초록·주황 색감 =====
+   위의 Gemini v2 규칙(색)은 그대로 두고 모양만 덮어씀. 구조와 동작은 그대로임.
+   캠프 지도 배경, 이중 테두리와 바느질 선, 세리프 글꼴, 도장 모양 엠블럼, 각진 모서리 */
+/* 위쪽에 캠프 지도 그림을 깔고 아래로 갈수록 숲색으로 번지게 함. 기존 풍경 SVG는 숨김 */
+.login-screen .ls-backdrop svg { display: none; }
+.login-screen .ls-backdrop::before {
+  content: ""; position: absolute; inset: 0 0 auto; block-size: 46%;
+  background: url("../lab/home-design/camp.svg") 50% 30% / cover no-repeat; opacity: .6;
+}
+.login-screen .ls-backdrop::after {
+  content: ""; position: absolute; inset: 0 0 auto; block-size: 46%;
+  background: linear-gradient(transparent 35%, var(--ls-canopy));
+}
+/* 엠블럼: 황동 테두리의 둥근 도장 */
+.login-screen .ls-emblem {
+  border-radius: 50%; border: 3px solid var(--ls-amber);
+  background: radial-gradient(circle at 35% 28%, #3a7a5e, #163126 70%);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+}
+.login-screen .ls-sub { font-family: "Times New Roman", Times, serif; letter-spacing: .2em; text-shadow: 0 1px 0 #000; }
+/* 카드: 이중 테두리와 안쪽 바느질 선 */
+.login-screen .ls-card {
+  position: relative; backdrop-filter: none; border: 2px solid var(--ls-amber); border-radius: 8px;
+  background: rgba(20, 44, 34, 0.94);
+  box-shadow: 0 0 0 4px var(--ls-field), 0 0 0 6px rgba(255, 170, 76, .55), 0 10px 18px rgba(0, 0, 0, .5);
+  outline: 1px dashed rgba(182, 224, 192, .32); outline-offset: -7px;
+}
+.login-screen .ls-tabs { border-radius: 8px; }
+.login-screen .ls-tab { border-radius: 6px; font-family: "Times New Roman", Times, "Noto Serif KR", serif; font-size: 16px; font-weight: 800; }
+.login-screen .ls-input { border-radius: 6px; border-width: 2px; border-color: rgba(182, 224, 192, .3); }
+.login-screen .ls-primary { border-radius: 8px; font-family: "Times New Roman", Times, "Noto Serif KR", serif; font-size: 17px; }
+.login-screen .ls-ghost { border-radius: 8px; border-width: 2px; border-color: var(--ls-amber); font-family: "Times New Roman", Times, "Noto Serif KR", serif; font-size: 16px; }
+.login-screen .ls-logout-text { font-family: "Times New Roman", Times, "Noto Serif KR", serif; }
+/* 데이터 선택 팝업도 같은 모양 */
+.sync-choice { border: 2px solid #ffaa4c; border-radius: 8px; box-shadow: 0 0 0 4px #142c22, 0 0 0 6px rgba(255, 170, 76, .55), 0 24px 56px rgba(0, 0, 0, .65); }
+.sync-choice h2 { font-family: "Times New Roman", Times, "Noto Serif KR", serif; }
+.sync-choice .sc-compare div { border-radius: 6px; }
+.sync-choice .ls-primary, .sync-choice .ls-ghost { border-radius: 8px; font-family: "Times New Roman", Times, "Noto Serif KR", serif; }

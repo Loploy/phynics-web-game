@@ -78,12 +78,12 @@
     "suction-arm", "rex-arm", "brachio-arm", "claw", "rescue-cradle",
   ];
 
-  // 캠프에서 로봇을 터치했을 때 재생하는 동작과 길이(초). 길이는 주기의 정수배로 맞춰
-  // 끝날 때 자세가 처음과 이어지게 함. 팔이 필요한 동작은 needsArm으로 표시함.
+  // 캠프에서 로봇을 터치했을 때(그리고 서로 만나 인사할 때) 재생하는 동작과 길이(초). 길이는 주기의 정수배로 맞춰
+  // 끝날 때 자세가 처음과 이어지게 함. 사용자 요청으로 터치 동작은 인사(wave)와 만세(cheer) 두 가지만 씀.
+  // 둘 다 팔이 필요해서 팔이 없는 로봇은 호출한 쪽(patrol.js)이 제자리 깡충으로 대신함.
   const touchActions = [
     { name: "wave", seconds: 1.4, needsArm: true },
     { name: "cheer", seconds: 2.2, needsArm: true },
-    { name: "turn", seconds: 2.4, needsArm: false },
   ];
 
   /** 부품과 동작에 적용할 값: 기본값 위에 부품별 덮어쓰기를 얹음. */
@@ -102,11 +102,15 @@
       best === undefined || rank(equipped.get(slot)) < rank(equipped.get(best)) ? slot : best, undefined);
   }
 
-  /** 터치 때 보여 줄 동작을 무작위로 고름. 팔이 없으면 팔이 필요한 동작은 제외함. */
+  /** 로봇에 팔 동작(흔들기·만세)을 할 수 있는 팔이 있는지. */
+  function hasArm(equipped) {
+    return ["left-shoulder", "right-shoulder"].some(slot => isArm(equipped, slot));
+  }
+
+  /** 터치 때 보여 줄 동작을 무작위로 고름(인사 또는 만세). 팔이 없으면 undefined를 돌려줌. */
   function pickTouchAction(equipped) {
-    const hasArm = ["left-shoulder", "right-shoulder"].some(slot => isArm(equipped, slot));
-    const usable = touchActions.filter(action => hasArm || !action.needsArm);
-    return usable[Math.floor(Math.random() * usable.length)];
+    if (!hasArm(equipped)) return undefined;
+    return touchActions[Math.floor(Math.random() * touchActions.length)];
   }
 
   /** 자세 사이를 보간할 때 시작과 끝에서 속도를 낮춤. */
@@ -249,6 +253,6 @@
   }
 
   window.PhynicsRobotMotion = {
-    createMotionPlayer, names: Object.keys(motions), sampleMotion, pickTouchAction, touchActions,
+    createMotionPlayer, names: Object.keys(motions), sampleMotion, pickTouchAction, touchActions, hasArm,
   };
 })();

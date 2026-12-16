@@ -313,6 +313,8 @@ window.PhynicsAcquireScreen = (function createAcquireScreen(prefix, options) {
     // 용수철은 확률 정보만 보이도록 안내·결과 문구를 비움(사용자 지시). 다른 소재는 기존 문구 유지
     status.textContent = run?.theme === "spring" ? "" : message;
     back.disabled = busy && !labTitle;
+    // 맨 위 화면의 뒤로가기 화살표는 숨김(아래 탭으로 이동). 보관함·소재 선택 같은 하위 화면에서는 한 단계 돌아가는 수단이라 남김
+    back.hidden = !viewingInventory && !choosingBalloonSlot;
   }
 
   /** 부품 얻기 테스트에서 선택 직후 0단계부터 시작함 */

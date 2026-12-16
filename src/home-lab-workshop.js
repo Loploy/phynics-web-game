@@ -615,7 +615,7 @@
       const saved = store.set(next);
       loadBench(next);
       flyTo(views.overview, true);
-      status.textContent = "제작 완료! " + result.state.robots.at(-1).name + " · 내 로봇에서 볼 수 있어요" + (saved ? "" : " · 이 탭에만 유지");
+      status.textContent = "제작 완료! " + result.state.robots.at(-1).name + " · 저장소에서 볼 수 있어요" + (saved ? "" : " · 이 탭에만 유지");
     });
   }
 

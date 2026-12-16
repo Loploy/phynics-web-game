@@ -14,7 +14,9 @@
   <meta name="description" content="phynics에서 로봇의 부품을 조립해 보세요.">
   <title>PhyNIcS</title>
   <link rel="stylesheet" href="src/ui-config.css?v=2">
-  <link rel="stylesheet" href="src/loading.css?v=loading22">
+  <link rel="stylesheet" href="src/loading.css?v=loading23">
+  <link rel="preload" href="assets/logo/phynics-logo.png?v=4" as="image">
+  <link rel="stylesheet" href="src/login-screen.css?v=notebook3">
   <link rel="stylesheet" href="src/styles.css?v=nomission1">
   <link rel="stylesheet" href="src/acquire.css?v=drawn1">
   <link rel="stylesheet" href="src/mascots.css?v=mascot3">
@@ -22,8 +24,8 @@
   <link rel="stylesheet" href="src/themes/spring.css?v=gemini3">
   <link rel="stylesheet" href="src/themes/battery.css?v=acquire1">
   <link rel="stylesheet" href="src/themes/balloon.css?v=acquire1">
-  <link rel="stylesheet" href="src/home-lab.css?v=gemini4">
-  <link rel="stylesheet" href="src/home-lab-workshop.css?v=part-detail9">
+  <link rel="stylesheet" href="src/home-lab.css?v=compact2">
+  <link rel="stylesheet" href="src/home-lab-workshop.css?v=arm-side1">
   <script src="assets/models/humanoid/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/wheel/mesh.js?v=workshop2" defer></script>
   <script src="assets/models/robot-arm/mesh.js?v=straight1" defer></script>
@@ -92,39 +94,147 @@
   <script src="assets/models/name-tag/mesh.js" defer></script>
   <script src="assets/models/rex-tail/mesh.js" defer></script>
   <script src="assets/models/brachio-tail/mesh.js" defer></script>
-  <script src="src/catalog.js?v=skins32" defer></script>
+  <script src="src/catalog.js?v=skins41" defer></script>
   <script src="assets/models/rover.js?v=drop5" defer></script>
   <script src="src/part-grades.js?v=acquire2" defer></script>
   <script src="src/part-info.js?v=part-detail1" defer></script>
   <script src="src/acquire-rules.js?v=acquire2" defer></script>
   <script src="src/craft-rules.js?v=home-buildings1" defer></script>
   <script src="src/sale-config.js?v=home-buildings2" defer></script>
+  <!-- 관리자가 서버에서 바꾼 밸런스(가격·시세). 설정 파일들 뒤, 설정을 쓰는 코드 앞에 있어야 함. 서버가 없으면 없는 파일이라 기본값을 씀 -->
+  <script src="config.js" defer></script>
   <script src="src/sale-rules.js?v=home-buildings1" defer></script>
   <script src="src/idle-config.js?v=merge1" defer></script>
   <script src="src/idle-rules.js?v=merge1" defer></script>
-  <script src="src/store.js?v=profile1" defer></script>
-  <script src="src/account.js?v=account1" defer></script>
+  <script src="src/store.js?v=profile4" defer></script>
+  <script src="src/account.js?v=server9" defer></script>
   <script src="src/themes/spring.js?v=gemini3" defer></script>
   <script src="src/themes/battery.js?v=acquire1" defer></script>
   <script src="src/themes/balloon.js?v=reveal2" defer></script>
-  <script src="src/robot-motion.js?v=camp-patrol3" defer></script>
+  <script src="src/robot-motion.js?v=fun1" defer></script>
   <script src="src/app.js?v=nomission1" defer></script>
-  <script src="src/acquire.js?v=drawn1" defer></script>
+  <script src="src/acquire.js?v=bk-drawn1" defer></script>
   <script src="src/game.js?v=nomission1" defer></script>
   <script src="src/mascots.js?v=loading21" defer></script>
   <script src="src/mascot-blend-test.js?v=blend2" defer></script>
-  <script src="src/home-lab-robots.js?v=pair-thumb1" defer></script>
-  <script src="src/home-lab-profile.js?v=account1" defer></script>
-  <script src="src/home-lab-workshop.js?v=part-detail17" defer></script>
+  <script src="src/home-lab-robots.js?v=pair-thumb2" defer></script>
+  <script src="src/home-lab-profile.js?v=avatar8" defer></script>
+  <script src="src/home-lab-workshop.js?v=part-detail18" defer></script>
   <script src="src/home-lab-sale.js?v=home-buildings1" defer></script>
   <script src="src/home-lab-shop.js?v=shoptab1" defer></script>
-  <script src="src/home-lab.js?v=gemini6" defer></script>
+  <script src="src/home-lab.js?v=look2" defer></script>
+  <script src="src/login-screen.js?v=login9" defer></script>
 </head>
 <body data-mode="test">
+  <!-- 첫 화면 로그인(src/login-screen.js가 필요할 때만 보임) -->
+  <div id="login-screen" class="login-screen" hidden role="dialog" aria-modal="true" aria-labelledby="ls-title">
+    <div class="ls-backdrop" aria-hidden="true">
+      <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <radialGradient id="ls-glow" cx="50%" cy="22%" r="48%">
+            <stop offset="0%" stop-color="#5ce6b5" stop-opacity="0.22"/>
+            <stop offset="55%" stop-color="#ffaa4c" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#0c1d16" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="390" height="844" fill="url(#ls-glow)"/>
+        <path d="M0 540 52 496l42 26 56-34 45 28 58-22 64 34 73-36v352H0Z" fill="#1b3b2d" opacity="0.72"/>
+        <path d="M0 605c58-24 102-8 148-34 52-29 95-14 140 8 42 20 68-8 102 6v259H0Z" fill="#132b20"/>
+        <g fill="#0e2219">
+          <path d="M36 530 14 585h14l-18 42h52l-18-42h14Z"/>
+          <path d="M92 556 76 600h10l-14 34h40l-14-34h10Z"/>
+          <path d="M334 518 308 582h16l-20 48h60l-20-48h16Z"/>
+          <path d="M276 558 258 605h12l-16 36h44l-16-36h12Z"/>
+        </g>
+        <g fill="#ffd86b">
+          <circle cx="62" cy="212" r="2.2" opacity="0.75"/><circle cx="318" cy="186" r="1.8" opacity="0.65"/>
+          <circle cx="342" cy="312" r="2.4" opacity="0.8"/><circle cx="48" cy="378" r="1.6" opacity="0.55"/>
+          <circle cx="294" cy="492" r="2" opacity="0.65"/>
+        </g>
+      </svg>
+    </div>
+    <header class="ls-brand">
+      <div class="ls-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 4v4M10 4h4M4 12H2v4h2m16-4h2v4h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="4" y="8" width="16" height="12" rx="3.5" fill="currentColor"/>
+          <rect x="7" y="11" width="10" height="5" rx="2" fill="#173327"/>
+          <path d="M10 13.5h.1m3.8 0h.1" stroke="#e8f4cd" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 id="ls-title" class="ls-wordmark"><img src="assets/logo/phynics-logo.png?v=4" alt="phyNIcs" width="1100" height="308" decoding="async"></h1>
+      <p class="ls-sub">Physics × NIVIS</p>
+    </header>
+    <main class="ls-main">
+      <div class="ls-card">
+        <div class="ls-tabs" role="tablist" aria-label="계정 전환">
+          <button type="button" class="ls-tab" role="tab" aria-selected="true" data-mode="signin">로그인</button>
+          <button type="button" class="ls-tab" role="tab" aria-selected="false" data-mode="signup">가입</button>
+        </div>
+        <form id="ls-form" novalidate>
+          <div class="ls-field">
+            <label class="ls-label" for="ls-name">닉네임</label>
+            <input id="ls-name" class="ls-input" type="text" autocomplete="username" maxlength="10" enterkeyhint="next" placeholder="한글·영문·숫자 2~10자">
+          </div>
+          <div class="ls-field">
+            <label class="ls-label" for="ls-password">비밀번호</label>
+            <input id="ls-password" class="ls-input" type="password" autocomplete="current-password" maxlength="72" enterkeyhint="done" placeholder="6자 이상">
+          </div>
+          <div id="ls-confirm-row" class="ls-field" hidden>
+            <label class="ls-label" for="ls-confirm">비밀번호 확인</label>
+            <input id="ls-confirm" class="ls-input" type="password" autocomplete="new-password" maxlength="72" enterkeyhint="done" placeholder="한 번 더 입력">
+          </div>
+          <p id="ls-hint" class="ls-hint" hidden>비밀번호를 잊으면 되찾을 수 없으니 기억해 두세요.</p>
+          <p id="ls-message" class="ls-message" role="status"></p>
+          <button type="submit" id="ls-submit" class="ls-primary">로그인</button>
+        </form>
+        <button type="button" id="ls-guest" class="ls-ghost">비회원으로 시작</button>
+      </div>
+    </main>
+    <p class="ls-note">로그인하면 다른 기기에서도 이어서 할 수 있어요.</p>
+  </div>
+  <!-- 로그아웃 로딩 화면(src/login-screen.js의 logout이 보임) -->
+  <div id="logout-screen" class="login-screen ls-logout" hidden role="status" aria-live="polite">
+    <div class="ls-backdrop" aria-hidden="true">
+      <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <radialGradient id="ls-glow-out" cx="50%" cy="40%" r="48%">
+            <stop offset="0%" stop-color="#5ce6b5" stop-opacity="0.2"/>
+            <stop offset="100%" stop-color="#0c1d16" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="390" height="844" fill="url(#ls-glow-out)"/>
+        <path d="M0 540 52 496l42 26 56-34 45 28 58-22 64 34 73-36v352H0Z" fill="#1b3b2d" opacity="0.72"/>
+        <path d="M0 605c58-24 102-8 148-34 52-29 95-14 140 8 42 20 68-8 102 6v259H0Z" fill="#132b20"/>
+      </svg>
+    </div>
+    <div class="ls-logout-body">
+      <h1 class="ls-wordmark"><img src="assets/logo/phynics-logo.png?v=4" alt="phyNIcs" width="1100" height="308" decoding="async"></h1>
+      <div class="ls-mascots" aria-hidden="true">
+        <i class="ls-mascot" data-id="core"></i><i class="ls-mascot" data-id="pulse"></i><i class="ls-mascot" data-id="nutty"></i><i class="ls-mascot" data-id="spani"></i>
+      </div>
+      <p class="ls-logout-text">로그아웃 중…</p>
+    </div>
+  </div>
+  <!-- 이 기기와 계정의 저장이 다를 때 고르는 팝업(src/login-screen.js) -->
+  <dialog id="sync-choice" class="sync-choice" aria-labelledby="sc-title">
+    <h2 id="sc-title">어떤 데이터로 할까요?</h2>
+    <p id="sc-lead" class="sc-lead">이 기기의 게임과 계정의 게임이 서로 달라요.</p>
+    <dl id="sc-compare" class="sc-compare">
+      <div><dt>이 기기</dt><dd id="sc-local"></dd></div>
+      <div id="sc-server-box"><dt>내 계정</dt><dd id="sc-server"></dd></div>
+    </dl>
+    <button type="button" id="sc-device" class="ls-primary">이어서 하기</button>
+    <p id="sc-sub-device" class="sc-sub">이 기기의 게임을 계정에 저장해요. 계정에 있던 저장은 사라져요.</p>
+    <button type="button" id="sc-account" class="ls-ghost">계정 데이터로 시작</button>
+    <p id="sc-sub-account" class="sc-sub">계정의 게임을 불러와요. 이 기기의 게임은 사라져요.</p>
+    <button type="button" id="sc-fresh" class="ls-ghost sc-danger">새로 시작</button>
+    <p id="sc-sub-fresh" class="sc-sub">이 기기와 계정의 게임이 모두 사라지고 처음부터 시작해요.</p>
+  </dialog>
   <div id="loading" class="loading" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div id="loading-formulas" class="ld-formulas" aria-hidden="true"></div>
     <header class="ld-head">
-      <h1 class="ld-title">phy<span>N</span>Ics</h1>
+      <h1 class="ld-title"><img src="assets/logo/phynics-logo.png?v=4" alt="phyNIcs" width="1100" height="308" decoding="async"></h1>
       <p class="ld-sub">Physics × NIVIS</p>
     </header>
     <div class="ld-stage">
@@ -140,7 +250,7 @@
     </footer>
   </div>
   <script src="src/loading-3d.js?v=loading20"></script>
-  <script src="src/loading.js?v=entry1"></script>
+  <script src="src/loading.js?v=ready1"></script>
   <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="icon-crate" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -169,7 +279,6 @@
         <button class="close" type="button" onclick="location.href='lab/home-design/index.html?v=merge1'">홈 화면 시안</button>
         <button class="close" type="button" onclick="location.href='lab/games/index.html'">게임 모음</button>
         <button class="close" type="button" onclick="location.href='lab/login/index.html'">로그인 화면 시안</button>
-        <button class="close" type="button" onclick="location.href='lab/style/index.html'">스타일 시안(3종)</button>
         <button class="close" type="button" onclick="location.href='lab/robot-sets/index.html'">로봇 세트 전시</button>
         <button id="game-data-reset" class="close" type="button">게임 데이터 초기화</button>
       </div>
@@ -237,7 +346,6 @@
         </section>
         <section id="camp-game" class="camp-activity" aria-labelledby="camp-game-title" hidden>
           <header class="camp-building-header">
-            <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>
             <h1 id="camp-game-title" tabindex="-1">게임</h1>
           </header>
           <ul class="camp-building-scroll camp-game-list" aria-label="미니게임">
@@ -264,7 +372,7 @@
       <section id="camp-robots" class="camp-building-view" aria-labelledby="camp-robots-title" hidden>
         <header class="camp-building-header">
           <button type="button" data-camp-action="home" aria-label="캠프로 돌아가기">←</button>
-          <h1 id="camp-robots-title" tabindex="-1">내 로봇</h1>
+          <h1 id="camp-robots-title" tabindex="-1">저장소</h1>
         </header>
         <div class="camp-building-scroll" id="camp-robots-scroll">
           <div id="camp-robot-list">
@@ -285,7 +393,6 @@
           </article>
         </div>
         <footer class="camp-building-footer">
-          <button type="button" data-camp-action="home">홈</button>
           <button type="button" id="camp-robot-workshop" class="camp-primary" hidden>제작소에서 열기</button>
         </footer>
       </section>
@@ -415,7 +522,6 @@
         </div>
         <p id="camp-sale-notice" class="camp-sale-notice" role="status" hidden></p>
         <footer class="camp-building-footer">
-          <button type="button" data-camp-action="home">홈</button>
           <button type="button" id="camp-sale-submit" class="camp-primary">판매</button>
         </footer>
       </section>
@@ -455,15 +561,10 @@
         <div class="camp-profile-body">
           <section class="camp-account" aria-labelledby="camp-account-title">
             <h3 id="camp-account-title">계정</h3>
-            <form id="camp-account-form" class="camp-account-form" novalidate>
-              <label><span>닉네임</span><input id="camp-account-name" type="text" autocomplete="username" maxlength="10" enterkeyhint="next"></label>
-              <label><span>비밀번호</span><input id="camp-account-password" type="password" autocomplete="current-password" maxlength="72" enterkeyhint="done"></label>
-              <div class="camp-account-actions">
-                <button type="submit" id="camp-account-signin" class="camp-primary">로그인</button>
-                <button type="button" id="camp-account-signup">가입</button>
-              </div>
-              <p class="camp-account-note">비밀번호를 잊으면 되찾을 수 없습니다.</p>
-            </form>
+            <div id="camp-account-guest" class="camp-account-guest">
+              <p class="camp-account-note">로그인하면 다른 기기에서도 이어서 할 수 있어요.</p>
+              <button type="button" id="camp-account-open" class="camp-primary">로그인 / 가입</button>
+            </div>
             <div id="camp-account-user" class="camp-account-user" hidden>
               <p><strong id="camp-account-user-name"></strong> 님으로 로그인됨</p>
               <button type="button" id="camp-account-signout">로그아웃</button>
@@ -474,9 +575,29 @@
             <button type="button" id="camp-profile-avatar" class="camp-profile-avatar" aria-label="아바타 바꾸기" aria-expanded="false" aria-controls="camp-profile-picker" autofocus><canvas id="camp-profile-avatar-canvas" role="img" aria-label="선택한 로봇" hidden></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg></button>
             <label class="camp-profile-name"><span>닉네임</span><input id="camp-profile-name" type="text" autocomplete="off" enterkeyhint="done"></label>
           </div>
+          <p id="camp-profile-name-note" class="camp-profile-note" hidden>닉네임은 로그인 아이디라서 바꿀 수 없어요.</p>
           <div id="camp-profile-picker" hidden>
-            <p id="camp-profile-picker-empty" hidden>만든 로봇이 아직 없습니다. 제작소에서 로봇을 만들면 아바타로 고를 수 있습니다.</p>
-            <div id="camp-profile-picker-grid" aria-label="아바타로 쓸 로봇"></div>
+            <!-- 아이콘·배경·테두리 중 하나만 보이게 전환하는 버튼. 로그인 화면의 로그인/가입 전환과 같은 방식 -->
+            <div id="camp-profile-tabs" class="camp-shop-tabs camp-profile-tabs" role="tablist" aria-label="프로필 꾸미기">
+              <button type="button" role="tab" aria-selected="true" data-tab="icon">아이콘</button>
+              <button type="button" role="tab" aria-selected="false" data-tab="background">배경</button>
+              <button type="button" role="tab" aria-selected="false" data-tab="frame">테두리</button>
+            </div>
+            <div data-panel="icon">
+              <h3>기본 아이콘</h3>
+              <div id="camp-profile-picker-presets" class="camp-avatar-grid" aria-label="기본 아이콘"></div>
+              <h3>얼굴 아이콘</h3>
+              <div id="camp-profile-picker-faces" class="camp-avatar-grid" aria-label="얼굴 아이콘"></div>
+              <h3>저장소</h3>
+              <p id="camp-profile-picker-empty" hidden>만든 로봇이 아직 없습니다. 제작소에서 로봇을 만들면 아바타로 고를 수 있습니다.</p>
+              <div id="camp-profile-picker-grid" class="camp-avatar-grid" aria-label="아바타로 쓸 로봇"></div>
+            </div>
+            <div data-panel="background" hidden>
+              <div id="camp-profile-picker-backgrounds" class="camp-avatar-grid camp-swatch-grid" aria-label="프로필 배경"></div>
+            </div>
+            <div data-panel="frame" hidden>
+              <div id="camp-profile-picker-frames" class="camp-avatar-grid camp-swatch-grid" aria-label="프로필 테두리"></div>
+            </div>
           </div>
           <!-- 상세 정보 영역. 내용은 나중에 추가할 예정이라 지금은 비워 둠 -->
           <section class="camp-profile-detail" aria-label="상세 정보"></section>
@@ -525,7 +646,7 @@
         <nav class="game-nav game-only" aria-label="작업실 메뉴">
           <button id="game-reset" class="nav-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-reset"/></svg><span>초기화</span></button>
           <button id="game-craft" class="nav-tab nav-main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg><span>제작 확정</span></button>
-          <button id="game-robots" class="nav-tab" type="button" aria-haspopup="dialog" aria-controls="robot-list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span>내 로봇</span><b id="game-robot-count" class="nav-badge">0</b></button>
+          <button id="game-robots" class="nav-tab" type="button" aria-haspopup="dialog" aria-controls="robot-list"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-robot"/></svg><span>저장소</span><b id="game-robot-count" class="nav-badge">0</b></button>
         </nav>
         <p id="announcement" class="visually-hidden" role="status"></p>
       </section>
@@ -720,7 +841,7 @@
     </form>
   </dialog>
   <dialog id="robot-list" aria-labelledby="robot-list-title">
-    <h2 id="robot-list-title">내 로봇</h2>
+    <h2 id="robot-list-title">저장소</h2>
     <div id="robot-list-options" class="part-options"></div>
     <p id="robot-list-empty">아직 제작한 로봇이 없습니다.</p>
     <form method="dialog"><button class="close" type="submit">닫기</button></form>

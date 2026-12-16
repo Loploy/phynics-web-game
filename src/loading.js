@@ -22,9 +22,14 @@
 
   // 로딩 화면 설정값. 시간·간격은 이곳에서만 바꿈
   // 자동 로딩이 최소한 이 시간 동안은 보이게 함. 마스코트가 달리는 모습을 보여 주기 위한 값임.
-  const minMs = 3400;
+  // 처음에는 3.4초였으나 답답하다는 의견으로 2.2초로 줄임. 캠프 준비를 따로 기다리므로 연출을 길게 잡을 필요가 없음
+  const minMs = 2200;
+  // 게임 모드에서는 캠프 화면이 뜨고 저장 상태를 받을 때까지 100%를 미룸. 그래도 이 시간이 지나면 기다리지 않고 넘어감(캠프가 안 뜨는 경우 대비)
+  const campWaitMs = 6000;
   // 100%가 된 뒤 이 시간이 지나야 터치를 받음. 로딩 직전 누른 손가락이 바로 시작시키는 것을 막음
   const startGuardMs = 500;
+  // 시작 터치 후 로딩이 사라진 뒤에도 입력을 막는 시간(ms). 같은 터치의 클릭이나 곧바로 이어지는 탭이 홈에 닿지 않게 함
+  const startInputGuardMs = 700;
   // TIP 문구가 바뀌는 간격. 처음 2.3초가 짧다는 피드백으로 사용자가 3초로 정함
   const tipIntervalMs = 3000;
   // 진행선 양 끝 여백과 마스코트 사이 간격(px)
@@ -85,7 +90,7 @@
     "풍선이 터지면 모아 둔 상자를 모두 잃는다. 적당할 때 묶는다.",
     "조립 탭에서는 몸통을 먼저 골라야 나머지 칸이 열린다.",
     "마스코트 보기에서 마스코트를 돌려 보고 동작도 골라 볼 수 있다.",
-    "내 로봇에서 이름을 바꾸거나 다시 불러올 수 있다. 불러오기는 부품을 쓰지 않는다.",
+    "저장소에서 이름을 바꾸거나 다시 불러올 수 있다. 불러오기는 부품을 쓰지 않는다.",
   ];
   // 이스터에그 힌트: 이스터에그가 만들어진 뒤에 채움(없는 것을 가리키는 거짓 팁을 막기 위해 비워 둠)
   const eggTips = [];
@@ -354,7 +359,9 @@
     // 시간 진행과 실제 진행 중 느린 쪽을 따름. 실제 진행이 끝나기 전에는 92%에서 기다림.
     const timeProgress = Math.min(1, elapsed / minMs);
     const assetProgress = renderer?.progress(realProgress) ?? realProgress;
-    const realTarget = loaded && !renderer?.pending ? 1 : Math.min(0.92, assetProgress);
+    // 캠프 준비: 홈 스크립트가 캠프를 열어 둔 게임 모드에서만 기다림. 준비 신호는 home-lab.js가 window.PhynicsCampReady로 알림
+    const campOk = !window.PhynicsCampExpected || window.PhynicsCampReady || elapsed > campWaitMs;
+    const realTarget = loaded && !renderer?.pending && campOk ? 1 : Math.min(0.92, assetProgress);
     const target = Math.min(realTarget, timeProgress);
     shown += (target - shown) * 0.12;
     if (target >= 1 && shown > 0.998) shown = 1;
@@ -398,8 +405,25 @@
     close();
   }
 
+  /**
+   * 시작 터치가 아래 화면에 전달되지 않도록 화면 전체를 투명하게 덮어 입력을 잠깐 막음(무적 시간)
+   * 터치로 로딩이 사라진 직후 같은 손가락의 클릭·다음 탭이 홈의 건물이나 버튼에 닿아 의도치 않게 눌리던 문제 방지
+   * 닫히는 연출(520ms)이 끝난 뒤 startInputGuardMs만큼 더 막음
+   */
+  function guardInput() {
+    const shield = document.createElement("div");
+    shield.setAttribute("aria-hidden", "true");
+    shield.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:transparent;touch-action:none";
+    for (const type of ["pointerdown", "pointerup", "click", "touchstart", "touchend", "mousedown", "mouseup"]) {
+      shield.addEventListener(type, event => { event.preventDefault(); event.stopPropagation(); });
+    }
+    document.body.append(shield);
+    window.setTimeout(() => shield.remove(), 520 + startInputGuardMs);
+  }
+
   /** 로딩 화면을 닫고 반복을 멈춤 */
   function close() {
+    guardInput();
     root.classList.add("ld-out");
     window.setTimeout(() => {
       root.hidden = true;

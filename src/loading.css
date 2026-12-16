@@ -18,8 +18,9 @@
 .loading.ld-out { opacity: 0; pointer-events: none; }
 
 .ld-head { padding: max(28px, 7vh) 20px 0; text-align: center; }
-.ld-title { margin: 0; font-size: clamp(2.2rem, 11vw, 3.4rem); font-weight: 900; letter-spacing: .06em; line-height: 1; }
-.ld-title span { color: #5ee6ff; }
+/* 로고 그림(assets/logo/phynics-logo.png). 글자 색은 그림에 들어 있음 */
+.ld-title { margin: 0; line-height: 0; }
+.ld-title img { display: block; width: clamp(210px, 64vw, 320px); height: auto; margin: 0 auto; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .4)); }
 .ld-sub { margin: 10px 0 0; color: #e3f0e0; font-size: 1.05rem; font-weight: 700; letter-spacing: .18em; }
 
 /* 배경에 천천히 떠다니는 물리 공식 */
@@ -90,7 +91,7 @@
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .ld-head { padding-top: 12px; }
-  .ld-title { font-size: 1.8rem; }
+  .ld-title img { width: 170px; }
   .ld-sub { display: none; }
   .ld-track { height: 160px; bottom: 0; }
   .ld-foot { padding-bottom: 10px; grid-template-columns: auto 1fr; align-items: center; text-align: left; }

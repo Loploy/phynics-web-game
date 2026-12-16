@@ -1,47 +1,73 @@
-/* 로그인 화면 시안. 색은 캠프 화면과 같은 초록·주황 */
+/* 로그인 화면 시안. Claude v3 탐험가 수첩 스타일: 가죽 배경, 양피지 카드, 황동 이중 테두리, 세리프 제목, 밀랍 도장 */
 :root {
-  --ink: #f5ead2; --ground: #14271f; --line: #668574; --orange: #f4a567; --muted: #c5cbbb; --error: #ffb4a0;
+  --leather-deep: #1b120b; --leather: #33231a; --wood: #2a1c12; --brass: #c9a24a; --brass-deep: #8a6a22; --brass-dark: #6e521a;
+  --paper: #efe0bd; --paper-ink: #3a2b1a; --mist: #d9c7a0; --seal: #9e2f24; --error: #9e2f24;
 }
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-block-size: 100svh; display: grid; place-items: center;
-  background: linear-gradient(163deg, #29473a, var(--ground) 62%); color: var(--ink);
-  font: 16px/1.4 system-ui, "Noto Sans KR", sans-serif;
+  margin: 0; min-block-size: 100svh; display: grid; justify-items: center; align-items: start;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 6px),
+    radial-gradient(ellipse at 50% 0, #5a3d28, var(--leather-deep) 75%);
+  color: var(--paper); font: 16px/1.4 system-ui, "Noto Sans KR", sans-serif;
 }
 .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .back {
   position: fixed; top: 8px; left: 8px; z-index: 50; width: 44px; height: 44px;
-  display: grid; place-items: center; border-radius: 50%;
-  background: rgba(0, 0, 0, .55); color: #fff; font: 700 22px/1 sans-serif; text-decoration: none;
+  display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--brass);
+  background: rgba(27, 18, 11, .75); color: var(--paper); font: 700 22px/1 sans-serif; text-decoration: none;
 }
-.login { inline-size: min(100%, 420px); padding: 56px 20px 28px; display: grid; gap: 22px; }
-.login-head { text-align: center; }
-.login-head h1 { margin: 0; font-size: 2.6rem; letter-spacing: .02em; }
-.login-head h1 span { color: var(--orange); }
-.login-head p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; letter-spacing: .12em; }
-.login-card { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(20, 39, 31, .78); }
-.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 12px; background: var(--ground); }
+.login { inline-size: min(100%, 420px); display: grid; align-content: start; }
+/* 위쪽 캠프 그림 위에 제목을 올림. 아래쪽은 가죽색으로 번져 카드와 이어짐 */
+.login-head { position: relative; block-size: 290px; overflow: hidden; }
+.login-head img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 30%; opacity: .7; }
+.login-head::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--leather-deep)); }
+.login-logo { position: absolute; z-index: 2; inset: 62px 0 auto; text-align: center; }
+.login-logo h1 { margin: 0; font: 800 3.1rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: .01em; text-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
+.login-logo h1 span { color: var(--brass); }
+.login-logo p { margin: 2px 0 0; color: var(--paper); font-size: 13px; letter-spacing: .2em; text-shadow: 0 1px 0 #000; }
+/* 양피지 카드: 황동 테두리 위에 종이 띠와 황동 띠를 겹쳐 두르고 안쪽에 얇은 바느질 선을 둠 */
+.login-card {
+  position: relative; z-index: 3; margin: -34px 20px 28px; padding: 22px 16px 16px; display: grid; gap: 14px;
+  color: var(--paper-ink); border: 2px solid var(--brass); border-radius: 8px;
+  background: linear-gradient(#f2e5c4, #e6d3a6);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--brass-deep), 0 10px 18px rgba(0, 0, 0, .5);
+  outline: 1px solid rgba(138, 106, 34, .6); outline-offset: -7px;
+}
+/* 카드 위쪽 가운데의 밀랍 도장 */
+.login-seal {
+  position: absolute; inset-block-start: -22px; inset-inline-start: 50%; translate: -50% 0; inline-size: 40px; block-size: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #d44a3a, var(--seal) 60%, #5a1710); border: 3px solid var(--brass);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+}
+.login-seal::after { content: "N"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); font: 800 18px Georgia, serif; }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 8px; background: #d9c28a; }
 .login-tabs button {
-  min-block-size: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 750;
+  min-block-size: 44px; border: 0; border-radius: 6px; background: transparent; color: #6b5a34;
+  font: 800 16px Georgia, "Noto Serif KR", serif;
 }
-.login-tabs button[aria-selected="true"] { background: #2b483b; color: var(--ink); }
+.login-tabs button[aria-selected="true"] { background: #3a281b; color: var(--paper); }
 .login-form { display: grid; gap: 12px; }
 .login-form label { display: grid; gap: 4px; }
 .login-form label[hidden], .login-note[hidden] { display: none; }
-.login-form label span { color: var(--muted); font-size: 12px; font-weight: 750; }
+.login-form label span { color: #5b4a2a; font-size: 13px; font-weight: 800; }
 .login-form input {
-  inline-size: 100%; min-block-size: 48px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--ground); color: var(--ink); font: inherit; font-size: 16px;
+  inline-size: 100%; min-block-size: 48px; padding-inline: 12px; border: 2px solid #b69a5a; border-radius: 6px;
+  background: #fbf4de; color: var(--paper-ink); font: inherit; font-size: 16px;
 }
-.login-form input::placeholder { color: #7f9486; }
+.login-form input::placeholder { color: #9a8a62; }
+.login-form input:focus { outline: 3px solid var(--brass); outline-offset: 1px; border-color: var(--brass-dark); }
 .login-form input[aria-invalid="true"] { border-color: var(--error); }
-.login-note { margin: 0; color: var(--muted); font-size: 13px; }
-.login-message { margin: 0; min-block-size: 1.3em; color: var(--error); font-size: 14px; }
-.primary, .guest {
-  min-block-size: 50px; border-radius: 12px; font: inherit; font-weight: 800; font-size: 17px;
+.login-note { margin: 0; color: #5b4a2a; font-size: 13px; }
+.login-message { margin: 0; min-block-size: 1.3em; color: var(--error); font-size: 14px; font-weight: 700; }
+/* 황동 도장 같은 버튼 */
+.primary, .guest { min-block-size: 50px; border-radius: 8px; font: 800 17px Georgia, "Noto Serif KR", serif; }
+.primary {
+  border: 2px solid var(--brass-dark); color: #2a1c0a; background: linear-gradient(#e0bb62, #b88f35);
+  box-shadow: 0 3px 0 var(--brass-dark), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
-.primary { border: 0; background: var(--orange); color: #2a1a0c; }
-.guest { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brass-dark); }
+.guest { border: 2px solid var(--brass); background: var(--leather); color: #e8d7ae; box-shadow: 0 3px 0 var(--leather-deep); }
 .primary:disabled { opacity: .6; }
-.login-help { margin: 0; color: var(--muted); font-size: 12.5px; text-align: center; }
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.login-help { margin: 0; color: #5b4a2a; font-size: 12.5px; text-align: center; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }

@@ -13,7 +13,7 @@
   const store = window.PhynicsStore;
   const byId = new Map(parts.map(part => [part.id, part]));
   const mountLabels = {
-    body: "몸통", neck: "머리", "left-shoulder": "왼쪽 어깨", "right-shoulder": "오른쪽 어깨",
+    body: "몸통", neck: "머리", "left-shoulder": "왼쪽 팔", "right-shoulder": "오른쪽 팔",
     "left-hip": "왼쪽 골반", "right-hip": "오른쪽 골반", back: "보조장비", ornament: "장식"
   };
   let selected;

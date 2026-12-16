@@ -149,7 +149,7 @@
   z-index: 1;
   inset: 9px 10px;
   display: grid;
-  grid-template-areas: "neck . ornament" "right-arm . left-arm" "back body left-hip";
+  grid-template-areas: "neck . ornament" "left-arm . right-arm" "back body left-hip";
   grid-template-columns: 54px 54px 54px;
   grid-template-rows: repeat(3, 1fr);
   justify-content: space-between;

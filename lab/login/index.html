@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14271f">
+  <meta name="theme-color" content="#1b120b">
   <title>PhyNIcS · 로그인 화면 시안</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="login.css?v=login1">
-  <script src="../../src/account.js?v=account1" defer></script>
-  <script src="login.js?v=login1" defer></script>
+  <link rel="stylesheet" href="login.css?v=explorer1">
+  <script src="../../src/account.js?v=server1" defer></script>
+  <script src="login.js?v=explorer1" defer></script>
 </head>
 <body>
   <a class="back" href="../../index.html?menu=1" aria-label="메뉴로">←</a>
   <main class="login">
     <header class="login-head">
-      <h1>phy<span>N</span>Ics</h1>
-      <p>Physics × NIVIS</p>
+      <img src="../home-design/camp.svg" alt="">
+      <div class="login-logo">
+        <h1>phy<span>N</span>Ics</h1>
+        <p>Physics × NIVIS</p>
+      </div>
     </header>
     <section class="login-card" aria-labelledby="login-heading">
+      <span class="login-seal" aria-hidden="true"></span>
       <div class="login-tabs" role="tablist" aria-label="로그인 방식">
         <button type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="login-form">로그인</button>
         <button type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="login-form">가입</button>

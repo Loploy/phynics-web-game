@@ -212,7 +212,7 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   transform-origin: 50% 100%;
 }
 
-.building-label {
+.building-sign {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -231,16 +231,16 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
   white-space: nowrap;
 }
 
-.building-label svg { width: 12px; height: 12px; color: #ffbf7e; }
+.building-sign svg { width: 12px; height: 12px; color: #ffbf7e; }
 .building:focus-visible { outline: 0; }
-.building:focus-visible .building-label, .building.is-entering .building-label {
+.building:focus-visible .building-sign, .building.is-entering .building-sign {
   color: #2f2116;
   background: var(--orange);
   border-color: #ffe1a9;
 }
 
-.building:focus-visible .building-label { outline: 2px solid var(--cream); outline-offset: 2px; }
-.building:focus-visible .building-label svg, .building.is-entering .building-label svg { color: inherit; }
+.building:focus-visible .building-sign { outline: 2px solid var(--cream); outline-offset: 2px; }
+.building:focus-visible .building-sign svg, .building.is-entering .building-sign svg { color: inherit; }
 .building.is-entering .building-art { animation: enter-building 520ms ease-out; }
 
 @keyframes enter-building {
@@ -501,8 +501,23 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 
 .door-shutter-layer.is-open .door-shutter { transform: scaleY(.04); }
 
+/* 저장소 문 열림 연출: 양쪽으로 열리는 문. 두 짝이 바깥쪽 모서리를 축으로 좁아지며 안쪽이 드러남 */
+.door-leaf-layer {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.door-leaf-layer .door-leaf {
+  transform-box: fill-box;
+  transition: transform var(--door-ms, 1400ms) cubic-bezier(.45, .05, .35, 1);
+}
+
+.door-leaf-layer .door-leaf-left { transform-origin: 0 50%; }
+.door-leaf-layer .door-leaf-right { transform-origin: 100% 50%; }
+.door-leaf-layer.is-open .door-leaf { transform: scaleX(.1); }
+
 @media (prefers-reduced-motion: reduce) {
-  .door-shutter-layer .door-shutter { transition: none; }
+  .door-shutter-layer .door-shutter, .door-leaf-layer .door-leaf { transition: none; }
 }
 
 /* ===== Gemini v2 테마: 야간 숲속 공학 캠프(랜턴 호박빛 + 모눈 실험판) ===== */
@@ -517,8 +532,8 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 .camp-header h1 { font-size: clamp(22px, 6.2vw, 26px); }
 .scene { border: 1.5px solid #b6e0c047; border-radius: 22px; box-shadow: 0 14px 30px #040c098c; }
 .camp-empty { min-height: 44px; padding: 10px 16px; border: 1px solid #ffaa4c8c; border-radius: 16px; background: #0d1e17e6; box-shadow: 0 10px 22px #040c098c; font-weight: 700; }
-.building-label { min-height: 30px; padding: 4px 12px; border: 1px solid #ffaa4c73; border-radius: 999px; background: #0d1e17eb; box-shadow: 0 4px 10px #00000073; color: #f4f8ef; font-size: 13px; }
-.building-label svg { color: #ffaa4c; }
+.building-sign { min-height: 30px; padding: 4px 12px; border: 1px solid #ffaa4c73; border-radius: 999px; background: #0d1e17eb; box-shadow: 0 4px 10px #00000073; color: #f4f8ef; font-size: 13px; }
+.building-sign svg { color: #ffaa4c; }
 .tabs::before { border: 1px solid #b6e0c02e; border-radius: 22px; background: linear-gradient(180deg, #1f4234, #142b22); box-shadow: 0 12px 26px #040c098c, inset 0 1px 0 #ffffff1f; }
 .tab { border-radius: 16px; color: #b9cfbd; font-weight: 700; }
 .tab[aria-pressed="true"] { color: #ffaa4c; }
@@ -528,3 +543,40 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 .camp-count { border: 1px solid #5ce6b559; background: #5ce6b524; color: #5ce6b5; font-weight: 700; }
 .camp-count span:first-child { background: #5ce6b5; }
 :root[data-game="1"] .hud { padding-inline: 4px 3px; }
+
+/* ===== 탐험가 수첩 모양(초록·주황 색감 유지) =====
+   캠프 홈에도 같은 모양 규칙을 적용함. 서체는 세리프, 모서리 6~10px, 장면은 이중 테두리 */
+.camp-title, .camp-header h1, h1, h2 { font-family: "Times New Roman", Times, "Noto Serif KR", serif; }
+.profile, .wallet { border-radius: 10px; }
+.scene { border: 2px solid #ffaa4c8c; border-radius: 10px; box-shadow: 0 0 0 4px #142c22, 0 0 0 6px #ffaa4c59, 0 14px 30px #040c098c; }
+.building-sign { border-radius: 6px; font-family: "Times New Roman", Times, "Noto Serif KR", serif; }
+.tabs::before { border: 2px solid #ffaa4c8c; border-radius: 10px; }
+.tab:not(.tab-home) { border-radius: 6px; font-family: "Times New Roman", Times, "Noto Serif KR", serif; }
+.home-disc { border: 3px solid #ffaa4c; }
+.camp-count { border-radius: 6px; }
+
+/* 로봇의 앞뒤는 건물과 같은 지면 깊이(--depth)로 정함. 건물 뒤로 지나가면 건물에 가려지고 앞으로 지나가면 건물 위에 그려짐
+   깊이는 patrol.js가 건물 바닥선 기준으로 계산함. 문에서 나오는 동안만 --robot-z로 문 앞 깊이를 줌. 안내 문구(.camp-empty, 1100)보다는 아래 */
+.camp-patrol-robot { z-index: var(--robot-z, var(--depth)); }
+
+/* 재미있는 행동(patrol.js가 data-fun을 켬): 눕기·웅크리기·깡충. 발 위치(캔버스 아래에서 20px 위)를 기준으로 스프라이트 전체를 기울이거나 눌러서
+   로봇 모델과 상관없이 같은 효과가 나게 함. 빙글 돌기(spin)는 patrol.js가 방향 값을 돌려서 처리함 */
+.camp-patrol-robot canvas.robot-sprite { transform-origin: 50% calc(100% - 20px); transition: rotate .45s ease-out, scale .35s ease-out; }
+.camp-patrol-robot[data-fun="lie"] canvas.robot-sprite { rotate: calc(90deg * var(--lie-dir, 1)); }
+.camp-patrol-robot[data-fun="crouch"] canvas.robot-sprite { scale: 1 .72; }
+.camp-patrol-robot[data-fun="hop"] canvas.robot-sprite { animation: fun-hop .53s ease-out 3; }
+@keyframes fun-hop { 0%, 100% { translate: 0 0; } 45% { translate: 0 -9px; } }
+@media (prefers-reduced-motion: reduce) { .camp-patrol-robot canvas.robot-sprite { transition: none; animation: none !important; } }
+
+/* ===== 건물 이름표: 나무 표지판 =====
+   비교 페이지(lab/sign-compare)에서 사용자가 B를 고름. 건물 앞 땅에 꽂은 팻말 모양이라 로봇이 위로 지나가면 잠깐 가려짐
+   후보 때보다 글자·판·기둥을 줄이고 건물 쪽으로 끌어올려 건물 바닥에 붙어 있는 느낌을 줌 */
+.building-sign { position: relative; min-width: 0; min-height: 0; margin-top: -9px; padding: 3px 9px 4px; border: 2px solid #3b2714; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #00000014 0 1px, transparent 1px 8px), linear-gradient(#9c6b3f, #7b4f2d);
+  color: #fff1d6; font-size: 11px; font-weight: 800; line-height: 1.1; text-shadow: 0 1px 0 #3b2714; box-shadow: 0 2px 0 #3b2714, inset 0 1px 0 #ffffff40; }
+.building-sign::after { content: ""; position: absolute; left: 50%; top: 100%; width: 6px; height: 8px; translate: -50% 0;
+  background: linear-gradient(90deg, #6b4526, #8e5c33); border: 1px solid #3b2714; border-top: 0; }
+.building-sign svg { display: none; }
+.building:focus-visible .building-sign, .building.is-entering .building-sign { border-color: #3b2714; text-shadow: none; }
+/* 표지판은 건물 버튼 밖에 따로 있어서(깊이를 따로 갖기 위해) 위치를 직접 잡음: 건물 그림 아래 끝 중앙에서 9px 위 */
+.building-sign { position: absolute; margin-top: 0; transform: translate(-50%, -9px); white-space: nowrap; cursor: pointer; }

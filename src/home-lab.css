@@ -13,7 +13,15 @@
   border: 0;
 }
 
-/* 색 규칙은 스타일 시안 Gemini v2(lab/style-v2/gemini)를 따름 */
+/* 다른 화면(상점·부품 획득 등)에 가 있는 동안: 크기를 유지한 채 보이지 않게 하고 레이아웃·터치에서 뺌 */
+#home-lab iframe.is-away {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 색 규칙은 스타일 시안 Gemini v2를 따름. 시안 폴더는 삭제했고 git 기록에 남아 있음 */
 #home-lab {
   --camp-ink: #f4f8ef;
   --camp-ground: #142c22;
@@ -55,6 +63,8 @@
 .camp-building-footer { margin-top: auto; }
 .camp-building-footer .camp-primary { flex: 1; }
 .camp-building-footer > button:first-child { min-width: 64px; }
+/* 보이는 버튼이 하나도 없으면 아래 바 자체를 숨김(저장소는 로봇을 열기 전에는 버튼이 없음) */
+.camp-building-footer:not(:has(> :not([hidden]))) { display: none; }
 
 .camp-building-view button, .camp-building-view select, .camp-building-view input,
 .camp-dialog button, .camp-dialog select {
@@ -590,24 +600,33 @@
   border-radius: 8px; background: var(--camp-ground); color: var(--camp-ink); font: inherit; font-size: 17px; font-weight: 750;
 }
 #camp-profile-picker-empty { margin: 0; padding: 14px; border: 1px dashed var(--camp-line); border-radius: 8px; }
-#camp-profile-picker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-#camp-profile-picker-grid button { min-height: 44px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#camp-profile-picker-grid button[aria-pressed="true"] { border-color: #f5c28d; }
+/* 아바타 선택: 글씨 대신 실제 프로필에 들어갈 모습을 격자로 보여 줌. 선택된 칸은 주황 테두리 */
+#camp-profile-picker h3 { margin: 14px 0 6px; color: var(--camp-muted); font-size: 12px; font-weight: 750; }
+.camp-avatar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.camp-avatar-grid button { position: relative; aspect-ratio: 1; min-height: 0; padding: 0; overflow: hidden; border: 2px solid #ffffff1f; border-radius: 12px;
+  background: linear-gradient(155deg, #336752, #1b3d2f); }
+.camp-profile-tabs { margin-bottom: 10px; }
+#camp-profile-picker h3:first-child, #camp-profile-picker [data-panel] > h3:first-child { margin-top: 4px; }
+/* 배경·테두리 고르는 칸: 견본 상자와 이름을 세로로 놓음. 한 줄 5칸이라 이름은 작게 */
+.camp-swatch-grid button { aspect-ratio: auto; display: grid; justify-items: center; gap: 4px; padding: 6px 2px 4px; }
+.camp-swatch-grid .camp-swatch { display: block; width: 70%; aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; background: #1b3d2f; box-sizing: border-box; }
+.camp-swatch-grid small { color: var(--camp-muted); font-size: 11px; font-weight: 700; line-height: 1; }
+.camp-avatar-grid button img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.camp-avatar-grid button[aria-pressed="true"] { border-color: #ffaa4c; box-shadow: 0 0 0 2px #142c22, 0 0 0 4px #ffaa4c; }
+/* 로봇 그림이 만들어지는 동안 보이는 빈 칸 */
+.camp-avatar-grid button[data-loading] { opacity: .55; }
+/* 선택 목록 썸네일을 그리는 화면 밖 캔버스. 크기가 있어야 렌더러가 그림 */
+.camp-avatar-offscreen { position: fixed; left: -200px; top: 0; width: 76px; height: 76px; pointer-events: none; }
+.camp-profile-avatar img { display: block; inline-size: 100%; block-size: 100%; border-radius: 12px; object-fit: contain; }
 /* 상세 정보 영역은 내용이 없어도 자리가 보이도록 점선 틀만 둠 */
 .camp-profile-detail { min-height: 140px; border: 1px dashed var(--camp-line); border-radius: 8px; }
+.camp-profile-note { margin: -4px 0 0; color: var(--camp-muted); font-size: 12px; }
 .camp-profile-status { margin: 0; min-height: 1.2em; color: var(--camp-muted); font-size: 13px; }
 
 /* 프로필 팝업의 계정(가입·로그인) 영역 */
 .camp-account { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--camp-line); border-radius: 8px; }
 .camp-account h3 { margin: 0; font-size: 14px; }
-.camp-dialog .camp-account-form { display: grid; justify-content: stretch; gap: 8px; }
-.camp-account-form label { display: grid; gap: 4px; }
-.camp-account-form label span { color: var(--camp-muted); font-size: 12px; font-weight: 750; }
-.camp-dialog .camp-account-form input {
-  width: 100%; min-height: 44px; padding-inline: 10px; border: 1px solid var(--camp-line);
-  border-radius: 8px; background: var(--camp-ground); color: var(--camp-ink); font: inherit; font-size: 16px;
-}
-.camp-account-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.camp-dialog .camp-account-guest { display: grid; justify-content: stretch; gap: 8px; }
 .camp-account-note { margin: 0; color: var(--camp-muted); font-size: 12px; }
 .camp-account-user { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .camp-account-user p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -710,3 +729,96 @@
 .camp-acquire-play { align-content: start; grid-template-rows: auto auto; }
 #camp-acquire .acquire-stage:has(.spring-root) { height: auto; align-self: start; }
 #camp-acquire .acquire-stage .spring-root { height: auto; max-height: 52vh; }
+
+/* ===== 탐험가 수첩 모양(초록·주황 색감 유지) =====
+   로그인 화면(login-screen.css)과 같은 규칙. 색은 위의 Gemini v2를 그대로 쓰고 모양만 바꿈
+   서체: 제목과 버튼은 세리프 / 모서리: 6~8px / 팝업·카드: 이중 테두리와 안쪽 점선(바느질) */
+#home-lab {
+  --camp-serif: "Times New Roman", Times, "Noto Serif KR", serif;
+  --camp-frame: 0 0 0 4px var(--camp-ground), 0 0 0 6px #ffaa4c8c;
+}
+/* 제목 */
+#home-lab :is(.camp-building-header h2, .camp-workshop-header h1, .camp-dialog h2, .camp-dialog h3, .camp-account h3, #camp-acquire h2),
+#home-lab .camp-activity-nav button, #home-lab .camp-workshop-nav button { font-family: var(--camp-serif); }
+#home-lab .camp-building-header h2, #home-lab .camp-workshop-header h1 { font-weight: 800; letter-spacing: 0; }
+/* 팝업: 주황 테두리 + 이중 테두리 + 안쪽 점선 */
+#home-lab .camp-dialog {
+  border: 2px solid #ffaa4c; border-radius: 8px;
+  box-shadow: var(--camp-frame), 0 24px 56px #040c09b3;
+}
+#home-lab .camp-dialog::before {
+  content: ""; position: absolute; inset: 6px; border: 1px dashed #b6e0c052; border-radius: 4px; pointer-events: none;
+}
+/* 카드·칸·강조 상자 */
+#home-lab :is(.camp-account, .camp-profile-detail, #camp-robot-empty, .camp-acquire-chances, #camp-acquire .acquire-stage) { border-radius: 8px; }
+#home-lab #camp-acquire .acquire-stage { border: 2px solid #ffaa4c8c; box-shadow: 0 0 0 4px #142c22, 0 12px 24px #040c0973; }
+#home-lab .camp-profile-top .camp-profile-avatar, #home-lab .camp-dialog .camp-profile-avatar { border-radius: 8px; border: 2px solid #ffaa4c; }
+/* 버튼·탭·입력 */
+#home-lab :is(.camp-primary, .camp-dialog button, .camp-building-header button, .camp-shop-tabs button, .camp-sale-tabs button,
+  #camp-acquire .acquire-materials span, #camp-acquire .acquire-actions button, .camp-workshop-header button,
+  .camp-workshop-tools button, #camp-workshop-craft) { border-radius: 8px; font-family: var(--camp-serif); }
+#home-lab :is(.camp-dialog input, .camp-dialog select, #camp-workshop-slots button, #camp-workshop-inventory button) { border-radius: 6px; }
+#home-lab .camp-primary { border: 2px solid var(--camp-amber-deep); }
+/* 하단 탭: 모서리를 각지게, 가운데 홈 버튼은 둥근 도장으로 둠 */
+#home-lab .camp-activity-nav, #home-lab .camp-workshop-nav { border: 2px solid #ffaa4c8c; border-radius: 10px; }
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) button:not(.camp-workshop-home, .camp-activity-home) { border-radius: 6px; }
+#home-lab .camp-activity-home > span, #home-lab .camp-workshop-home > span { border: 3px solid #ffaa4c; }
+/* 게임 목록·상점 카드 */
+#home-lab #camp-game .camp-game-card { border: 2px solid #ffaa4c8c; border-bottom-width: 4px; border-radius: 8px; font-family: var(--camp-serif); }
+#home-lab .camp-game-thumb { border-radius: 6px; }
+
+/* ===== 하단 메뉴를 캠프 홈의 메뉴(lab/home-design/home.css의 .tabs)와 똑같이 맞춤 =====
+   화면을 옮겨도 메뉴 모양·크기·위치는 같고 선택 표시(주황 글자·테두리, 홈 버튼의 주황 채움)만 달라짐
+   홈 메뉴를 고치면 여기도 같이 고침. 홈 버튼은 캠프 밖에서는 항상 선택 안 된 모양(어두운 원)임 */
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) {
+  position: relative; flex: none; display: grid; grid-template-columns: 1fr 85px 1fr; align-items: end; gap: 0;
+  min-height: 71px; padding: 3px 8px; margin: 2px 2px 4px; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav)::before {
+  content: ""; position: absolute; inset: 10px 0 0; border: 2px solid #ffaa4c8c; border-radius: 10px;
+  background: linear-gradient(180deg, #1f4234, #142b22); box-shadow: 0 12px 26px #040c098c, inset 0 1px 0 #ffffff1f;
+}
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) button {
+  position: relative; z-index: 1; display: grid; justify-items: center; align-items: center; align-content: center; gap: 3px;
+  min-width: 44px; min-height: 54px; margin: 0; padding: 2px 4px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; box-shadow: none; color: #b9cfbd; font: 700 12px/1.1 var(--camp-serif);
+}
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) button svg { width: 24px; height: 24px; }
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) button[aria-current="page"] {
+  color: #ffaa4c; border-color: #ffaa4c6b; background: #0b1913d9; box-shadow: inset 0 1px 0 #ffffff14;
+}
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) :is(.camp-activity-home, .camp-workshop-home) {
+  min-height: 70px; padding: 0 0 2px; border-radius: 16px; background: none; border-color: transparent; box-shadow: none;
+  color: #b9cfbd; font-family: system-ui, "Malgun Gothic", sans-serif;
+}
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) :is(.camp-activity-home, .camp-workshop-home) > span {
+  display: grid; place-items: center; width: 58px; height: 58px; margin: -8px 0 0; border: 3px solid #ffaa4c; border-radius: 50%;
+  color: #f4f8ef; background: linear-gradient(180deg, #2d5c48, #1c3d2f); box-shadow: 0 8px 16px #040c098c, 0 0 0 4px #142b22;
+}
+#home-lab :is(.camp-activity-nav, .camp-workshop-nav) :is(.camp-activity-home, .camp-workshop-home) > span svg { width: 29px; height: 29px; }
+/* 제작소는 맨 아래 칸이 64px로 고정돼 있어 메뉴(76px)가 잘림. 메뉴 높이만큼 칸을 늘림 */
+#home-lab #camp-workshop { grid-template-rows: 44px clamp(174px, 35dvh, 306px) 44px minmax(0, 1fr) auto auto; }
+
+/* ===== 프로필 창 줄이기: 참고 시안(docs/design/프로필_편집_참고.png)처럼 위에 작은 전환 탭, 아래에 테두리 있는 스크롤 상자 ===== */
+#home-lab #camp-profile { width: min(100% - 48px, 340px); padding: 12px; }
+#home-lab #camp-profile[open] { gap: 8px; }
+#camp-profile .camp-building-header h2 { font-size: 18px; }
+#camp-profile .camp-building-header button { width: 36px; min-height: 36px; font-size: 18px; }
+#camp-profile .camp-profile-body { gap: 8px; }
+#camp-profile .camp-account { padding: 8px 10px; }
+#camp-profile .camp-account-note { font-size: 11px; }
+#home-lab #camp-profile .camp-profile-avatar { width: 68px; height: 68px; padding: 4px; }
+#camp-profile .camp-profile-avatar canvas { width: 58px; height: 58px; }
+#camp-profile .camp-profile-avatar svg { width: 34px; height: 34px; }
+#camp-profile .camp-profile-top { gap: 10px; }
+#camp-profile .camp-profile-name input { min-height: 38px; font-size: 15px; }
+#camp-profile .camp-profile-detail { min-height: 40px; }
+#camp-profile .camp-profile-status { min-height: 0; }
+#camp-profile-picker { padding: 6px; border: 1px solid var(--camp-line); border-radius: 8px; background: #091611ad; }
+#camp-profile-picker [data-panel] { max-height: 190px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 2px 2px; }
+.camp-profile-tabs { margin-bottom: 6px; gap: 4px; }
+.camp-profile-tabs button { min-height: 34px; font-size: 14px; border-radius: 8px; }
+#camp-profile .camp-avatar-grid { gap: 6px; }
+#camp-profile .camp-avatar-grid button { border-radius: 10px; }
+#camp-profile .camp-swatch-grid small { font-size: 10px; }
+#camp-profile .camp-footer, #camp-profile .camp-building-footer .camp-primary { min-height: 42px; }

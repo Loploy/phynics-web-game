@@ -83,6 +83,21 @@
     <path d="M51 80h31m-31 5h31m-31 5h31" stroke="#9c6c46" opacity=".8"/>
   </symbol>
 
+    <symbol id="storage-door-inside" viewBox="0 0 132 112">
+    <path d="M49 73h32v24H49Z" fill="#2b2a22"/>
+    <path d="M51 76h28v21H51Z" fill="#e9c984" opacity=".3"/>
+    <path d="M54 97h22l-3-9H57Z" fill="#f2dca0" opacity=".28"/>
+  </symbol>
+  <symbol id="storage-door-left" viewBox="0 0 132 112">
+    <path d="M49 73h16v24H49Z" fill="#dbac67"/>
+    <path d="M51 74v22m6-22v22m7-22v22" stroke="#ad814f" stroke-width="1.25"/>
+    <path d="m50 79 14 15" fill="none" stroke="#615d45" stroke-width="2"/>
+  </symbol>
+  <symbol id="storage-door-right" viewBox="0 0 132 112">
+    <path d="M65 73h16v24H65Z" fill="#dbac67"/>
+    <path d="M72 74v22m7-22v22" stroke="#ad814f" stroke-width="1.25"/>
+    <path d="m65 94 16-15" fill="none" stroke="#615d45" stroke-width="2"/>
+  </symbol>
   <symbol id="market" viewBox="0 0 132 112">
     <ellipse cx="64" cy="101" rx="55" ry="8" fill="#20382c" opacity=".4"/>
     <path d="m11 93 18-8h80l13 10-18 10H25Z" fill="#a8b589"/>

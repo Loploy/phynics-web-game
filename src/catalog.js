@@ -86,9 +86,9 @@ const assembly = {
     { id: "ornament", label: "장식", fits: "ornament", at: [0,-10,9] },
     { id: "body", label: "몸통", fits: "body", at: [0,0,0], initial: "torso" },
     { id: "neck", label: "목", fits: "neck", at: [0,0,29], initial: "head" },
-    { id: "left-shoulder", label: "왼쪽 어깨", fits: "shoulder", at: [-20.5,0,21], initial: "arm",
+    { id: "left-shoulder", label: "왼쪽 팔", fits: "shoulder", at: [-20.5,0,21], initial: "arm",
       joint: { min: -35, max: 95 }, mounts: { "robot-arm": { at: [-20.5,0,22], pitch: 0, yaw: 0 } } },
-    { id: "right-shoulder", label: "오른쪽 어깨", fits: "shoulder", at: [20.5,0,21], initial: "arm",
+    { id: "right-shoulder", label: "오른쪽 팔", fits: "shoulder", at: [20.5,0,21], initial: "arm",
       joint: { min: -35, max: 95 }, mounts: { "robot-arm": { at: [20.5,0,22], pitch: 0, yaw: 0 } } },
     { id: "left-hip", label: "왼쪽 골반", fits: "hip", at: [-9,0,3], initial: "leg",
       mounts: { wheel: { at: [-12,0,-5] }, "wide-track": { at: [-13,0,3] }, propeller: { at: [-22,18,-13] }, underwater: { at: [-13,0,3] } } },
@@ -143,4 +143,92 @@ const skinPalettes = [
   { label: "분홍 · 교체 패널", pattern: 5, colors: [0xff866b,0xffedce,0x62352e,0x965246,0x3f2932,0xffe7b4,0xffcc91,0x87504b,0xffb599] },
   { label: "연한 살구 · 비늘 무늬", pattern: 6, colors: [0xffdec4,0xbf644c,0x6c463d,0x9a6557,0x50383b,0xfff4cf,0xf8b969,0xa4755d,0xffeed5] },
   { label: "빨강 · 더블 스트라이프", pattern: 3, colors: [0xd9715d,0xffc49d,0x643e41,0x8b5c52,0x47313e,0xffead3,0xffb2a1,0x875c5c,0xf5a689] },
+];
+
+// 프로필 기본 아바타. 캠프에서 걷는 작은 로봇 모양(lab/home-design/buildings.svg의 #robot)에 몸·머리 색만 바꿔 보여 줌
+// 배경은 내 로봇 아바타와 같은 초록 틀을 쓰므로 색이 없음. 번호가 저장에 쓰이므로 순서를 바꾸거나 중간에 끼워 넣지 않음
+// 첫 번째는 아바타를 고르지 않았을 때 보이는 기본 모양(캠프에서 로딩 중에 보이는 로봇과 같은 색)임
+const avatarPresets = [
+  { label: "민트", body: "#afcdb0" },
+  { label: "주황", body: "#ee7847" },
+  { label: "노랑", body: "#efb744" },
+  { label: "빨강", body: "#e94c4e" },
+  { label: "파랑", body: "#4269d4" },
+  { label: "하양", body: "#f1f3fa" },
+  { label: "보라", body: "#9b86d6" },
+  { label: "분홍", body: "#f0a6b8" },
+  { label: "연두", body: "#a6d65a" },
+  { label: "모래", body: "#d5b780" },
+  // 10번부터는 얼굴만 있는 둥근 로봇 아이콘(face). 배경 그라데이션(위, 아래), 로봇 색, 얼굴 창 색
+  { kind: "face", label: "얼굴 민트", bg: ["#62896d", "#284d3b"], body: "#ecf0cd", visor: "#203b2e" },
+  { kind: "face", label: "얼굴 노랑", bg: ["#f2c94c", "#c98d1a"], body: "#3b2a10", visor: "#f6dc8a" },
+  { kind: "face", label: "얼굴 하늘", bg: ["#7cc6e8", "#3a7ca8"], body: "#0f2b3d", visor: "#bfe6f7" },
+  { kind: "face", label: "얼굴 보라", bg: ["#9b86d6", "#5a47a0"], body: "#f1ecff", visor: "#3b2d73" },
+  { kind: "face", label: "얼굴 분홍", bg: ["#f0a6b8", "#c25a78"], body: "#4a1626", visor: "#fbd6e0" },
+  { kind: "face", label: "얼굴 빨강", bg: ["#e0605a", "#9c2f2f"], body: "#fff0ea", visor: "#6e1f1f" },
+  { kind: "face", label: "얼굴 파랑", bg: ["#4a73d6", "#25408f"], body: "#eef3ff", visor: "#1b2f69" },
+  { kind: "face", label: "얼굴 연두", bg: ["#a6d65a", "#5d9a2a"], body: "#17300d", visor: "#d9f0a8" },
+  { kind: "face", label: "얼굴 회색", bg: ["#9aa7a0", "#56635c"], body: "#f4f8ef", visor: "#2f3a35" },
+  { kind: "face", label: "얼굴 검정", bg: ["#3a4742", "#14201b"], body: "#ffaa4c", visor: "#0d1612" }
+];
+
+// 프로필 아바타 칸 배경. 저장에는 번호만 쓰이므로 순서를 바꾸거나 중간에 끼우지 않고 뒤에만 추가함
+// 0번은 기본 배경(스타일을 덮어쓰지 않음)이라 css가 비어 있음. 아바타 그림은 투명 배경이라 이 색이 비침
+const profileBackgrounds = [
+  { label: "기본", css: "" },
+  { label: "숲", css: "linear-gradient(155deg, #3f7a5c, #1b3d2f)" },
+  { label: "노을", css: "linear-gradient(155deg, #ffb870, #c45a3a)" },
+  { label: "바다", css: "linear-gradient(155deg, #4aa3d6, #1f4f8f)" },
+  { label: "보라", css: "linear-gradient(155deg, #9a7be0, #4a2f8f)" },
+  { label: "분홍", css: "linear-gradient(155deg, #f08ab0, #b04a78)" },
+  { label: "황금", css: "linear-gradient(155deg, #f5d36a, #b8862a)" },
+  { label: "밤하늘", css: "radial-gradient(circle at 30% 20%, #3a4a8a, #0d1230 75%)" },
+  { label: "회색", css: "linear-gradient(155deg, #8d9a94, #4a5650)" },
+  { label: "검정", css: "linear-gradient(155deg, #2e3a35, #0c1411)" }
+];
+
+// 프로필 아바타 칸 테두리. 번호 저장 규칙은 배경과 같음(앞의 번호는 바꾸지 않고 뒤에만 추가함). 0번은 기본 테두리(스타일을 덮어쓰지 않음)
+//   border: 테두리 굵기·모양·색. ring이 있으면 색은 투명으로 두고 ring 그림이 테두리 자리에 보임
+//   ring: 그라데이션 테두리용 배경(border-box에 깔림). glow: 바깥 빛·겹 링용 box-shadow
+const profileFrames = [
+  { label: "기본", border: "", ring: "", glow: "" },
+  { label: "주황", border: "3px solid #ffaa4c", ring: "", glow: "" },
+  { label: "하양", border: "3px solid #f4f8ef", ring: "", glow: "" },
+  { label: "민트", border: "3px solid #5ce6b5", ring: "", glow: "0 0 8px #5ce6b599" },
+  { label: "금색", border: "3px solid #f5d36a", ring: "", glow: "0 0 8px #f5d36a99" },
+  { label: "빨강", border: "3px solid #e0605a", ring: "", glow: "" },
+  { label: "이중", border: "5px double #ffaa4c", ring: "", glow: "" },
+  { label: "점선", border: "3px dashed #f4f8ef", ring: "", glow: "" },
+  { label: "금장", border: "5px ridge #d9a93a", ring: "", glow: "0 0 6px #d9a93a80" },
+  { label: "은장", border: "5px groove #c7d0cc", ring: "", glow: "0 0 6px #c7d0cc66" },
+  { label: "황금빛", border: "4px solid transparent", ring: "linear-gradient(135deg, #fff3b0, #e0a82e 45%, #8a5a12 55%, #ffe58a)", glow: "0 0 8px #e0a82e80" },
+  { label: "무지개", border: "4px solid transparent", ring: "conic-gradient(#ff5a5a, #ffb84a, #f2e64a, #5be37a, #4ac3ff, #8a6bff, #ff5ad0, #ff5a5a)", glow: "" },
+  { label: "노을", border: "4px solid transparent", ring: "linear-gradient(160deg, #ffd36e, #ff7a59 50%, #8a4adf)", glow: "" },
+  { label: "오로라", border: "4px solid transparent", ring: "linear-gradient(200deg, #5cf2c0, #4aa3ff 50%, #b06bff)", glow: "0 0 8px #5cf2c066" },
+  { label: "네온 파랑", border: "2px solid #7fe9ff", ring: "", glow: "0 0 5px #4ad6ff, 0 0 12px #4ad6ff, inset 0 0 6px #4ad6ff99" },
+  { label: "네온 분홍", border: "2px solid #ffa0e0", ring: "", glow: "0 0 5px #ff5ad0, 0 0 12px #ff5ad0, inset 0 0 6px #ff5ad099" },
+  { label: "메달", border: "3px solid #f5d36a", ring: "", glow: "0 0 0 2px #2a1a08, 0 0 0 3px #f5d36a" },
+  // 아래부터는 액자 장식 테두리. deco의 corner·edge는 12x12 칸 안에 그린 SVG 조각이고 home-lab-profile.js가 36x36 그림 한 장으로 조립함
+  //   corner: 왼쪽 위 모서리 조각(나머지 모서리는 뒤집어 씀). edge: 위쪽 가장자리 한 칸(y 0이 바깥쪽, y 12가 안쪽). 나머지 변은 돌려 씀
+  { label: "볼트 판", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#8d99a3"/><rect width="12" height="2" fill="#d5dde2"/><rect width="2" height="12" fill="#d5dde2"/><circle cx="6" cy="6" r="3" fill="#5a666e" stroke="#e8eef1" stroke-width="1"/><path d="M4.5 7.5l3-3" stroke="#e8eef1" stroke-width="1"/>',
+    edge: '<rect width="12" height="12" fill="#8d99a3"/><rect width="12" height="2" fill="#d5dde2"/><rect y="10" width="12" height="2" fill="#4a555d"/>' } },
+  { label: "경고", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#f2c230"/><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#1b1b1b" stroke-width="2"/>',
+    edge: '<rect width="12" height="12" fill="#f2c230"/><path d="M-1 12L5 0h4L3 12zM7 12L13 0h-1l-6 12z" fill="#1b1b1b"/>' } },
+  { label: "톱니바퀴", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#3a4046"/><circle cx="6" cy="6" r="4.6" fill="#ffaa4c"/><circle cx="6" cy="6" r="1.8" fill="#3a4046"/>',
+    edge: '<rect width="12" height="12" fill="#3a4046"/><rect x="2" y="1" width="8" height="5" fill="#ffaa4c"/><rect y="9" width="12" height="3" fill="#2a3035"/>' } },
+  { label: "회로", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#0f3b2e"/><circle cx="6" cy="6" r="3" fill="#0f3b2e" stroke="#5cf2c0" stroke-width="1.4"/><circle cx="6" cy="6" r="1" fill="#5cf2c0"/>',
+    edge: '<rect width="12" height="12" fill="#0f3b2e"/><path d="M0 4h5l2 4h5" fill="none" stroke="#5cf2c0" stroke-width="1.3"/><circle cx="7" cy="8" r="1.2" fill="#5cf2c0"/>' } },
+  { label: "용수철", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#2e3b36"/><rect x="2" y="2" width="8" height="8" rx="2" fill="#9ff0cf"/><rect x="4" y="4" width="4" height="4" rx="1" fill="#2e3b36"/>',
+    edge: '<rect width="12" height="12" fill="#2e3b36"/><path d="M0 6L3 1.5 6 10.5 9 1.5 12 6" fill="none" stroke="#9ff0cf" stroke-width="2" stroke-linejoin="round"/>' } },
+  { label: "배터리", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#1a2b22"/><rect x="2" y="2" width="8" height="8" rx="1.5" fill="#f2c230"/><path d="M6 4v4M4 6h4" stroke="#1a2b22" stroke-width="1.4"/>',
+    edge: '<rect width="12" height="12" fill="#1a2b22"/><rect x="1" y="2" width="10" height="8" rx="1.5" fill="#5be37a"/><rect x="1" y="2" width="10" height="3" rx="1.5" fill="#9bf5b2"/>' } },
+  { label: "원자", border: "", ring: "", glow: "", deco: {
+    corner: '<rect width="12" height="12" fill="#14203a"/><circle cx="6" cy="6" r="4.8" fill="none" stroke="#8ab4ff" stroke-width="1"/><circle cx="6" cy="6" r="2.6" fill="#ffb84a"/>',
+    edge: '<rect width="12" height="12" fill="#14203a"/><ellipse cx="6" cy="6" rx="6.5" ry="3" fill="none" stroke="#8ab4ff" stroke-width="1"/><circle cx="10" cy="4.5" r="1.4" fill="#ffb84a"/>' } }
 ];

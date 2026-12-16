@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+  건물 이름표 비교 페이지(시안). 실제 캠프 화면(../home-design)을 같은 크기로 6개 띄우고 이름표 모양만 다르게 입혀서 비교함
+  게임 파일은 바꾸지 않음. 각 칸의 캠프에는 로봇 3대가 돌아다님. 후보를 고르면 그 모양을 게임(lab/home-design/home.css)에 적용함
+  사용: 로컬 서버로 열어야 함(file:// 에서는 동작하지 않음)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건물 이름표 비교</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px 12px 40px; background: #0b1511; color: #f4f8ef; font: 15px/1.45 system-ui, "Noto Sans KR", sans-serif; }
+h1 { margin: 0 0 4px; font-size: 20px; }
+.lead { margin: 0 0 16px; color: #b9cfbd; font-size: 14px; }
+.back { display: inline-block; margin-bottom: 10px; color: #ffaa4c; text-decoration: none; font-weight: 700; }
+/* 후보 선택 버튼. 좁은 화면(폰)에서는 선택한 후보 하나만 보이고, 넓은 화면에서는 전부 나란히 보이며 버튼은 그 후보로 이동함 */
+.pick { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; margin: 0 -12px 14px; padding: 10px 12px; background: #0b1511f2; border-bottom: 1px solid #26402f; overflow-x: auto; }
+.pick button { flex: none; min-inline-size: 52px; min-block-size: 44px; padding: 0 14px; border: 2px solid #26402f; border-radius: 8px; background: #142c22; color: #f4f8ef; font: 800 16px system-ui, sans-serif; }
+.pick button[aria-pressed="true"] { border-color: #ffaa4c; background: #ffaa4c; color: #231406; }
+.row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.option { inline-size: 390px; }
+.option h2 { margin: 0 0 2px; font-size: 17px; }
+.option h2 span { margin-inline-end: 8px; padding: 1px 9px; border-radius: 6px; background: #ffaa4c; color: #231406; font-size: 14px; }
+.option .state { min-block-size: 0; margin: 0 0 6px; color: #ffaa4c; font-size: 12px; font-weight: 700; }
+.option p { margin: 0 0 8px; min-block-size: 3em; color: #b9cfbd; font-size: 13px; }
+.phone { inline-size: 390px; block-size: 640px; overflow: hidden; border: 2px solid #26402f; border-radius: 18px; background: #0c1d16; }
+@media (max-width: 900px) {
+  /* 숨긴 후보도 크기를 가진 채로 두어야 캠프가 로봇을 제대로 배치함(display:none 쓰지 않음) */
+  .option:not(.active) { block-size: 0; overflow: hidden; visibility: hidden; }
+  .row { gap: 0; }
+}
+.phone iframe { inline-size: 390px; block-size: 844px; border: 0; }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html?menu=1">← 메뉴로</a>
+<h1>건물 이름표 비교</h1>
+<p class="lead">같은 캠프 화면에 이름표 모양만 바꿨습니다. 로봇이 지나갈 때 이름표가 어떻게 보이는지도 같이 보세요. 마음에 드는 번호를 알려 주세요.</p>
+<nav class="pick" id="pick" aria-label="후보 선택"></nav>
+<div class="row" id="row"></div>
+
+<script>
+"use strict";
+
+/* 후보 목록: id 번호, 이름, 설명, 캠프 안에 넣을 CSS, 필요하면 넣을 스크립트 */
+const options = [
+  {
+    key: "0", name: "현재", note: "지금 게임 모양. 이름표가 건물 그림의 일부라서 로봇이 이름표 위로 지나감.",
+    css: ""
+  },
+  {
+    key: "A", name: "글씨를 로봇 위로", note: "이름표를 화면에 뜬 글자처럼 로봇 위에 항상 보이게 함. 읽기는 쉽지만 땅에 있는 느낌은 약함.",
+    css: ".building-label { visibility: hidden; } .sign-overlay { position: absolute; z-index: 1200; pointer-events: none; }",
+    overlay: true
+  },
+  {
+    key: "B", name: "나무 표지판", note: "건물 앞 땅에 꽂은 나무 팻말. 땅의 물체라 로봇이 위로 지나가며 잠깐 가려짐.",
+    css: `
+.building-label { position: relative; margin-top: 8px; min-height: 0; padding: 5px 13px 6px; border: 2px solid #3b2714; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #00000014 0 1px, transparent 1px 9px), linear-gradient(#9c6b3f, #7b4f2d);
+  color: #fff1d6; font-weight: 800; text-shadow: 0 1px 0 #3b2714; box-shadow: 0 2px 0 #3b2714, inset 0 1px 0 #ffffff40; }
+.building-label::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 15px; translate: -50% 0;
+  background: linear-gradient(90deg, #6b4526, #8e5c33); border: 1px solid #3b2714; border-top: 0; }
+.building-label svg { display: none; }`
+  },
+  {
+    key: "C", name: "수첩 스타일 표지판", note: "진한 초록 판에 주황 테두리(수첩 모양). 기둥은 어두운 초록. 게임 UI 색과 맞음.",
+    css: `
+.building-label { position: relative; margin-top: 8px; min-height: 0; padding: 5px 13px 6px; border: 2px solid #ffaa4c; border-radius: 4px; background: #142c22;
+  color: #f4f8ef; font: 800 13px/1.1 "Times New Roman", Times, "Noto Serif KR", serif;
+  box-shadow: 0 0 0 3px #142c22, 0 0 0 4px #ffaa4c8c, 0 5px 8px #040c0980; }
+.building-label::after { content: ""; position: absolute; left: 50%; top: calc(100% + 3px); width: 8px; height: 16px; translate: -50% 0;
+  background: linear-gradient(90deg, #1c3a2d, #2d5c48); border: 1px solid #ffaa4c8c; border-top: 0; }
+.building-label svg { display: none; }`
+  },
+  {
+    key: "D", name: "건물 벽 간판", note: "건물 그림 위에 작은 간판을 직접 붙임. 가장 몰입감 있지만 글자가 작고 건물마다 자리를 맞춰야 함.",
+    css: `
+.building-label { position: absolute; left: 50%; top: calc(var(--art-height) * .55); translate: -50% 0; min-height: 0; padding: 2px 8px 3px;
+  border: 1.5px solid #8a6a22; border-radius: 2px; background: #f2e5c4; color: #3a2b1a; font-weight: 800; font-size: 11px; box-shadow: 0 1px 0 #00000066; }
+.building-label svg { display: none; }`
+  }
+  ,
+  {
+    key: "E", name: "방향 표지판", note: "길목 한 곳에 기둥 하나를 세우고 건물마다 화살표 판을 달았음. 판을 누르면 그 건물로 들어감. 건물에는 이름표가 없음.",
+    css: `
+.building-label { display: none; }
+.dir-sign { position: absolute; left: var(--x); top: var(--y); z-index: var(--depth); translate: -50% -100%; inline-size: 96px; block-size: 124px; pointer-events: none; }
+.dir-sign::before { content: ""; position: absolute; left: 50%; top: 8px; bottom: 0; inline-size: 7px; translate: -50% 0; border-radius: 2px;
+  background: linear-gradient(90deg, #121a17, #2c3a35 55%, #121a17); box-shadow: 0 3px 5px #040c0999; }
+.dir-sign::after { content: ""; position: absolute; left: 50%; top: 0; inline-size: 13px; block-size: 13px; translate: -50% 0; border-radius: 2px; background: #1b2622; border: 1px solid #ffaa4c8c; }
+.dir-sign button { position: absolute; display: flex; align-items: center; gap: 3px; inline-size: 72px; block-size: 21px; padding: 0 7px; white-space: nowrap; border: 0; pointer-events: auto;
+  background: #1d2b26; color: #f4f8ef; font: 800 11px/1 "Times New Roman", Times, "Noto Serif KR", serif; filter: drop-shadow(0 0 1px #ffaa4cb3) drop-shadow(0 2px 2px #040c0980); }
+.dir-sign button.left { right: 50%; margin-right: 1px; justify-content: flex-end; clip-path: polygon(0 50%, 9px 0, 100% 0, 100% 100%, 9px 100%); padding-left: 12px; }
+.dir-sign button.right { left: 50%; margin-left: 1px; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%); padding-right: 12px; }
+.dir-sign button b { color: #ffaa4c; font-size: 11px; }
+.dir-sign button.left b { order: -1; }`,
+    sign: true
+  }
+];
+
+const robots = [0, 1, 2].map(i => ({
+  id: "demo" + i, name: "로봇 " + (i + 1), skin: [0, 3, 6][i],
+  parts: [["body", "torso"], ["neck", "head"], ["left-shoulder", "arm"], ["right-shoulder", "arm"], ["left-hip", "leg"], ["right-hip", "leg"]]
+}));
+
+const row = document.querySelector("#row");
+const marker = "sign-compare-style";
+for (const option of options) {
+  const box = document.createElement("section");
+  box.className = "option";
+  box.innerHTML = `<h2><span>${option.key}</span>${option.name}</h2><p>${option.note}</p>
+    <p class="state">모양 적용 중…</p>
+    <div class="phone"><iframe title="${option.name}" src="../home-design/index.html?embedded=1&game=1&v=sign1"></iframe></div>`;
+  row.append(box);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = option.key;
+  button.dataset.key = option.key;
+  button.addEventListener("click", () => choose(option.key, box));
+  document.querySelector("#pick").append(button);
+  watch(box.querySelector("iframe"), option, box.querySelector(".state"));
+}
+
+/** 후보를 고름: 좁은 화면에서는 그 후보만 보이고, 넓은 화면에서는 그 칸으로 스크롤함 */
+function choose(key, target) {
+  for (const box of document.querySelectorAll(".option")) box.classList.toggle("active", box === target);
+  for (const button of document.querySelectorAll("#pick button")) button.setAttribute("aria-pressed", String(button.dataset.key === key));
+  target.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+}
+choose(options[0].key, document.querySelector(".option"));
+
+/**
+ * 캠프가 뜰 때까지 0.25초마다 확인하며 이름표 모양을 입히고 로봇 상태를 보냄
+ * iframe의 load 이벤트는 브라우저마다 빈 문서에서 먼저 불리기도 해서 쓰지 않고, 실제 캠프 문서가 준비됐는지 직접 확인함
+ */
+function watch(frame, option, state) {
+  const timer = setInterval(() => {
+    let doc;
+    try {
+      doc = frame.contentDocument;
+    } catch {
+      return;
+    }
+    if (!doc || doc.location.href === "about:blank" || !doc.querySelector(".scene")) return;
+    if (!doc.getElementById(marker)) {
+      const style = doc.createElement("style");
+      style.id = marker;
+      style.textContent = option.css;
+      doc.head.append(style);
+    }
+    // 로봇이 아직 없으면 상태를 다시 보냄(캠프는 첫 메시지만 받으므로 받기 전에 보낸 것은 무시됨)
+    if (!doc.querySelector(".camp-patrol-robot")) {
+      frame.contentWindow.postMessage({
+        type: "home-lab:state", state: { coins: 1240, robots, profile: { name: "탐사대원" } }, payouts: []
+      }, location.origin);
+      return;
+    }
+    if (option.sign && !doc.querySelector(".dir-sign") && doc.querySelectorAll("[data-building]").length === 4) addDirectionSign(doc);
+    if (option.overlay && !doc.querySelector(".sign-overlay") && doc.querySelectorAll(".building-label").length === 4) addOverlay(doc);
+    state.textContent = "모양 적용됨";
+    state.style.color = "#5ce6b5";
+    clearInterval(timer);
+  }, 250);
+}
+
+/**
+ * 선택지 E: 길목에 방향 표지판 하나를 세움. 위치와 판 방향은 건물 위치에 맞춰 정함(상점·판매는 왼쪽, 제작소·내 로봇은 오른쪽)
+ * 판을 누르면 캠프의 해당 건물 버튼을 눌러 입장함
+ */
+function addDirectionSign(doc) {
+  const scene = doc.querySelector(".scene");
+  const sign = doc.createElement("div");
+  sign.className = "dir-sign";
+  sign.style.setProperty("--x", "21%");
+  sign.style.setProperty("--y", "51%");
+  sign.style.setProperty("--depth", 1 + Math.round(51 * 10));
+  const boards = [["shop", "상점", "left", 14], ["workshop", "제작소", "right", 36], ["market", "판매", "left", 58], ["storage", "내 로봇", "right", 80]];
+  for (const [id, name, side, top] of boards) {
+    const board = doc.createElement("button");
+    board.type = "button";
+    board.className = side;
+    board.style.top = top + "px";
+    board.innerHTML = side === "left" ? `<b>◀</b>${name}` : `${name}<b>▶</b>`;
+    board.addEventListener("click", () => doc.querySelector(`[data-building="${id}"]`)?.click());
+    sign.append(board);
+  }
+  scene.append(sign);
+}
+
+/** 선택지 A: 이름표를 건물 밖(무대 위)에 복제해 로봇보다 위에 올림 */
+function addOverlay(doc) {
+  const scene = doc.querySelector(".scene");
+  const sceneBox = scene.getBoundingClientRect();
+  for (const label of doc.querySelectorAll(".building-label")) {
+    const box = label.getBoundingClientRect();
+    const copy = label.cloneNode(true);
+    copy.className = "building-label sign-overlay";
+    copy.style.cssText = `visibility: visible; left: ${box.left - sceneBox.left}px; top: ${box.top - sceneBox.top}px; width: ${box.width}px; height: ${box.height}px;`;
+    scene.append(copy);
+  }
+}
+</script>
+</body>
+</html>

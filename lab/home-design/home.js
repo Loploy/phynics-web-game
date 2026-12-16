@@ -6,7 +6,7 @@
     { id: "shop", name: "상점", x: 26, y: 33 },
     { id: "workshop", name: "제작소", x: 76, y: 47 },
     { id: "market", name: "판매", x: 23, y: 67 },
-    { id: "storage", name: "내 로봇", x: 74, y: 85 }
+    { id: "storage", name: "저장소", x: 74, y: 85 }
   ];
   const settings = {
     storageKey: "phynics-excavation-v1",
@@ -18,6 +18,15 @@
     doorRevealAt: .3, // 셔터가 이만큼 열리면 문 안에 서 있는 로봇이 보이기 시작함(0~1)
     doorStandMs: 900, // 셔터가 다 열린 뒤 로봇이 서서 기다리는 시간
     doorCloseMs: 1800, // 로봇이 나간 뒤 셔터가 닫히는 시간
+    // 저장소는 양쪽으로 열리는 문임. 게임을 열고 홈이 처음 보일 때 만들어 둔 로봇들이 여기서 한 대씩 나옴
+    storageDelayMs: 1000, // 홈이 보인 뒤 문이 열리기 시작하기까지 기다리는 시간. 사용자 요청: 1초쯤
+    storageOpenMs: 1500, // 문이 완전히 열리는 시간(home.css .door-leaf-layer와 같은 값을 --door-ms로 넘김)
+    storageCloseMs: 1500, // 마지막 로봇이 나간 뒤 문이 닫히는 시간
+    storageStandHalfWidth: 6, // 문 안에 서는 로봇의 가로 퍼짐 반폭(건물 그림 좌표). 로봇 폭이 문 안쪽(32)의 절반이 넘어 이보다 넓으면 문틀 밖으로 삐져나옴
+    storageFirstOutAt: .5, // 문이 이만큼(0~1) 열렸을 때 첫 로봇이 움직임
+    storageGapMs: [0, 300], // 앞 로봇이 문에서 조금 벗어난 뒤 다음 로봇이 나오기까지의 간격 범위. 무작위로 정함. 뒤쪽 로봇이 너무 늦게 나오지 않게 짧게 둠
+    storageGroupMax: 3, // 한 번에 함께 나오는 로봇 수의 최대값. 1~이 값 사이에서 무작위로 정함
+    storageStandMs: [0, 400], // 차례가 된 로봇이 걸어 나오기 전에 서 있는 시간 범위. 무작위로 정함
     entryMs: 520,
     speed: 26, // SVG 지도 좌표 기준 초당 이동 거리
     maxFrameMs: 50, // 백그라운드 탭에서 복귀할 때 순간 이동 방지
@@ -56,6 +65,9 @@
   let toastTimer;
   let activeBuilding;
   let campPatrol;
+  // 부모가 "홈이 실제로 보임"을 알렸는지, 알리기 전에 만들어 둔 저장소 연출 대상 로봇 id
+  let homeShown = false;
+  let pendingStorageIds;
 
   const count = document.querySelector(".camp-count");
 
@@ -118,12 +130,20 @@
     button.type = "button";
     button.className = "building depth-item";
     button.dataset.building = building.id;
-    const art = icon(`buildings.svg?v=robot4#${building.id}`, "0 0 132 112");
+    const art = icon(`buildings.svg?v=robot5#${building.id}`, "0 0 132 112");
     art.classList.add("building-art");
-    const label = document.createElement("span");
-    label.className = "building-label";
-    label.append(building.name, icon("#i-door"));
-    button.append(art, label);
+    // 표지판은 건물 버튼 밖의 별도 요소로 둠: 건물과 다른 깊이(표지판 바닥선 기준)를 가져야 로봇이 표지판 뒤로 가면 가려지고 앞으로 오면 위에 그려짐
+    // 버튼 안에 있으면 건물과 같은 깊이로 묶여서 그게 안 됨. 깊이는 patrol.js가 실제 위치를 재서 정함
+    button.setAttribute("aria-label", building.name);
+    button.append(art);
+    const sign = document.createElement("span");
+    sign.className = "building-sign depth-item";
+    sign.dataset.sign = building.id; // data-building은 건물 버튼을 찾는 코드가 쓰므로 표지판은 따로 부름
+    sign.setAttribute("aria-hidden", "true");
+    sign.append(building.name);
+    sign.addEventListener("click", () => button.click());
+    place(sign, building.x, building.y);
+    scene.append(sign);
     button.addEventListener("click", () => {
       if (!embedded) enterBuilding(building, button);
       else requestNavigation(building.id);
@@ -189,7 +209,7 @@
     element.className = "robot depth-item";
     element.setAttribute("aria-hidden", "true");
     element.dataset.render = "silhouette";
-    const sprite = icon("buildings.svg?v=robot4#robot", "0 0 40 44");
+    const sprite = icon("buildings.svg?v=robot5#robot", "0 0 40 44");
     sprite.classList.add("robot-sprite");
     const paint = skinPalettes[robot.skin].colors[0].toString(16).padStart(6, "0");
     sprite.style.setProperty("--fallback-paint", `#${paint}`);
@@ -217,14 +237,24 @@
 
   /**
    * 부모가 보낸 닉네임과 아바타를 프로필 영역에 표시함
-   * 아바타는 부모가 로봇 전체 모습을 렌더해 만든 PNG 데이터 주소임
+   * 아바타는 부모가 만든 그림의 데이터 주소임. 만든 로봇은 PNG, 기본 아바타는 SVG
    * 값이 없으면 기본 이름과 로봇 아이콘을 유지함
    */
   function updateProfile(profile) {
     const name = typeof profile?.name === "string" && profile.name ? profile.name : "탐사대원";
     document.querySelector(".profile-name strong").textContent = name;
     const avatar = document.querySelector(".avatar");
-    const src = typeof profile?.avatar === "string" && profile.avatar.startsWith("data:image/png;base64,") ? profile.avatar : "";
+    // 부모가 보낸 배경·테두리 CSS를 아바타 칸에 입힘. 빈 값이면 기본 모양(스타일 시트)으로 돌아감
+    // 값은 색 이름·숫자·괄호·쉼표 정도만 허용해 엉뚱한 CSS가 들어오지 못하게 함
+    const safe = value => typeof value === "string" && /^[#0-9a-zA-Z(),.%\s-]*$/.test(value) ? value : "";
+    avatar.style.background = safe(profile?.background);
+    avatar.style.border = safe(profile?.frame?.border);
+    // 액자 장식 테두리 그림은 부모가 만든 정해진 모양(SVG 데이터 주소 + 칸 크기)일 때만 받음. border 줄임 속성이 지우므로 나중에 씀
+    const frameImage = profile?.frame?.image;
+    avatar.style.borderImage = typeof frameImage === "string" && /^url\("data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"\) 12 \/ 6px round$/.test(frameImage) ? frameImage : "";
+    avatar.style.borderRadius = profile?.frame?.radius === "4px" ? "4px" : "";
+    avatar.style.boxShadow = safe(profile?.frame?.glow);
+    const src = typeof profile?.avatar === "string" && /^data:image\/(png|svg\+xml);base64,/.test(profile.avatar) ? profile.avatar : "";
     if (!src) {
       avatar.replaceChildren(icon("#i-robot"));
       return;
@@ -236,7 +266,7 @@
   }
 
   /** 저장 상태에 맞춰 연결 캠프의 보유 로봇과 제작소 안내를 갱신함. */
-  function refreshCampState(state, emergeId) {
+  function refreshCampState(state, emergeId, fromStorage = false) {
     updateWallet(state?.coins);
     updateProfile(state?.profile);
     const robots = campRobots(state?.robots);
@@ -246,8 +276,121 @@
     document.querySelector("#robot-count").textContent = shown;
     document.querySelector("#robot-count-label").textContent = remaining ? "대 활동 중 · 외 " + remaining + "대" : "대 활동 중";
     document.querySelector("#camp-empty").hidden = shown > 0;
-    campPatrol.sync(robots, emergeId);
+    // 처음 열 때는 만들어 둔 로봇 모두를 저장소 문에서, 새로 제작한 로봇은 제작소 문에서 내보냄
+    const storageIds = fromStorage ? robots.slice(0, shown).map(robot => robot.id).filter(id => typeof id === "string") : [];
+    campPatrol.sync(robots, emergeId ?? storageIds);
     if (emergeId) playEmerge(emergeId);
+    else if (storageIds.length && !reducedMotion.matches) {
+      // 부모가 "홈이 보임"을 알린 뒤에 시작함. 캠프는 로딩·로그인 화면 뒤에서 먼저 만들어지기 때문
+      if (homeShown) playStorageEmerge(storageIds);
+      else pendingStorageIds = storageIds;
+    }
+  }
+
+  /**
+   * 게임을 열고 홈이 처음 보일 때 만들어 둔 로봇들이 저장소 문에서 한 대씩 나와 흩어지는 연출
+   * 양쪽으로 열리는 문이 열리면 안에 서 있던 로봇들이 무작위 간격으로 걸어 나오고, 마지막 로봇이 나가면 문이 닫힘
+   * 문 위치는 건물 그림(viewBox 132×112) 안의 문 좌표(가운데 x 65, 바닥 y 96)에서 화면 좌표로 환산함
+   * 제작소 연출(playEmerge)과 같은 방식이지만 문이 셔터가 아니라 두 짝이고, 여러 대가 이어서 나옴
+   *
+   * @param {string[]} ids 나올 로봇 id. 순찰이 보여 줄 수 있는 수(maxRobots) 안의 앞쪽 로봇
+   */
+  function playStorageEmerge(ids) {
+    const building = scene.querySelector('[data-building="storage"]');
+    const art = building?.querySelector(".building-art");
+    if (!art) {
+      for (const id of ids) campPatrol.reveal(id, null);
+      return;
+    }
+    const symbol = id => {
+      const use = document.createElementNS(svgNamespace, "use");
+      use.setAttribute("href", "buildings.svg?v=robot5#" + id);
+      return use;
+    };
+    const makeLayer = (className, ...children) => {
+      const layer = document.createElementNS(svgNamespace, "svg");
+      layer.setAttribute("class", className);
+      layer.setAttribute("viewBox", "0 0 132 112");
+      layer.setAttribute("aria-hidden", "true");
+      layer.style.setProperty("--door-ms", settings.storageOpenMs + "ms");
+      layer.append(...children);
+      return layer;
+    };
+    const leaf = (side) => {
+      const group = document.createElementNS(svgNamespace, "g");
+      group.setAttribute("class", "door-leaf door-leaf-" + side);
+      group.append(symbol("storage-door-" + side));
+      return group;
+    };
+    // 문 안쪽 어둠은 건물 안에, 문짝은 scene 위에 따로 둠. 로봇은 둘 사이에 서 있어서 문짝이 열린 만큼 보임
+    const inside = makeLayer("door-overlay", symbol("storage-door-inside"));
+    const leaves = makeLayer("door-leaf-layer depth-item", leaf("left"), leaf("right"));
+    building.append(inside);
+
+    // 장면의 테두리(두께 2px) 안쪽이 절대 위치의 기준이라 테두리만큼 빼야 건물·문 그림과 정확히 겹침(안 빼면 문짝이 2px 어긋남)
+    const sceneRect = scene.getBoundingClientRect();
+    const sceneBox = { left: sceneRect.left + scene.clientLeft, top: sceneRect.top + scene.clientTop };
+    const box = art.getBoundingClientRect();
+    const scale = Math.min(box.width / 132, box.height / 112);
+    leaves.style.left = box.left - sceneBox.left + "px";
+    leaves.style.top = box.top - sceneBox.top + "px";
+    leaves.style.width = box.width + "px";
+    leaves.style.height = box.height + "px";
+    const depthY = parseFloat(building.style.getPropertyValue("--y"));
+    const buildingDepth = 1 + Math.round(depthY * 10);
+    const standingDepth = 1 + Math.round((depthY + .3) * 10); // patrol.js가 서 있는 로봇에 주는 깊이와 같은 식
+    leaves.style.setProperty("--depth", standingDepth + 1);
+    scene.append(leaves);
+    const doorBase = {
+      x: box.left - sceneBox.left + (box.width - 132 * scale) / 2 + 65 * scale,
+      y: box.top - sceneBox.top + (box.height - 112 * scale) / 2 + 96 * scale,
+    };
+    const between = ([min, max]) => min + Math.random() * (max - min);
+    const finish = () => {
+      for (const layer of [inside, leaves]) {
+        layer.classList.remove("is-open");
+        layer.style.setProperty("--door-ms", settings.storageCloseMs + "ms");
+      }
+      setTimeout(() => {
+        inside.remove();
+        leaves.remove();
+      }, settings.storageCloseMs + 100);
+    };
+    setTimeout(() => leaves.classList.add("is-open"), settings.storageDelayMs);
+    // 문이 다 열리면 문짝을 로봇 뒤로 내림(열린 문짝은 양옆에 좁게 붙어 있어 로봇을 가리지 않음)
+    setTimeout(() => leaves.style.setProperty("--depth", buildingDepth), settings.storageDelayMs + settings.storageOpenMs);
+    // 로봇은 문이 닫혀 있을 때부터 문 안에 서 있고, 문짝 층이 그 위를 덮고 있어 문이 열리는 만큼만 보임(제작소 셔터와 같은 방식)
+    // 문 안 가로 폭에 고르게 나눠 세우고(가운데 무리와 양쪽 가장자리 포함) 앞뒤와 좌우를 조금씩 흔들어 모여 있는 느낌을 줌
+    // 서는 자리와 나가는 순서는 무작위. 폭보다 많으면 자리가 겹쳐 빽빽해짐
+    const order = [...ids].sort(() => Math.random() - .5);
+    const slots = order.map((id, index) => (order.length === 1 ? 0 : index / (order.length - 1) - .5)).sort(() => Math.random() - .5);
+    order.forEach((id, index) => {
+      const x = slots[index] * 2 * settings.storageStandHalfWidth * scale + (Math.random() - .5) * 2 * scale;
+      const y = -Math.random() * 2.5 * scale; // 문턱 아래로 발이 삐져나오지 않도록 위쪽으로만 흔듦
+      campPatrol.reveal(id, { x: doorBase.x + x, y: doorBase.y + y }, depthY, true);
+    });
+
+    /**
+     * order의 index번째 로봇을 걸어 나가게 함
+     * 다음 로봇은 이 로봇이 문에서 조금 벗어난 뒤 무작위 간격을 두고 움직임. 시계가 아니라 걸음을 기준으로 해서
+     * 기기가 느려 걸음이 늦어져도 문 앞에 겹쳐 쌓이지 않음. 마지막 로봇이 문에서 벗어나면 문이 닫힘
+     */
+    const emergeNext = index => {
+      // 한 번에 1~storageGroupMax대가 함께 나와 흩어짐. 한 대씩 나오는 차례도 섞임
+      const size = Math.min(order.length - index, 1 + Math.floor(Math.random() * settings.storageGroupMax));
+      const end = index + size;
+      let released = 0;
+      for (let at = index; at < end; at++) {
+        const last = at === order.length - 1;
+        // 같은 묶음 로봇은 서 있는 시간이 서로 달라 완전히 같은 순간이 아니라 살짝 어긋나서 나옴
+        setTimeout(() => campPatrol.walk(order[at], last ? finish : undefined, last ? undefined : () => {
+          // 묶음의 모든 로봇이 문에서 벗어나면 다음 묶음이 나옴
+          if (++released === size) setTimeout(() => emergeNext(end), between(settings.storageGapMs));
+        }), between(settings.storageStandMs));
+      }
+    };
+    // 첫 로봇은 문이 반쯤 열려 안이 보인 뒤에 움직임
+    setTimeout(() => emergeNext(0), settings.storageDelayMs + settings.storageOpenMs * settings.storageFirstOutAt);
   }
 
   /**
@@ -276,7 +419,7 @@
     };
     const symbol = id => {
       const use = document.createElementNS(svgNamespace, "use");
-      use.setAttribute("href", "buildings.svg?v=robot4#" + id);
+      use.setAttribute("href", "buildings.svg?v=robot5#" + id);
       return use;
     };
     const shutterGroup = document.createElementNS(svgNamespace, "g");
@@ -287,7 +430,9 @@
     building.append(inside);
 
     // 문 앞 바닥 위치(scene 기준 px). 건물 그림은 가로세로 비율을 유지하며 가운데 정렬되므로 같은 식으로 환산함
-    const sceneBox = scene.getBoundingClientRect();
+    // 장면의 테두리(두께 2px) 안쪽이 절대 위치의 기준이라 테두리만큼 빼야 건물·문 그림과 정확히 겹침(안 빼면 문짝이 2px 어긋남)
+    const sceneRect = scene.getBoundingClientRect();
+    const sceneBox = { left: sceneRect.left + scene.clientLeft, top: sceneRect.top + scene.clientTop };
     const box = art.getBoundingClientRect();
     const scale = Math.min(box.width / 132, box.height / 112);
     // 셔터 층은 건물 그림과 같은 크기·위치로 scene에 얹음
@@ -505,7 +650,7 @@
     buildings.forEach(addBuilding);
     if (embedded) {
       campPatrol = window.PhynicsCampPatrol.create(scene, { icon, place, loadMesh, reducedMotion });
-      refreshCampState(state);
+      refreshCampState(state, undefined, true);
       return;
     }
     const robots = campRobots(state?.robots);
@@ -534,6 +679,17 @@
     button?.focus({ preventScroll: true });
   }
 
+  /** 부모가 홈이 실제로 보이게 됐다고 알리면 기다리던 저장소 문 연출을 시작함. */
+  function receiveHomeShown(event) {
+    if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:shown") return;
+    window.removeEventListener("message", receiveHomeShown);
+    homeShown = true;
+    if (!pendingStorageIds) return;
+    const ids = pendingStorageIds;
+    pendingStorageIds = undefined;
+    playStorageEmerge(ids);
+  }
+
   /** 부모에서 확정한 잔액만 표시하고 지급된 로봇에 연출을 띄움. */
   function receivePayouts(event) {
     if (event.source !== window.parent || event.origin !== origin || event.data?.type !== "home-lab:idle" || !campPatrol) return;
@@ -543,6 +699,7 @@
 
   if (embedded) {
     window.addEventListener("message", receiveCampState);
+    window.addEventListener("message", receiveHomeShown);
     window.addEventListener("message", refreshOnReturn);
     window.addEventListener("message", receivePayouts);
   }

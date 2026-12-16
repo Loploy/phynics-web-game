@@ -10,7 +10,7 @@
  *   robots: 완성 로봇
  *   workbench: 숨김 제작소에서 마지막으로 저장한 조립 상태
  *   idle: 방치 수익의 마지막 정산 시각과 로봇별 소수 잔액
- *   profile: { name?, avatarRobotId? } 닉네임과 아바타로 고른 완성 로봇 ID
+ *   profile: { name?, avatarRobotId?, avatarPreset?, background?, frame? } 닉네임, 아바타로 고른 완성 로봇 ID 또는 기본 아바타 번호(둘 중 하나만)
  * 이전 저장의 발굴 진행(pending, depth)은 임시 보관분이라 복원하지 않음
  *
  * 사용처: acquire.js(부품 얻기·상자·수량), game.js(제작·로봇 목록)
@@ -75,14 +75,19 @@
     return { parts: [...mounted], skin };
   }
 
-  /** 닉네임과 아바타를 검증함. 아바타는 현재 완성 로봇에 있을 때만 남기고, 둘 다 없으면 undefined */
+  /** 닉네임과 아바타를 검증함. 로봇 아바타는 현재 완성 로봇에 있을 때만 남기고, 아무것도 없으면 undefined */
   function restoreProfile(saved, robots) {
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return undefined;
     const profile = {};
     const name = typeof saved.name === "string" ? saved.name.trim().slice(0, profileNameMax) : "";
     if (name) profile.name = name;
     if (robots.some(robot => robot.id === saved.avatarRobotId)) profile.avatarRobotId = saved.avatarRobotId;
-    return profile.name || profile.avatarRobotId ? profile : undefined;
+    // 기본 아바타 번호. 로봇을 아바타로 쓰고 있으면 로봇이 우선이라 번호는 버림
+    else if (Number.isInteger(saved.avatarPreset) && saved.avatarPreset >= 0 && saved.avatarPreset < avatarPresets.length) profile.avatarPreset = saved.avatarPreset;
+    // 배경·테두리 번호(1 이상). 0이나 범위 밖이면 기본이라 저장하지 않음
+    if (Number.isInteger(saved.background) && saved.background > 0 && saved.background < profileBackgrounds.length) profile.background = saved.background;
+    if (Number.isInteger(saved.frame) && saved.frame > 0 && saved.frame < profileFrames.length) profile.frame = saved.frame;
+    return profile.name || profile.avatarRobotId || "avatarPreset" in profile || "background" in profile || "frame" in profile ? profile : undefined;
   }
 
   /** 알려진 부품 ID와 양의 정수 수량, 올바른 형식의 로봇만 복원함 */
@@ -152,6 +157,8 @@
     } catch {
       saveFailed = true;
     }
+    // 저장이 바뀌었음을 알림. 로그인 중이면 account.js가 곧 서버에 올림
+    if (!saveFailed && typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("phynics:saved"));
     return !saveFailed;
   }
 
